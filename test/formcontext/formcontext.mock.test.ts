@@ -1,52 +1,21 @@
-import {
-    AttributeMock,
-    DataMock,
-    EntityMock,
-    FormContextMock,
-    ItemCollectionMock,
-    StringAttributeMock,
-    StringControlMock,
-    UiMock
-} from "../../src/xrm-mock";
+import { DataMock, EntityMock, FormContextMock, ItemCollectionMock, PageMock,
+    StringAttributeMock, StringControlMock, UiMock } from "../../src/xrm-mock";
 
-
-describe("FormContext Mock", () => {
+describe.each(["formContext", "Xrm.Page"])("%s", (api) => {
     let lastName: StringAttributeMock;
-    let formContext: FormContextMock;
+    let formContext: Xrm.FormContext;
 
     beforeEach(() => {
-        const attributes: Array<StringAttributeMock> = [];
-        attributes.push(new StringAttributeMock({ name: "firstname", value: "Joe" }));
-        attributes.push(new StringAttributeMock({ name: "description" }));
-        lastName = new StringAttributeMock({
-            isDirty: true,
-            name: "lastname",
-            requiredLevel: "recommended",
-            submitMode: "always",
-            value: "Bloggs",
-        });
-        attributes.push(lastName);
-        const controls: StringControlMock[] = [];
-        controls.push(new StringControlMock({
-            attribute: lastName,
-            controlType: "standard",
-            name: "lastname",
-            uncommittedText: "Bloggs",
-        }));
-        controls.push(new StringControlMock({
-            attribute: attributes[0] as any,
-            controlType: "standard",
-            name: "firstname",
-            uncommittedText: "Bloggs",
-        }));
-
-        formContext = new FormContextMock(
-            new DataMock(
-            new EntityMock({ attributes: new ItemCollectionMock<StringAttributeMock>(attributes)})),
-            new UiMock({
-                controls: new ItemCollectionMock<StringControlMock>(controls),
-            },
-            ));
+        const firstName = StringAttributeMock.create("firstname", "Joe");
+        lastName = StringAttributeMock.create("lastname", "Bloggs");
+        const attributes = new ItemCollectionMock([firstName, StringAttributeMock.create("description"), lastName]);
+        const controls = [lastName, firstName].map((attribute) =>
+            new StringControlMock({ attribute, name: attribute.getName() }));
+        const form = new FormContextMock(
+            new DataMock(new EntityMock({ attributes })),
+            new UiMock({ controls: new ItemCollectionMock(controls) }),
+        );
+        formContext = api === "Xrm.Page" ? new PageMock(null, form) : form;
     });
 
     it("should exist", () => {
@@ -85,7 +54,7 @@ describe("FormContext Mock", () => {
         });
 
         it("should throw error", () => {
-            expect(() => { formContext.getAttribute([] as any); }).toThrowError();
+            expect(() => { formContext.getAttribute([] as any); }).toThrow();
         });
     });
 
@@ -95,7 +64,6 @@ describe("FormContext Mock", () => {
         });
 
         it("should get all", () => {
-            expect(formContext.getControl().length).toBe(2);
             expect(formContext.getControl().length).toBe(2);
         });
 
@@ -109,13 +77,12 @@ describe("FormContext Mock", () => {
 
         it("by delegate", () => {
             expect(formContext.getControl((c) => c.getControlType() === "standard").length).toBe(2);
-            expect(formContext.getControl((c) => c.getControlType() === "standard").length).toBe(2);
             expect(formContext.getControl((c) => c.getName() === "firstname").length).toBe(1);
             expect(formContext.getControl((c) => c.getName() === "notExist").length).toBe(0);
         });
 
         it("should throw error", () => {
-            expect(() => { formContext.getControl([] as any); }).toThrowError();
+            expect(() => { formContext.getControl([] as any); }).toThrow();
         });
     });
 });

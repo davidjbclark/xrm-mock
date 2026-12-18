@@ -1,7 +1,6 @@
 import * as XrmMock from "../xrm-mock/index";
 import Context from "./context";
 import FormContext from "./formcontext";
-import Ui from "./ui";
 
 export default class EventContext {
   public static Context: Context = new Context();

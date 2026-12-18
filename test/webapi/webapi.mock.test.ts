@@ -22,34 +22,42 @@ describe("Web API", () => {
     expect(webApi).toBeDefined();
   });
 
+  it("uses the configured offline tables in both Web API clients", () => {
+    expect(offlineApi.isAvailableOffline("account")).toBe(false);
+    offlineApi.offlineEntities.push("account");
+    expect(webApi.offline.isAvailableOffline("account")).toBe(true);
+    expect(webApi.online.isAvailableOffline("account")).toBe(true);
+    expect(webApi.online.isAvailableOffline("contact")).toBe(false);
+  });
+
   it("should call online.createRecord when it's online", () => {
     const spy = jest.spyOn(onlineApi, "createRecord");
     expect(() => webApi.createRecord("", "")).toThrow();
-    expect(onlineApi.createRecord).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it("should call online.deleteRecord when it's online", () => {
     const spy = jest.spyOn(onlineApi, "deleteRecord");
     expect(() => webApi.deleteRecord("", "")).toThrow();
-    expect(onlineApi.deleteRecord).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it("should call online.retrieveRecord when it's online", () => {
     const spy = jest.spyOn(onlineApi, "retrieveRecord");
     expect(() => webApi.retrieveRecord("", "", "")).toThrow();
-    expect(onlineApi.retrieveRecord).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it("should call online.retrieveMultipleRecords when it's online", () => {
     const spy = jest.spyOn(onlineApi, "retrieveMultipleRecords");
     expect(() => webApi.retrieveMultipleRecords("")).toThrow();
-    expect(onlineApi.retrieveMultipleRecords).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it("should call online.updateRecord when it's online", () => {
     const spy = jest.spyOn(onlineApi, "updateRecord");
     expect(() => webApi.updateRecord("", "", "")).toThrow();
-    expect(onlineApi.updateRecord).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   describe("online", () => {

@@ -31,12 +31,15 @@ var LookupAttributeMock = /** @class */ (function (_super) {
         components.attributeType = "lookup";
         return components;
     };
+    LookupAttributeMock.prototype.getAttributeType = function () {
+        return this.attributeType;
+    };
     LookupAttributeMock.prototype.getIsPartyList = function () {
         return this.isPartyList;
     };
     LookupAttributeMock.prototype.getValue = function () {
         var value = _super.prototype.getValue.call(this);
-        if (value === null) {
+        if (value === null || value === undefined) {
             return null;
         }
         return value.length > 0 ? value : null;

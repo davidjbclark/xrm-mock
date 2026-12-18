@@ -27,12 +27,14 @@ var XrmPromiseMock = /** @class */ (function () {
      * @returns PromiseLike<T> for the given value
      */
     XrmPromiseMock.delay = function (value, timeout) {
-        return new XrmPromiseMock(new Promise(function (resolve) {
+        return new XrmPromiseMock(new Promise(function (resolve, reject) {
             setTimeout(function () {
-                if (typeof value === "function") {
-                    value = value();
+                try {
+                    resolve(typeof value === "function" ? value() : value);
                 }
-                resolve(value);
+                catch (error) {
+                    reject(error);
+                }
             }, timeout !== null && timeout !== void 0 ? timeout : 1);
         }));
     };
@@ -43,14 +45,8 @@ var XrmPromiseMock = /** @class */ (function () {
      * @returns PromiseLike<void>
      */
     XrmPromiseMock.delayVoid = function (action, timeout) {
-        return new XrmPromiseMock(new Promise(function (resolve) {
-            setTimeout(function () {
-                if (action) {
-                    action();
-                }
-                resolve();
-            }, timeout !== null && timeout !== void 0 ? timeout : 1);
-        }));
+        return this.delay(function () { if (action)
+            action(); }, timeout);
     };
     return XrmPromiseMock;
 }());

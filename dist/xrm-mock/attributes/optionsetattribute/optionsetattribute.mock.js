@@ -44,6 +44,9 @@ var OptionSetAttributeMock = /** @class */ (function (_super) {
         components.value = components.value === undefined ? null : components.value;
         return components;
     };
+    OptionSetAttributeMock.prototype.getAttributeType = function () {
+        return this.attributeType;
+    };
     OptionSetAttributeMock.prototype.getFormat = function () {
         return _super.prototype.getFormat.call(this);
     };

@@ -1,7 +1,7 @@
 /// <reference types="xrm" />
 import { LookupAttributeMock } from "../../attributes/lookupattribute/lookupattribute.mock";
 import { IAttStandardControlComponents, IStandardControlComponents, StandardControlMock } from "../standardcontrol/standardcontrol.mock";
-export declare class LookupControlMock extends StandardControlMock<LookupControlMock, LookupAttributeMock, Xrm.LookupValue[]> implements Xrm.Controls.LookupControl {
+export declare class LookupControlMock extends StandardControlMock<LookupControlMock, LookupAttributeMock, Xrm.LookupValue[] | null> implements Xrm.Controls.LookupControl {
     private static defaultComponents;
     entityTypes: string[];
     filters: ILookupFilter[];
@@ -22,10 +22,10 @@ export declare class LookupControlMock extends StandardControlMock<LookupControl
     removePreSearch(handler: Xrm.Events.ContextSensitiveHandler): void;
     setDefaultView(viewGuid: string): void;
 }
-export interface ILookupControlComponents extends IStandardControlComponents<LookupControlMock, LookupAttributeMock, Xrm.LookupValue[]>, IAttLookupControlComponents {
+export interface ILookupControlComponents extends IStandardControlComponents<LookupControlMock, LookupAttributeMock, Xrm.LookupValue[] | null>, IAttLookupControlComponents {
     name: string;
 }
-export interface IAttLookupControlComponents extends IAttStandardControlComponents<LookupControlMock, LookupAttributeMock, Xrm.LookupValue[]> {
+export interface IAttLookupControlComponents extends IAttStandardControlComponents<LookupControlMock, LookupAttributeMock, Xrm.LookupValue[] | null> {
     entityTypes?: string[];
     filters?: ILookupFilter[];
     views?: ILookupView[];

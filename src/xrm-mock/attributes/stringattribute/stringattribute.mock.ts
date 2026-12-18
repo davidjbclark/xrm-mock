@@ -21,6 +21,10 @@ export class StringAttributeMock extends AttributeMock<StringControlMock, String
         this.maxLength = components.maxLength || 100;
     }
 
+    public getAttributeType(): "string" {
+        return this.attributeType as "string";
+    }
+
     public getFormat(): Xrm.Attributes.StringAttributeFormat {
         return super.getFormat() as Xrm.Attributes.StringAttributeFormat;
     }

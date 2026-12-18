@@ -14,7 +14,7 @@ import Tab from "./tab";
 import Utility from "./utility";
 import WebApi from "./webapi";
 
-declare var global: any;
+declare const global: { Xrm: Xrm.XrmStatic };
 
 export class XrmMockGenerator {
   public static EventContext: EventContext = new EventContext();
@@ -41,9 +41,11 @@ export class XrmMockGenerator {
 
     this.context = components.context || Context.createContext();
     this.formContext = FormContext.createFormContext(components.entity, components.ui, components.process);
-    this.eventContext = EventContext.createEventContext(components.entity, components.context,
+    this.eventContext = EventContext.createEventContext(components.entity, this.context,
       this.formContext, components.ui, components.process);
 
+    this.getData().eventContext = this.eventContext;
+    this.WebApi = new WebApi();
     const xrm = new XrmMock.XrmStaticMock({
       app: App.createApp(),
       device: Device.createDevice(),
@@ -54,7 +56,7 @@ export class XrmMockGenerator {
         this.formContext,
       ),
       utility: Utility.createUtility(),
-      webApi: WebApi.createApi(this.context.client),
+      webApi: WebApi.createApi(this.context.client, this.WebApi),
     });
 
     if (typeof global === "undefined") {
@@ -68,6 +70,10 @@ export class XrmMockGenerator {
 
   public static getEventContext(): XrmMock.EventContextMock {
     return this.eventContext;
+  }
+
+  public static getData(): XrmMock.DataMock {
+    return this.formContext.data as XrmMock.DataMock;
   }
 
   public static getFormContext(): XrmMock.FormContextMock {

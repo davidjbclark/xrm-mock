@@ -1,38 +1,24 @@
 import {
     AttributeMock,
-    DataMock,
     EntityMock,
-    FormContextMock,
     ItemCollectionMock,
-    PageMock,
     StringAttributeMock,
-    UiMock
 } from "../../../src/xrm-mock";
-import { XrmMockGenerator } from "../../../src/xrm-mock-generator";
 
 describe("Xrm.Entity Mock", () => {
     const id = "{0}";
     const entityName = "contact"
-    const attributes: Xrm.Attributes.Attribute[] = [];
-    const lastName: StringAttributeMock = new StringAttributeMock({
-        isDirty: false,
-        name: "lastname",
-        requiredLevel: "recommended",
-        submitMode: "always",
-        value: "Bloggs",
-    });
+    let lastName: StringAttributeMock;
     let entityMock: EntityMock;
-    let formContext: FormContextMock;
-    let xrmPageMock: PageMock;
 
     beforeEach(() => {
-        attributes.push(new AttributeMock({ name: "firstname", value: "Joe", isDirty: false, requiredLevel: "none" }));
-        attributes.push(new AttributeMock({ name: "description", value: "" }));
-        attributes.push(lastName);
-
-        formContext = new FormContextMock(new DataMock(entityMock), new UiMock({}));
-        entityMock = new EntityMock({ id, entityName, attributes: new ItemCollectionMock<Xrm.Attributes.Attribute>(attributes) });
-        xrmPageMock = new PageMock({} as any as Xrm.GlobalContext, formContext);
+        lastName = StringAttributeMock.create("lastname", "Bloggs");
+        const attributes = new ItemCollectionMock<Xrm.Attributes.Attribute>([
+            new AttributeMock({ name: "firstname", value: "Joe" }),
+            new AttributeMock({ name: "description", value: "" }),
+            lastName,
+        ]);
+        entityMock = new EntityMock({ id, entityName, attributes });
     });
 
     it("should exist", () => {
@@ -40,6 +26,7 @@ describe("Xrm.Entity Mock", () => {
     });
 
     it("should not be dirty", () => {
+        expect(entityMock.attributes.getLength()).toBe(3);
         expect(entityMock.getIsDirty()).toBe(false);
     });
 
@@ -76,9 +63,7 @@ describe("Xrm.Entity Mock", () => {
     });
 
     it("should remove an onSave event", () => {
-        // tslint:disable-next-line:no-empty
-        function onSave(context: Xrm.Events.SaveEventContext) {
-        }
+        const onSave = jest.fn();
 
         entityMock.addOnSave(onSave);
         entityMock.removeOnSave(onSave);

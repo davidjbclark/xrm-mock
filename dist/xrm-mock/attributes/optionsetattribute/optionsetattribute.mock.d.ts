@@ -8,6 +8,7 @@ export declare class OptionSetAttributeMock extends EnumAttributeMock<OptionSetC
     options: OptionSetValueMock[];
     selectedOption: OptionSetValueMock;
     constructor(components: IOptionSetAttributeComponents);
+    getAttributeType(): "optionset";
     getFormat(): Xrm.Attributes.OptionSetAttributeFormat;
     getOption(param: number | string): Xrm.OptionSetValue;
     getOptions(): Xrm.OptionSetValue[];

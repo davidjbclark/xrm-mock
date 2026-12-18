@@ -1,5 +1,5 @@
 import { StringControlMock } from "../../../src/xrm-mock/controls/stringcontrol/stringcontrol.mock";
-import { AttributeMock, ControlMock, StringAttributeMock } from "../../../src/xrm-mock";
+import { AttributeMock, StringAttributeMock } from "../../../src/xrm-mock";
 
 describe("Xrm.Attributes.Attribute Mock", () => {
     let attributeMock: AttributeMock<StringControlMock, StringAttributeMock, string>;

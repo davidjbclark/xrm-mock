@@ -1,4 +1,4 @@
-import { AttributeMock, BooleanAttributeMock, EnumAttributeMock } from "../../../src/xrm-mock";
+import { BooleanAttributeMock } from "../../../src/xrm-mock";
 
 describe("Xrm.Attributes.BooleanAttribute Mock", () => {
     let booleanAttribute: BooleanAttributeMock;

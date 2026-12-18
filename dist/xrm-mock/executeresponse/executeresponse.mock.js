@@ -21,6 +21,9 @@ var ExecuteResponseMock = /** @class */ (function () {
     ExecuteResponseMock.prototype.blob = function () {
         throw new Error(this.notImplementedError);
     };
+    ExecuteResponseMock.prototype.bytes = function () {
+        throw new Error(this.notImplementedError);
+    };
     ExecuteResponseMock.prototype.formData = function () {
         throw new Error(this.notImplementedError);
     };

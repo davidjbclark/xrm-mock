@@ -32,6 +32,9 @@ var StringAttributeMock = /** @class */ (function (_super) {
         components.attributeType = "string";
         return components;
     };
+    StringAttributeMock.prototype.getAttributeType = function () {
+        return this.attributeType;
+    };
     StringAttributeMock.prototype.getFormat = function () {
         return _super.prototype.getFormat.call(this);
     };

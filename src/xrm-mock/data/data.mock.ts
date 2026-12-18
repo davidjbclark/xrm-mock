@@ -1,6 +1,19 @@
+import { MockResponse } from "../async/mockresponse";
+import { XrmPromiseMock } from "../async/xrmpromise/xrmpromise.mock";
+import { AttributeReturnType, refreshAttribute, saveAttribute } from "../attributes/attribute/attribute.mock";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
+import { EntityMock } from "../entity/entity.mock";
+import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
+import { EventContextWithEventArgsMock } from "../events/eventcontextwitheventargs.mock";
 
 export class DataMock implements Xrm.Data {
+    public eventContext = new EventContextMock({});
+    public readonly saveCalls: (Xrm.SaveOptions | undefined)[] = [];
+    public readonly refreshCalls: boolean[] = [];
+    public readonly responses = {
+        save: new MockResponse<void>(),
+        refresh: new MockResponse<Record<string, AttributeReturnType> | void>(),
+    };
     public attributes: ItemCollectionMock<Xrm.Attributes.Attribute>;
     public entity: Xrm.Entity;
     public process: Xrm.ProcessFlow.ProcessManager;
@@ -14,18 +27,69 @@ export class DataMock implements Xrm.Data {
     }
 
     public refresh(save: boolean): Xrm.Async.PromiseLike<undefined> {
-        throw new Error(("refresh not implemented"));
+        this.refreshCalls.push(save);
+        return new XrmPromiseMock(this.performRefresh(save));
+    }
+
+    private async performRefresh(save: boolean): Promise<undefined> {
+        if (save && this.getIsDirty()) {
+            await this.performSave(undefined, false);
+        } else {
+            await Promise.resolve();
+        }
+        const values = this.responses.refresh.take()?.() || undefined;
+        this.entity.attributes.forEach(attribute => refreshAttribute(attribute, values));
+        this.attributes.forEach(attribute => refreshAttribute(attribute, values));
+        this.fireOnLoad(XrmEnum.FormDataLoadState.Refresh);
+        return undefined;
     }
 
     public save(saveOptions?: Xrm.SaveOptions): Xrm.Async.PromiseLike<undefined> {
-        throw new Error(("save not implemented"));
+        return new XrmPromiseMock(this.performSave(saveOptions, true));
     }
+
+    private async performSave(options: Xrm.SaveOptions | undefined, notifyLoad: boolean): Promise<undefined> {
+        this.saveCalls.push(options);
+        const commit = () => {
+            this.responses.save.take()?.();
+            this.entity.attributes.forEach(saveAttribute);
+            this.attributes.forEach(saveAttribute);
+        };
+        if (this.entity instanceof EntityMock) {
+            await this.entity.saveAsync(options?.saveMode ?? XrmEnum.SaveMode.Save, this.createEvent(), commit);
+        } else {
+            this.entity.save();
+            commit();
+        }
+        if (notifyLoad) this.fireOnLoad(XrmEnum.FormDataLoadState.Save);
+        return undefined;
+    }
+
+    private createEvent(): EventContextMock {
+        return new EventContextMock({
+            ...this.eventContext,
+            sharedVariables: { ...this.eventContext.sharedVariables },
+        });
+    }
+
+    private fireOnLoad(state: XrmEnum.FormDataLoadState): void {
+        const event = this.createEvent();
+        this.loadEventHandlers.slice().forEach((handler, depth) => {
+            handler(new EventContextWithEventArgsMock<Xrm.Events.DataLoadEventArguments>({
+                ...event,
+                depth,
+                eventSource: this.entity,
+                eventArgs: { getDataLoadState: () => state },
+            }));
+        });
+    }
+
     public isValid(): boolean {
         throw new Error(("isValid not implemented"));
     }
 
     public getIsDirty(): boolean {
-        throw new Error(("getIsDirty not implemented"));
+        return this.entity.getIsDirty() || this.attributes.get().some(attribute => attribute.getIsDirty());
     }
 
     public addOnLoad(handler: Xrm.Events.DataLoadEventHandler): void {
@@ -34,6 +98,6 @@ export class DataMock implements Xrm.Data {
 
     public removeOnLoad(handler: Xrm.Events.ContextSensitiveHandler): void {
         const index: number = this.loadEventHandlers.indexOf(handler);
-        this.loadEventHandlers.splice(index);
+        if (index >= 0) this.loadEventHandlers.splice(index, 1);
     }
 }

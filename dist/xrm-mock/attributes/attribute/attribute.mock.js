@@ -12,16 +12,50 @@ var __assign = (this && this.__assign) || function () {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AttributeMock = void 0;
+exports.saveAttribute = saveAttribute;
+exports.refreshAttribute = refreshAttribute;
 var array_helper_1 = require("../../../xrm-mock-generator/helpers/array.helper");
 var xrm_mock_generator_1 = require("../../../xrm-mock-generator/xrm-mock-generator");
 var itemcollection_mock_1 = require("../../collection/itemcollection/itemcollection.mock");
 var eventcontext_mock_1 = require("../../events/eventcontext/eventcontext.mock");
+// Keep snapshots outside the public attribute shape, including mutable Date and lookup values.
+var savedValues = new WeakMap();
+function copyValue(value) {
+    if (value instanceof Date)
+        return new Date(value.getTime());
+    if (Array.isArray(value))
+        return value.map(function (item) { return (__assign({}, item)); });
+    return value;
+}
+function saveAttribute(attribute) {
+    if (!(attribute instanceof AttributeMock))
+        return;
+    if (attribute.getSubmitMode() === "never") {
+        refreshAttribute(attribute);
+        return;
+    }
+    savedValues.set(attribute, copyValue(attribute.value));
+    attribute.isDirty = false;
+}
+function refreshAttribute(attribute, values) {
+    if (!(attribute instanceof AttributeMock))
+        return;
+    var name = attribute.getName();
+    var supplied = values && Object.prototype.hasOwnProperty.call(values, name);
+    var value = supplied ? values[name] : savedValues.get(attribute);
+    // Use the setter so choice controls also update their selected option.
+    attribute.setValue(copyValue(value));
+    if (supplied)
+        savedValues.set(attribute, copyValue(value));
+    attribute.isDirty = false;
+}
 var AttributeMock = /** @class */ (function () {
     function AttributeMock(components) {
         this.attributeType = components.attributeType || "string";
         this.format = components.format;
         this.name = components.name;
         this.value = components.value;
+        savedValues.set(this, copyValue(this.value));
         this.isDirty = components.isDirty === true ? true : false;
         this.requiredLevel = components.requiredLevel || "none";
         this.submitMode = components.submitMode || "dirty";

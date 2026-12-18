@@ -1,94 +1,222 @@
-[![Build Status](https://travis-ci.org/camelCaseDave/xrm-mock.svg?branch=master)](https://travis-ci.org/camelCaseDave/xrm-mock)
-[![npm version](https://badge.fury.io/js/xrm-mock.svg)](https://www.npmjs.com/package/xrm-mock)
-[![Downloads](https://img.shields.io/npm/dm/xrm-mock.svg)](https://www.npmjs.com/package/xrm-mock)
-[![Test Coverage](https://img.shields.io/codeclimate/coverage/camelCaseDave/xrm-mock.svg)](https://codeclimate.com/github/camelCaseDave/xrm-mock/test_coverage)
+# xrm-mock
 
-# :books:  xrm-mock
-[![Join the chat at https://gitter.im/xrm-mock/Lobby](https://badges.gitter.im/Join%20Chat.svg)](https://gitter.im/xrm-mock/Lobby?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
+[![CI](https://github.com/davidjbclark/xrm-mock/actions/workflows/ci.yml/badge.svg)](https://github.com/davidjbclark/xrm-mock/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/xrm-mock.svg)](https://www.npmjs.com/package/xrm-mock)
+[![npm downloads](https://img.shields.io/npm/dm/xrm-mock.svg)](https://www.npmjs.com/package/xrm-mock)
 
-<b>xrm-mock</b> is a fake implementation of the <a href="https://docs.microsoft.com/en-us/dynamics365/customer-engagement/developer/clientapi/reference">Dynamics 365 Client API</a> and Xrm object model. Written in TypeScript against <a href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/xrm">@types/xrm</a> definitions.
+Unit test JavaScript and TypeScript client scripts for Dynamics 365 and Power Apps model-driven apps without connecting to Dataverse. Seed a form with attributes and controls, run your event handler, and check what changed.
 
-<b>xrm-mock-generator</b> is an opinionated toolset for building fake Xrm objects.
+`xrm-mock` implements parts of the [model-driven app Client API](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference). It has no runtime dependencies and works with test runners such as Jest and Vitest.
 
-## Installing 
+## Install
 
-For the latest stable version
- 
-```bash
-npm install xrm-mock -D
+```sh
+npm install --save-dev xrm-mock @types/xrm
 ```
-     
-## Usage
-Import `XrmMockGenerator` in your unit test file
- 
- ```typescript
- import { XrmMockGenerator } from "xrm-mock";
- ```
- 
-Initialise a global `Xrm` object
-  
-```typescript
-XrmMockGenerator.initialise();
-```
-  
-Customise your form by [adding attributes](https://github.com/camelCaseDave/xrm-mock/wiki/Adding-Attributes)
-  
-```typescript
-XrmMockGenerator.Attribute.createBool("new_havingfun", true);
-```
-Invoke your code and make your assertions
- 
- ```typescript
- Contact.onLoad();
- expect(Xrm.Page.getAttribute("new_havingfun").getValue()).toBe(true);
- ```
 
-## Example
+The package includes declarations for the mocks. [@types/xrm](https://www.npmjs.com/package/@types/xrm) supplies the platform types. JavaScript projects can install just `xrm-mock`.
 
-This example demonstrates a script with an onLoad event handler registered on a contact form. When invoked, it changes the `firstname` attribute's value to Bob. See [the Wiki](https://github.com/camelCaseDave/xrm-mock/wiki/Demo) for a visual demo.
- 
- #### src/contact.ts
- ```typescript
-export default class Contact {
-  public static onLoad() {
-    Xrm.Page.getAttribute("firstname").setValue("Bob");
-  }
+## Test a form event
+
+Suppose an account needs a phone number while it is on credit hold. Register `onLoad` on the form and enable **Pass execution context as first parameter**. The handler uses [getFormContext()](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context) and subscribes to changes on the credit hold field.
+
+**src/account.ts**
+
+```ts
+export function onLoad(context: Xrm.Events.EventContext) {
+  const form = context.getFormContext();
+  const creditHold = form.getAttribute<Xrm.Attributes.BooleanAttribute>("creditonhold");
+  const phone = form.getAttribute("telephone1");
+  if (!creditHold || !phone) return;
+
+  const updatePhoneRequirement = () => {
+    phone.setRequiredLevel(creditHold.getValue() ? "required" : "none");
+  };
+
+  creditHold.addOnChange(updatePhoneRequirement);
+  updatePhoneRequirement();
 }
- ```
- 
+```
 
-#### test/contact.test.ts
-```typescript
-import Contact from "../src/contact";
+**test/account.test.ts**
+
+```ts
+import { XrmMockGenerator } from "xrm-mock";
+import { onLoad } from "../src/account";
+
+beforeEach(() => {
+  XrmMockGenerator.initialise();
+});
+
+it("requires a phone number until the credit hold is lifted", () => {
+  const creditHold = XrmMockGenerator.Attribute.createBoolean("creditonhold", true);
+  const phone = XrmMockGenerator.Attribute.createString("telephone1");
+
+  onLoad(XrmMockGenerator.getEventContext());
+  expect(phone.getRequiredLevel()).toBe("required");
+
+  creditHold.setValue(false);
+  creditHold.fireOnChange();
+  expect(phone.getRequiredLevel()).toBe("none");
+});
+```
+
+The example uses Jest globals. With Vitest, add `import { beforeEach, expect, it } from "vitest";` to the test.
+
+- Call `initialise()` before each test to replace the global `Xrm` and start with a fresh form. Tests that share that global should run sequentially.
+- Pass `getEventContext()` to a form handler. For a command that receives the form as its primary control, pass `XrmMockGenerator.getFormContext()` directly.
+- Setting a value does not fire the change event. Call `fireOnChange()` to run registered handlers.
+
+## Set up a form
+
+The name-based helpers create a column and its corresponding control. Use the table and column logical names from your app.
+
+```ts
 import { XrmMockGenerator } from "xrm-mock";
 
-describe("Contact", () => {
-  beforeEach(() => {
-    XrmMockGenerator.initialise();
-    XrmMockGenerator.Attribute.createString("firstname", "Joe");
-  });
+XrmMockGenerator.initialise();
+const { Attribute } = XrmMockGenerator;
 
-  it("should initially be called Joe", () => {
-    let name = Xrm.Page.getAttribute("firstname").getValue();
-    expect(name).toBe("Joe"); // Pass
-  });
+Attribute.createString("name", "Contoso");
+Attribute.createBoolean("creditonhold", false);
+Attribute.createNumber("numberofemployees", 25);
+Attribute.createDate("new_reviewdate", new Date(2026, 0, 15));
+Attribute.createLookup("primarycontactid", {
+  entityType: "contact",
+  id: "{00000000-0000-0000-0000-000000000001}",
+  name: "Alex Morgan",
+});
+Attribute.createOptionSet("preferredcontactmethodcode", 2, [
+  { text: "Email", value: 2 },
+  { text: "Phone", value: 3 },
+]);
 
-  it("should change name to Bob onLoad", () => {
-    Contact.onLoad();
-    let name = Xrm.Page.getAttribute("firstname").getValue();
-    expect(name).toBe("Bob"); // Pass
+const form = XrmMockGenerator.getFormContext();
+const control = form.getControl<Xrm.Controls.StandardControl>("name");
+control.setDisabled(true);
+```
+
+For additional options or multiple controls on the same column, pass component objects. See [adding attributes](https://github.com/davidjbclark/xrm-mock/wiki/Adding-Attributes).
+
+## Choose dialog answers and check navigation
+
+Keep the object returned by `initialise()` to configure responses and read call history. Your application code can continue to use the global `Xrm`. Await the call before checking its history.
+
+```ts
+import { XrmMockGenerator } from "xrm-mock";
+
+it("keeps the form open when the user cancels", async () => {
+  const { Navigation } = XrmMockGenerator.initialise();
+  Navigation.responses.openConfirmDialog.resolvesOnce({ confirmed: false });
+
+  const answer = await Xrm.Navigation.openConfirmDialog({ text: "Open contact?" });
+  if (answer.confirmed) await Xrm.Navigation.openForm({ entityName: "contact" });
+
+  expect(Navigation.confirmDialogCalls[0].confirmStrings.text).toBe("Open contact?");
+  expect(Navigation.formCalls).toHaveLength(0);
+});
+```
+
+`Navigation.responses` covers `openAlertDialog`, `openConfirmDialog`, `openErrorDialog`, `openForm` and `navigateTo`. Confirmations default to `{ confirmed: true }`.
+
+For all response helpers in this guide, `resolvesOnce(value)` and `rejectsOnce(error)` queue outcomes in order. After the queue empties, `resolves(value)` or `rejects(error)` supplies the persistent outcome. Call `reset()` on a response to clear it. Calling `initialise()` starts a fresh form with new responses and call histories.
+
+## Stub Web API requests
+
+Configure `XrmMockGenerator.WebApi` after initialisation. Use the recorded arguments to check the query your handler sent.
+
+```ts
+import { XrmMockGenerator } from "xrm-mock";
+
+async function getAccountName(id: string) {
+  const account = await Xrm.WebApi.retrieveRecord("account", id, "?$select=name");
+  return account.name;
+}
+
+it("returns the account name on the second read", async () => {
+  XrmMockGenerator.initialise();
+  const api = XrmMockGenerator.WebApi;
+  api.retrieveRecord("account", "account-id")
+    .rejectsOnce({ errorCode: 503, message: "Unavailable" })
+    .resolves({ name: "Contoso" });
+
+  await expect(getAccountName("account-id")).rejects.toMatchObject({ errorCode: 503 });
+  await expect(getAccountName("account-id")).resolves.toBe("Contoso");
+  expect(api.calls).toHaveLength(2);
+  expect(api.calls[1]).toEqual({
+    method: "retrieveRecord",
+    args: ["account", "account-id", "?$select=name"],
   });
 });
 ```
 
-## Contribute
- - [Submit bugs](https://github.com/camelCaseDave/xrm-mock/issues)
- - Implement a new function by inheriting `@types/Xrm`
-    - Test your code using `npm run test`
-    - Lint your code using `npm run lint`
-    - Build your code using `npm run build`
+- Configure `createRecord`, `retrieveRecord`, `retrieveMultipleRecords`, `updateRecord` and `deleteRecord` for both online and offline calls. Use `execute` and `executeMultiple` for online actions and batches.
+- Supply the leading arguments you care about. The most specific matching rule wins. JSON payloads match by value. For a custom action, pass the original request object or use `api.execute()` to match any request.
+- Unmatched requests are recorded and throw synchronously. `api.reset()` clears all Web API rules and calls. Existing Jest, Vitest and Sinon stubs still work.
 
-## Roadmap
- - Increased test coverage
- - Increased implementation against different versions of `@types/Xrm` (8.2 and 9)
- - Automatic generation of attributes from a given Dynamics organisation
+## Test async saves and refreshes
+
+Use `form.data.save()` to wait for [async OnSave handlers](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave). Access the same data through `XrmMockGenerator.getData()` for mock-specific setup and call history.
+
+```ts
+import { XrmMockGenerator } from "xrm-mock";
+
+it("keeps edits after a failed save and reloads the server value", async () => {
+  XrmMockGenerator.initialise();
+  const form = XrmMockGenerator.getFormContext();
+  const data = XrmMockGenerator.getData();
+  const name = XrmMockGenerator.Attribute.createString("name", "Original");
+  const results: boolean[] = [];
+  form.data.entity.addOnPostSave(event => {
+    results.push(event.getEventArgs().getIsSaveSuccess());
+  });
+
+  name.setValue("Edited");
+  data.responses.save.rejectsOnce({ errorCode: 403, message: "Access denied" });
+  await expect(form.data.save()).rejects.toMatchObject({ errorCode: 403 });
+  expect(form.data.getIsDirty()).toBe(true);
+  expect(results).toEqual([false]);
+
+  data.responses.refresh.resolvesOnce({ name: "Updated elsewhere" });
+  await form.data.refresh(false);
+  expect(name.getValue()).toBe("Updated elsewhere");
+  expect(data.refreshCalls).toEqual([false]);
+});
+```
+
+- Call `preventDefault()` synchronously to cancel. Later handlers run, the save promise rejects and PostSave is skipped. `preventDefaultOnError()` cancels if that handler throws, rejects or times out. The default timeout is ten seconds per handler. Call `disableAsyncTimeout()` on its event arguments before awaiting to opt out.
+- Successful saves clear dirty flags and raise data OnLoad with state `Save`. A simulated server failure raises PostSave with error details and rejects the save. `data.saveCalls` records the options for each attempt.
+- `refresh(false)` restores the last saved or initial values. `refresh(true)` saves a dirty form first. A successful refresh raises one data OnLoad with state `Refresh`. Supply field values to `responses.refresh` to simulate changes made elsewhere.
+- Legacy `form.data.entity.save()` retains its synchronous behavior. Use `form.data.save()` for async handlers.
+
+## Compatibility and scope
+
+- Existing scripts using `Xrm.Page` still work. The legacy page and the form context share the same data and UI. New scripts should use the execution context.
+- CommonJS consumers can continue using `const { XrmMockGenerator } = require("xrm-mock");`. The AMD bundle remains available at `build/index.js`.
+- The mock supports selected Client API behaviour. It returns your configured Web API responses without running OData queries or persisting records in Dataverse. Use a live environment to verify event registration, server behaviour and the rendered UI.
+
+## Contribute
+
+Use Node.js 22.13+ on the 22.x line, 24.x or 26.x and run `npm ci` in the repository.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Build CommonJS and AMD output, lint, check consumer types and run tests with coverage |
+| `npm run test-no-cover` | Run the Jest suite without coverage |
+| `npm run test-no-cover -- --randomize --seed=31` | Check for order-dependent tests with a repeatable shuffle |
+| `npm test` | Run Jest with coverage |
+| `npm run lint` | Check sources, tests and build scripts with ESLint |
+| `npm run tsc` | Regenerate the tracked CommonJS files and declarations in `dist` |
+| `npm run test:types` | Type-check a strict TypeScript consumer against the built package |
+
+Include regenerated `dist` files when changing the library. CI also installs the npm tarball in separate projects with older and current Xrm typings. Please include a minimal reproduction and your TypeScript and `@types/xrm` versions when [reporting issues](https://github.com/davidjbclark/xrm-mock/issues).
+
+### Publish a release
+
+To release, bump the stable version in `package.json` and `package-lock.json` in a pull request to `master`. A merge without a version bump only runs CI.
+
+After all three builds pass, [CI](.github/workflows/ci.yml) verifies that the new commit matches a merged PR and that the version is higher than the previous stable version on `master` and all stable versions on npm. It publishes the tarball tested on Node 24 with provenance. Direct pushes, prereleases and already published versions are skipped.
+
+For one-time setup, restrict the GitHub `npm` environment to the `master` branch. In the package's [npm trusted publisher settings](https://docs.npmjs.com/trusted-publishers/), allow GitHub Actions to run `npm publish` for `davidjbclark/xrm-mock`, workflow `ci.yml`, environment `npm`. No npm token is needed. If authorization fails, fix the publisher settings and rerun the failed jobs on the original merge.
+
+[MIT license](LICENSE)

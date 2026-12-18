@@ -34,12 +34,13 @@ export class XrmPromiseMock<T> implements Xrm.Async.PromiseLike<T> {
      * @returns PromiseLike<T> for the given value
      */
     public static delay<T>(value: T | (() => T), timeout?: number): Xrm.Async.PromiseLike<T> {
-        return new XrmPromiseMock<T>(new Promise<T>((resolve) => {
+        return new XrmPromiseMock<T>(new Promise<T>((resolve, reject) => {
             setTimeout(() => {
-                if (typeof value === "function") {
-                    value = (value as () => T)();
+                try {
+                    resolve(typeof value === "function" ? (value as () => T)() : value);
+                } catch (error) {
+                    reject(error);
                 }
-                resolve(value);
             }, timeout ?? 1);
         }));
     }
@@ -51,13 +52,6 @@ export class XrmPromiseMock<T> implements Xrm.Async.PromiseLike<T> {
      * @returns PromiseLike<void>
      */
     public static delayVoid(action?: () => void, timeout?: number): Xrm.Async.PromiseLike<void> {
-        return new XrmPromiseMock<void>(new Promise<void>((resolve) => {
-            setTimeout(() => {
-                if (action) {
-                    action();
-                }
-                resolve();
-            }, timeout ?? 1);
-        }));
+        return this.delay<void>(() => { if (action) action(); }, timeout);
     }
 }

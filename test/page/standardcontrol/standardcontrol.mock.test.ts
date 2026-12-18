@@ -1,4 +1,3 @@
-import { GridControlMock } from "../../../dist/xrm-mock";
 import { AttributeMock, StandardControlMock } from "../../../src/xrm-mock";
 
 describe("Xrm.Controls.StandardControl Mock", () => {

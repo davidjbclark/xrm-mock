@@ -21,9 +21,8 @@ var eventcontextwitheventargs_mock_1 = require("./eventcontextwitheventargs.mock
 var PostSaveEventContextMock = /** @class */ (function (_super) {
     __extends(PostSaveEventContextMock, _super);
     function PostSaveEventContextMock(components) {
-        var _this = this;
         var _a;
-        _this = _super.call(this, components) || this;
+        var _this = _super.call(this, components) || this;
         (_a = _this.eventArgs) !== null && _a !== void 0 ? _a : (_this.eventArgs = new postsaveeventarguments_mock_1.PostSaveEventArgumentsMock());
         return _this;
     }

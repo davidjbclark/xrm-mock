@@ -1,8 +1,10 @@
 /// <reference types="xrm" />
+import { WebApiResponses } from "../webapi/responses";
 export declare class WebApiOnlineMock implements Xrm.WebApiOnline {
+    private responses;
     private offline;
-    private notImplementedError;
-    constructor(offlineCapabilities: Xrm.WebApiOffline);
+    constructor(offlineCapabilities: Xrm.WebApiOffline, responses?: WebApiResponses);
+    isAvailableOffline(entityLogicalName: string): boolean;
     execute(request: any): Xrm.Async.PromiseLike<Xrm.ExecuteResponse>;
     executeMultiple(request: any[]): Xrm.Async.PromiseLike<Xrm.ExecuteResponse[]>;
     createRecord(entityLogicalName: string, record: any): Xrm.Async.PromiseLike<Xrm.CreateResponse>;

@@ -1,3 +1,10 @@
+type SecurityRolePrivilegesInfo = Record<string, {
+  id: string;
+  businessUnitId: string;
+  privilegeName: string;
+  depth: number;
+}>;
+
 export class UserSettingsMock implements Xrm.UserSettings {
   public dateFormattingInfo: Xrm.DateFormattingInfo;
   public defaultDashboardId: string;
@@ -6,6 +13,7 @@ export class UserSettingsMock implements Xrm.UserSettings {
   public isRTL: boolean;
   public languageId: number;
   public securityRolePrivileges: string[];
+  public securityRolePrivilegesInfo: SecurityRolePrivilegesInfo;
   public securityRoles: string[];
   public transactionCurrencyId: string;
   public userId: string;
@@ -21,12 +29,26 @@ export class UserSettingsMock implements Xrm.UserSettings {
     this.isRTL = components.isRTL;
     this.languageId = components.languageId;
     this.securityRolePrivileges = components.securityRolePrivileges;
+    this.securityRolePrivilegesInfo = components.securityRolePrivilegesInfo ?? {};
     this.securityRoles = components.securityRoles;
     this.transactionCurrencyId = components.transactionCurrencyId;
     this.userId = components.userId;
     this.userName = components.userName;
     this.roles = components.roles;
     this.transactionCurrency = components.transactionCurrency;
+  }
+
+  public getSecurityRolePrivilegesInfo(
+    successCallback?: (result: SecurityRolePrivilegesInfo) => void,
+    errorCallback?: (error: Xrm.ErrorResponse) => void,
+  ): Promise<SecurityRolePrivilegesInfo> {
+    return Promise.resolve(this.securityRolePrivilegesInfo).then((info) => {
+      successCallback?.(info);
+      return info;
+    }, (error) => {
+      errorCallback?.(error);
+      throw error;
+    });
   }
 
   public getTimeZoneOffsetMinutes(): number {
@@ -42,6 +64,7 @@ export interface IUserSettingsComponents {
   isRTL: boolean;
   languageId?: number;
   securityRolePrivileges?: string[];
+  securityRolePrivilegesInfo?: SecurityRolePrivilegesInfo;
   securityRoles?: string[];
   transactionCurrencyId?: string;
   userId: string;

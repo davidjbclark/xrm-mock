@@ -33,6 +33,10 @@ export class OptionSetAttributeMock extends EnumAttributeMock<OptionSetControlMo
         this.selectedOption = this.getOption(this.getValue());
     }
 
+    public getAttributeType(): "optionset" {
+        return this.attributeType as "optionset";
+    }
+
     public getFormat(): Xrm.Attributes.OptionSetAttributeFormat {
         return super.getFormat() as Xrm.Attributes.OptionSetAttributeFormat;
     }

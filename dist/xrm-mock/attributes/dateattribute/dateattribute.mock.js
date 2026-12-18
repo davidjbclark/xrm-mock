@@ -33,6 +33,9 @@ var DateAttributeMock = /** @class */ (function (_super) {
         components.value = components.value === undefined ? null : components.value;
         return components;
     };
+    DateAttributeMock.prototype.getAttributeType = function () {
+        return this.attributeType;
+    };
     DateAttributeMock.prototype.getFormat = function () {
         return _super.prototype.getFormat.call(this);
     };
