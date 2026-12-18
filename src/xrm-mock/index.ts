@@ -99,6 +99,8 @@ export { IUserSettingsComponents, UserSettingsMock } from "./usersettings/userse
 export { UtilityMock } from "./utility/utility.mock";
 export { ViewSelectorMock } from "./controls/viewselector/viewselector.mock";
 export { ViewSelectorItemMock } from "./controls/viewselectoritem/viewselectoritem.mock";
+export { MockResponse } from "./async/mockresponse";
+export { WebApiResponses, WebApiCall } from "./webapi/responses";
 export { WebApiMock } from "./webapi/webapi.mock";
 export { WebApiOfflineMock } from "./webapioffline/webapioffline.mock";
 export { WebApiOnlineMock } from "./webapionline/webapionline.mock";

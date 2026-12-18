@@ -1,19 +1,21 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.WebApiOnlineMock = void 0;
+var responses_1 = require("../webapi/responses");
 var WebApiOnlineMock = /** @class */ (function () {
-    function WebApiOnlineMock(offlineCapabilities) {
-        this.notImplementedError = "WebApi methods not implemented. Consider faking API calls using a tool such as Sinon.JS";
+    function WebApiOnlineMock(offlineCapabilities, responses) {
+        if (responses === void 0) { responses = new responses_1.WebApiResponses(); }
+        this.responses = responses;
         this.offline = offlineCapabilities;
     }
     WebApiOnlineMock.prototype.isAvailableOffline = function (entityLogicalName) {
         return this.offline.isAvailableOffline(entityLogicalName);
     };
     WebApiOnlineMock.prototype.execute = function (request) {
-        throw new Error(this.notImplementedError);
+        return this.responses.invoke("execute", request);
     };
     WebApiOnlineMock.prototype.executeMultiple = function (request) {
-        throw new Error(this.notImplementedError);
+        return this.responses.invoke("executeMultiple", request);
     };
     WebApiOnlineMock.prototype.createRecord = function (entityLogicalName, record) {
         return this.offline.createRecord(entityLogicalName, record);

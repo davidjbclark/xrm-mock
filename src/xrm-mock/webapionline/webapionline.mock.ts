@@ -1,8 +1,9 @@
+import { WebApiResponses } from "../webapi/responses";
+
 export class WebApiOnlineMock implements Xrm.WebApiOnline {
   private offline: Xrm.WebApiOffline;
-  private notImplementedError = "WebApi methods not implemented. Consider faking API calls using a tool such as Sinon.JS";
 
-  constructor(offlineCapabilities: Xrm.WebApiOffline) {
+  constructor(offlineCapabilities: Xrm.WebApiOffline, private responses = new WebApiResponses()) {
     this.offline = offlineCapabilities;
   }
 
@@ -11,11 +12,11 @@ export class WebApiOnlineMock implements Xrm.WebApiOnline {
   }
 
   public execute(request: any): Xrm.Async.PromiseLike<Xrm.ExecuteResponse> {
-    throw new Error(this.notImplementedError);
+    return this.responses.invoke("execute", request);
   }
 
   public executeMultiple(request: any[]): Xrm.Async.PromiseLike<Xrm.ExecuteResponse[]> {
-    throw new Error(this.notImplementedError);
+    return this.responses.invoke("executeMultiple", request);
   }
 
   public createRecord(entityLogicalName: string, record: any): Xrm.Async.PromiseLike<Xrm.CreateResponse> {

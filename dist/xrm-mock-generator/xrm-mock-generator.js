@@ -24,6 +24,7 @@ var XrmMockGenerator = /** @class */ (function () {
         this.context = components.context || context_1.default.createContext();
         this.formContext = formcontext_1.default.createFormContext(components.entity, components.ui, components.process);
         this.eventContext = eventcontext_1.default.createEventContext(components.entity, components.context, this.formContext, components.ui, components.process);
+        this.WebApi = new webapi_1.default();
         var xrm = new XrmMock.XrmStaticMock({
             app: app_1.default.createApp(),
             device: device_1.default.createDevice(),
@@ -31,7 +32,7 @@ var XrmMockGenerator = /** @class */ (function () {
             navigation: navigation_1.default.createNavigation(),
             page: new XrmMock.PageMock(this.context, this.formContext),
             utility: utility_1.default.createUtility(),
-            webApi: webapi_1.default.createApi(this.context.client),
+            webApi: webapi_1.default.createApi(this.context.client, this.WebApi),
         });
         if (typeof global === "undefined") {
             window.Xrm = xrm;

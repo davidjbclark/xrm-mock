@@ -44,6 +44,7 @@ export class XrmMockGenerator {
     this.eventContext = EventContext.createEventContext(components.entity, components.context,
       this.formContext, components.ui, components.process);
 
+    this.WebApi = new WebApi();
     const xrm = new XrmMock.XrmStaticMock({
       app: App.createApp(),
       device: Device.createDevice(),
@@ -54,7 +55,7 @@ export class XrmMockGenerator {
         this.formContext,
       ),
       utility: Utility.createUtility(),
-      webApi: WebApi.createApi(this.context.client),
+      webApi: WebApi.createApi(this.context.client, this.WebApi),
     });
 
     if (typeof global === "undefined") {

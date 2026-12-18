@@ -1,7 +1,6 @@
 /// <reference types="xrm" />
-import * as XrmMock from "../xrm-mock/index";
-export default class WebApi {
-    static createApi(clientContext: Xrm.ClientContext): XrmMock.WebApiMock;
-    private static createOfflineApi;
-    private static createOnlineApi;
+import { WebApiMock } from "../xrm-mock/index";
+import { WebApiResponses } from "../xrm-mock/webapi/responses";
+export default class WebApi extends WebApiResponses {
+    static createApi(clientContext: Xrm.ClientContext, responses?: WebApiResponses): WebApiMock;
 }
