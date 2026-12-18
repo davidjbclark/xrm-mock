@@ -55,10 +55,10 @@ var NumberAttributeMock = /** @class */ (function (_super) {
         this.precision = value;
     };
     NumberAttributeMock.prototype.setValue = function (value) {
-        if ((this.min || this.min === 0) && this.min > value) {
+        if (value != null && this.min != null && this.min > value) {
             throw new Error(("value cannot be below the min of " + this.min));
         }
-        else if ((this.max || this.max === 0) && this.max < value) {
+        else if (value != null && this.max != null && this.max < value) {
             throw new Error(("value cannot be above the max of " + this.max));
         }
         else {

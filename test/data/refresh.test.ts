@@ -99,4 +99,13 @@ describe("formContext.data.refresh", () => {
         await data.refresh(false);
         expect(date.getValue().getFullYear()).toBe(2020);
     });
+
+    it("restores an empty number field with a positive minimum", async () => {
+        const amount = XrmMockGenerator.Attribute.createNumber({ name: "amount", min: 1 });
+        amount.setValue(2);
+        await data.refresh(false);
+        expect(amount.getValue()).toBeNull();
+        expect(amount.getIsDirty()).toBe(false);
+        expect(() => amount.setValue(0)).toThrow(/below the min/);
+    });
 });
