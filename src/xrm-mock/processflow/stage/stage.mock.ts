@@ -1,3 +1,7 @@
+import { ItemCollectionMock } from "../../collection/itemcollection/itemcollection.mock";
+
+type StageSteps = Xrm.ProcessFlow.Step[] & Xrm.Collection.ItemCollection<Xrm.ProcessFlow.Step>;
+
 export class StageMock implements Xrm.ProcessFlow.Stage {
   public id: string;
   public name: string;
@@ -11,7 +15,7 @@ export class StageMock implements Xrm.ProcessFlow.Stage {
       this.name = name;
       this.status = status;
       this.category = category;
-      this.steps = steps;
+      this.steps = steps ?? [];
   }
 
   public getCategory(): { getValue(): XrmEnum.StageCategory } {
@@ -39,8 +43,18 @@ export class StageMock implements Xrm.ProcessFlow.Stage {
       return this.status;
   }
 
-  public getSteps(): Xrm.ProcessFlow.Step[] {
-      return this.steps;
+  public getSteps(): StageSteps {
+      // Older typings expose the original array. Keep its identity and native array methods.
+      if (!("getLength" in this.steps)) {
+          const steps = Object.isExtensible(this.steps) ? this.steps : this.steps.slice();
+          const collection = new ItemCollectionMock(steps);
+          Object.defineProperties(steps, {
+              get: { value: collection.get.bind(collection) },
+              getLength: { value: collection.getLength.bind(collection) },
+          });
+          this.steps = steps;
+      }
+      return this.steps as StageSteps;
   }
 
   public _setStatus(status: Xrm.ProcessFlow.StageStatus) {

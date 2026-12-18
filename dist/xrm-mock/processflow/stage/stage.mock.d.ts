@@ -1,4 +1,5 @@
 /// <reference types="xrm" />
+type StageSteps = Xrm.ProcessFlow.Step[] & Xrm.Collection.ItemCollection<Xrm.ProcessFlow.Step>;
 export declare class StageMock implements Xrm.ProcessFlow.Stage {
     id: string;
     name: string;
@@ -13,7 +14,8 @@ export declare class StageMock implements Xrm.ProcessFlow.Stage {
     getId(): string;
     getName(): string;
     getStatus(): Xrm.ProcessFlow.StageStatus;
-    getSteps(): Xrm.ProcessFlow.Step[];
+    getSteps(): StageSteps;
     _setStatus(status: Xrm.ProcessFlow.StageStatus): void;
     getNavigationBehavior(): any;
 }
+export {};
