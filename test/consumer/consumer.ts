@@ -2,7 +2,8 @@
 import { OpenWebresourceOptionsMock, StageMock, StepMock, XrmMockGenerator } from "xrm-mock";
 import { LookupAttributeMock } from "xrm-mock/dist/xrm-mock/attributes/lookupattribute/lookupattribute.mock";
 
-const xrm: Xrm.XrmStatic = XrmMockGenerator.initialise();
+const mock = XrmMockGenerator.initialise();
+const xrm: Xrm.XrmStatic = mock;
 const context: Xrm.Events.EventContext = XrmMockGenerator.getEventContext();
 const form: Xrm.FormContext = XrmMockGenerator.getFormContext();
 const attributes = XrmMockGenerator.Attribute;
@@ -32,3 +33,26 @@ if (legacy[0] !== modern.get(0) || !Object.is(typedStage.getSteps(), legacy)) {
 
 const options = new OpenWebresourceOptionsMock(true, 400, 600);
 xrm.Navigation.openWebResource("new_example.html", options);
+
+async function checkAsyncHandlers() {
+    const api = XrmMockGenerator.WebApi;
+    api.retrieveRecord("contact", "1").resolves({ firstname: "Alex" });
+    mock.Navigation.responses.openConfirmDialog.resolvesOnce({ confirmed: false });
+    const confirmation = await xrm.Navigation.openConfirmDialog({ text: "Continue?" });
+    if (confirmation.confirmed) throw new Error("Expected cancellation");
+
+    form.data.entity.addOnSave(async (event: Xrm.Events.SaveEventContext) => {
+        const result = await xrm.WebApi.retrieveRecord("contact", "1", "?$select=firstname");
+        event.getFormContext().getAttribute<Xrm.Attributes.StringAttribute>("firstname")?.setValue(result.firstname);
+    });
+    await form.data.save();
+    const call = api.calls[0];
+    if (call.method !== "retrieveRecord" || call.args[1] !== "1" || name.getValue() !== "Alex" || form.data.getIsDirty()) {
+        throw new Error("Unexpected Web API call or save outcome");
+    }
+    XrmMockGenerator.getData().responses.refresh.resolvesOnce({ firstname: "Sam" });
+    await form.data.refresh(false);
+    if (name.getValue() !== "Sam") throw new Error("Expected the refreshed name");
+}
+
+void checkAsyncHandlers();
