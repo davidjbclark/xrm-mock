@@ -1,7 +1,7 @@
 {
   "name": "xrm-mock",
-  "description": "A fake implementation of the Xrm object model. Used for testing Dynamics 365 client-side scripts.",
-  "version": "3.6.2",
+  "description": "Test client-side scripts for Dynamics 365 and Power Apps model-driven apps with a mock Xrm Client API.",
+  "version": "3.7.0",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "directories": {
@@ -16,7 +16,9 @@
   "keywords": [
     "dynamics-crm",
     "dynamics-365",
-    "xrm"
+    "xrm",
+    "power-apps",
+    "dataverse"
   ],
   "scripts": {
     "build": "npm run tsc && npm run buildOne && npm run lint && npm run test:types && npm test",
@@ -31,14 +33,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/camelCaseDave/xrm-mock.git"
+    "url": "git+https://github.com/davidjbclark/xrm-mock.git"
   },
   "author": "Dave Clark",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/camelCaseDave/xrm-mock/issues"
+    "url": "https://github.com/davidjbclark/xrm-mock/issues"
   },
-  "homepage": "https://github.com/camelCaseDave/xrm-mock#readme",
+  "homepage": "https://github.com/davidjbclark/xrm-mock#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/jest": "^30.0.0",
