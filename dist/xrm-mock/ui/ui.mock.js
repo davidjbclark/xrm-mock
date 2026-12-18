@@ -4,6 +4,7 @@ exports.UiMock = void 0;
 var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection.mock");
 var UiMock = /** @class */ (function () {
     function UiMock(components) {
+        this.loadedHandlers = [];
         this.process = components.process;
         this.controls = components.controls || new itemcollection_mock_1.ItemCollectionMock([]);
         this.footerSection = components.footerSection;
@@ -72,6 +73,15 @@ var UiMock = /** @class */ (function () {
     };
     UiMock.prototype.setFormEntityName = function (arg) {
         throw new Error(("setFormEntityName not implemented"));
+    };
+    UiMock.prototype.addLoaded = function (handler) {
+        this.loadedHandlers.push(handler);
+    };
+    UiMock.prototype.removeLoaded = function (handler) {
+        var index = this.loadedHandlers.indexOf(handler);
+        if (index !== -1) {
+            this.loadedHandlers.splice(index, 1);
+        }
     };
     UiMock.prototype.addOnLoad = function (handler) {
         throw new Error(("addOnLoad not implemented"));

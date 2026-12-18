@@ -2,7 +2,10 @@ import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.
 import { FormItemMock } from "../controls/formitem/formitem.mock";
 import { FormSelectorMock } from "../controls/formselector/formselector.mock";
 
+type LoadedHandler = Xrm.Events.LoadEventHandler | Xrm.Events.LoadEventHandlerAsync;
+
 export class UiMock implements Xrm.Ui {
+    public loadedHandlers: LoadedHandler[] = [];
     public process: Xrm.Controls.ProcessControl;
     public controls: Xrm.Collection.ItemCollection<Xrm.Controls.Control>;
     public footerSection: Xrm.Controls.FooterSection;
@@ -11,7 +14,7 @@ export class UiMock implements Xrm.Ui {
     public navigation: Xrm.Controls.Navigation;
     public tabs: Xrm.Collection.ItemCollection<Xrm.Controls.Tab>;
     public quickForms: Xrm.Collection.ItemCollection<Xrm.Controls.QuickFormControl>;
-    public formNotifications: [{ message: string, level: Xrm.Page.ui.FormNotificationLevel, uniqueId: string }];
+    public formNotifications: [{ message: string, level: Xrm.FormNotificationLevel, uniqueId: string }];
 
     constructor(components: IUiComponents) {
         this.process = components.process;
@@ -24,7 +27,7 @@ export class UiMock implements Xrm.Ui {
         this.quickForms = components.quickForms || new ItemCollectionMock([]);
     }
 
-    public setFormNotification(message: string, level: Xrm.Page.ui.FormNotificationLevel, uniqueId: string): boolean {
+    public setFormNotification(message: string, level: Xrm.FormNotificationLevel, uniqueId: string): boolean {
         let formNotificationAlreadyExists = false;
         if (this.formNotifications && this.formNotifications.length) {
             formNotificationAlreadyExists = this._getFormNotificationExists(this.formNotifications, uniqueId);
@@ -89,6 +92,17 @@ export class UiMock implements Xrm.Ui {
 
     public setFormEntityName(arg: string): void {
         throw new Error(("setFormEntityName not implemented"));
+    }
+
+    public addLoaded(handler: LoadedHandler): void {
+        this.loadedHandlers.push(handler);
+    }
+
+    public removeLoaded(handler: LoadedHandler): void {
+        const index = this.loadedHandlers.indexOf(handler);
+        if (index !== -1) {
+            this.loadedHandlers.splice(index, 1);
+        }
     }
 
     public addOnLoad(handler: Xrm.Events.ContextSensitiveHandler): void {
