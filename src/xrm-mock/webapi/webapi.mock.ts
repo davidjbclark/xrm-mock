@@ -52,6 +52,6 @@ export class WebApiMock implements Xrm.WebApi {
     }
   }
   public isAvailableOffline(entityLogicalName: string): boolean {
-    throw new Error("xrm-mock doesn\'t yet implement metadata features.");
+    throw new Error("xrm-mock doesn't yet implement metadata features.");
   }
 }

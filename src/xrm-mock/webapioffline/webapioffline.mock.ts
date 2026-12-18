@@ -1,6 +1,12 @@
 export class WebApiOfflineMock implements Xrm.WebApiOffline {
   private notImplementedError = "WebApi methods not implemented. Consider faking API calls using a tool such as Sinon.JS";
 
+  constructor(public offlineEntities: string[] = []) {}
+
+  public isAvailableOffline(entityLogicalName: string): boolean {
+    return this.offlineEntities.includes(entityLogicalName);
+  }
+
   public createRecord(entityLogicalName: string, record: any): Xrm.Async.PromiseLike<Xrm.CreateResponse> {
     throw new Error(this.notImplementedError);
   }

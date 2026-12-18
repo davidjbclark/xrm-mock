@@ -1,4 +1,8 @@
 /// <reference types="xrm" />
+type PageInput = Parameters<Xrm.Navigation["navigateTo"]>[0];
+type WebResourceOptions = NonNullable<Parameters<Xrm.Navigation["openWebResource"]>[1]> & {
+    openInNewWindow?: boolean;
+};
 export declare class NavigationStaticMock implements Xrm.Navigation {
     private returnValueNotImplemented;
     alertDialogCalls: {
@@ -21,7 +25,7 @@ export declare class NavigationStaticMock implements Xrm.Navigation {
         formParameters?: Xrm.Utility.OpenParameters;
     }[];
     navigateToCalls: {
-        pageInput: Xrm.Navigation.PageInputEntityRecord | Xrm.Navigation.PageInputEntityList | Xrm.Navigation.CustomPage | Xrm.Navigation.PageInputHtmlWebResource | Xrm.Navigation.Dashboard;
+        pageInput: PageInput;
         navigationOptions?: Xrm.Navigation.NavigationOptions;
     }[];
     urlCalls: {
@@ -30,15 +34,16 @@ export declare class NavigationStaticMock implements Xrm.Navigation {
     }[];
     webResourceCalls: {
         webResourceName: string;
-        windowOptions?: Xrm.Navigation.OpenWebresourceOptions;
+        windowOptions?: WebResourceOptions;
         data?: string;
     }[];
-    navigateTo(pageInput: Xrm.Navigation.PageInputEntityRecord | Xrm.Navigation.PageInputEntityList | Xrm.Navigation.CustomPage | Xrm.Navigation.PageInputHtmlWebResource | Xrm.Navigation.Dashboard, navigationOptions?: Xrm.Navigation.NavigationOptions): Xrm.Async.PromiseLike<any>;
+    navigateTo(pageInput: PageInput, navigationOptions?: Xrm.Navigation.NavigationOptions): Xrm.Async.PromiseLike<any>;
     openAlertDialog(alertStrings: Xrm.Navigation.AlertStrings, alertOptions?: Xrm.Navigation.DialogSizeOptions): Xrm.Async.PromiseLike<any>;
     openConfirmDialog(confirmStrings: Xrm.Navigation.ConfirmStrings, confirmOptions?: Xrm.Navigation.DialogSizeOptions): Xrm.Async.PromiseLike<Xrm.Navigation.ConfirmResult>;
     openErrorDialog(errorOptions: Xrm.Navigation.ErrorDialogOptions): Xrm.Async.PromiseLike<any>;
     openFile(file: Xrm.Navigation.FileDetails, openFileOptions?: Xrm.Navigation.OpenFileOptions): void;
     openForm(entityFormOptions: Xrm.Navigation.EntityFormOptions, formParameters?: Xrm.Utility.OpenParameters): Xrm.Async.PromiseLike<any>;
     openUrl(url: string, openUrlOptions?: Xrm.Navigation.DialogSizeOptions): void;
-    openWebResource(webResourceName: string, windowOptions?: Xrm.Navigation.OpenWebresourceOptions, data?: string): void;
+    openWebResource(webResourceName: string, windowOptions?: WebResourceOptions, data?: string): void;
 }
+export {};

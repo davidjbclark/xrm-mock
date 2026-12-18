@@ -49,7 +49,7 @@ var WebApiMock = /** @class */ (function () {
         }
     };
     WebApiMock.prototype.isAvailableOffline = function (entityLogicalName) {
-        throw new Error("xrm-mock doesn\'t yet implement metadata features.");
+        throw new Error("xrm-mock doesn't yet implement metadata features.");
     };
     return WebApiMock;
 }());

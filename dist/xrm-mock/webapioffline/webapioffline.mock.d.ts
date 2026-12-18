@@ -1,6 +1,9 @@
 /// <reference types="xrm" />
 export declare class WebApiOfflineMock implements Xrm.WebApiOffline {
+    offlineEntities: string[];
     private notImplementedError;
+    constructor(offlineEntities?: string[]);
+    isAvailableOffline(entityLogicalName: string): boolean;
     createRecord(entityLogicalName: string, record: any): Xrm.Async.PromiseLike<Xrm.CreateResponse>;
     deleteRecord(entityLogicalName: string, id: string): Xrm.Async.PromiseLike<string>;
     retrieveRecord(entityLogicalName: string, id: string, options: string): Xrm.Async.PromiseLike<any>;

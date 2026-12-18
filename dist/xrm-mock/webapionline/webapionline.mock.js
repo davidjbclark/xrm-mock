@@ -6,6 +6,9 @@ var WebApiOnlineMock = /** @class */ (function () {
         this.notImplementedError = "WebApi methods not implemented. Consider faking API calls using a tool such as Sinon.JS";
         this.offline = offlineCapabilities;
     }
+    WebApiOnlineMock.prototype.isAvailableOffline = function (entityLogicalName) {
+        return this.offline.isAvailableOffline(entityLogicalName);
+    };
     WebApiOnlineMock.prototype.execute = function (request) {
         throw new Error(this.notImplementedError);
     };

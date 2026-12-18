@@ -2,9 +2,14 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.WebApiOfflineMock = void 0;
 var WebApiOfflineMock = /** @class */ (function () {
-    function WebApiOfflineMock() {
+    function WebApiOfflineMock(offlineEntities) {
+        if (offlineEntities === void 0) { offlineEntities = []; }
+        this.offlineEntities = offlineEntities;
         this.notImplementedError = "WebApi methods not implemented. Consider faking API calls using a tool such as Sinon.JS";
     }
+    WebApiOfflineMock.prototype.isAvailableOffline = function (entityLogicalName) {
+        return this.offlineEntities.includes(entityLogicalName);
+    };
     WebApiOfflineMock.prototype.createRecord = function (entityLogicalName, record) {
         throw new Error(this.notImplementedError);
     };

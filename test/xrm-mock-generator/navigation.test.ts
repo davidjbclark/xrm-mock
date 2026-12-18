@@ -103,9 +103,17 @@ describe("XrmMockGenerator.Navigation", () => {
         expect(_sut.urlCalls[0].openUrlOptions).toBe(_sizeOptions);
     });
 
+    it("accepts generative pages and optional dialog dimensions", async () => {
+        const page: Xrm.Navigation.GenerativePage = { pageType: "generative", pageId: "123" };
+        await _sut.navigateTo(page);
+        expect(_sut.navigateToCalls[0].pageInput).toBe(page);
+        _sut.openWebResource("new_page.html", { width: 640 });
+        expect(_sut.webResourceCalls[0].windowOptions).toEqual({ width: 640 });
+    });
+
     it("should record openWebResource call", () => {
         const name = "something.html";
-        const options: Xrm.Navigation.OpenWebresourceOptions = {
+        const options = {
             height: 100,
             openInNewWindow: true,
             width: 100,

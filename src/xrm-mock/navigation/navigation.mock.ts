@@ -1,5 +1,9 @@
 import { XrmPromiseMock } from "../async/xrmpromise/xrmpromise.mock";
 
+type PageInput = Parameters<Xrm.Navigation["navigateTo"]>[0];
+// Older clients also accept openInNewWindow on the dialog options.
+type WebResourceOptions = NonNullable<Parameters<Xrm.Navigation["openWebResource"]>[1]> & { openInNewWindow?: boolean };
+
 export class NavigationStaticMock implements Xrm.Navigation {
     private returnValueNotImplemented = "Return value not implemented!";
     public alertDialogCalls: {
@@ -22,12 +26,7 @@ export class NavigationStaticMock implements Xrm.Navigation {
         formParameters?: Xrm.Utility.OpenParameters,
     }[] = [];
     public navigateToCalls: {
-        pageInput:
-            | Xrm.Navigation.PageInputEntityRecord
-            | Xrm.Navigation.PageInputEntityList
-            | Xrm.Navigation.CustomPage
-            | Xrm.Navigation.PageInputHtmlWebResource
-            | Xrm.Navigation.Dashboard,
+        pageInput: PageInput,
         navigationOptions?: Xrm.Navigation.NavigationOptions,
     }[] = [];
     public urlCalls: {
@@ -36,17 +35,12 @@ export class NavigationStaticMock implements Xrm.Navigation {
     }[] = [];
     public webResourceCalls: {
         webResourceName: string,
-        windowOptions?: Xrm.Navigation.OpenWebresourceOptions,
+        windowOptions?: WebResourceOptions,
         data?: string,
     }[] = [];
 
     public navigateTo(
-        pageInput:
-            | Xrm.Navigation.PageInputEntityRecord
-            | Xrm.Navigation.PageInputEntityList
-            | Xrm.Navigation.CustomPage
-            | Xrm.Navigation.PageInputHtmlWebResource
-            | Xrm.Navigation.Dashboard,
+        pageInput: PageInput,
         navigationOptions?: Xrm.Navigation.NavigationOptions
     ): Xrm.Async.PromiseLike<any> {
         return XrmPromiseMock.delay(() => {
@@ -92,7 +86,7 @@ export class NavigationStaticMock implements Xrm.Navigation {
         this.urlCalls.push({ url, openUrlOptions });
     }
 
-    public openWebResource(webResourceName: string, windowOptions?: Xrm.Navigation.OpenWebresourceOptions, data?: string): void {
+    public openWebResource(webResourceName: string, windowOptions?: WebResourceOptions, data?: string): void {
         this.webResourceCalls.push({ webResourceName, windowOptions, data });
     }
 }

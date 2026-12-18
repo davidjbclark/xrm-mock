@@ -1,4 +1,10 @@
 /// <reference types="xrm" />
+type SecurityRolePrivilegesInfo = Record<string, {
+    id: string;
+    businessUnitId: string;
+    privilegeName: string;
+    depth: number;
+}>;
 export declare class UserSettingsMock implements Xrm.UserSettings {
     dateFormattingInfo: Xrm.DateFormattingInfo;
     defaultDashboardId: string;
@@ -7,6 +13,7 @@ export declare class UserSettingsMock implements Xrm.UserSettings {
     isRTL: boolean;
     languageId: number;
     securityRolePrivileges: string[];
+    securityRolePrivilegesInfo: SecurityRolePrivilegesInfo;
     securityRoles: string[];
     transactionCurrencyId: string;
     userId: string;
@@ -14,6 +21,7 @@ export declare class UserSettingsMock implements Xrm.UserSettings {
     roles: Xrm.Collection.ItemCollection<Xrm.LookupValue>;
     transactionCurrency: Xrm.LookupValue;
     constructor(components: IUserSettingsComponents);
+    getSecurityRolePrivilegesInfo(successCallback?: (result: SecurityRolePrivilegesInfo) => void, errorCallback?: (error: Xrm.ErrorResponse) => void): Promise<SecurityRolePrivilegesInfo>;
     getTimeZoneOffsetMinutes(): number;
 }
 export interface IUserSettingsComponents {
@@ -24,6 +32,7 @@ export interface IUserSettingsComponents {
     isRTL: boolean;
     languageId?: number;
     securityRolePrivileges?: string[];
+    securityRolePrivilegesInfo?: SecurityRolePrivilegesInfo;
     securityRoles?: string[];
     transactionCurrencyId?: string;
     userId: string;
@@ -31,3 +40,4 @@ export interface IUserSettingsComponents {
     roles?: Xrm.Collection.ItemCollection<Xrm.LookupValue>;
     transactionCurrency?: Xrm.LookupValue;
 }
+export {};

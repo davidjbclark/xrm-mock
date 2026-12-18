@@ -6,6 +6,10 @@ export class WebApiOnlineMock implements Xrm.WebApiOnline {
     this.offline = offlineCapabilities;
   }
 
+  public isAvailableOffline(entityLogicalName: string): boolean {
+    return this.offline.isAvailableOffline(entityLogicalName);
+  }
+
   public execute(request: any): Xrm.Async.PromiseLike<Xrm.ExecuteResponse> {
     throw new Error(this.notImplementedError);
   }
