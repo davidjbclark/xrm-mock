@@ -1,7 +1,3 @@
-/**
- * @jest-environment jsdom
- */
-
 import { UtilityMock } from "../../src/xrm-mock/utility/utility.mock";
 
 describe("Xrm.Utility Mock", () => {
@@ -15,40 +11,26 @@ describe("Xrm.Utility Mock", () => {
         expect(utility).toBeDefined();
     });
 
-    it("should alert", () => {
-        const windowSpy = jest.spyOn(window, "alert").mockImplementation(jest.fn);
-        utility.alertDialog("Are you sure?", () => true);
-
-        expect(windowSpy).toHaveBeenCalledWith("Are you sure?");
+    afterEach(() => {
+        Reflect.deleteProperty(globalThis, "alert");
+        Reflect.deleteProperty(globalThis, "confirm");
     });
 
-    describe("confirmDialog", () => {
-        let confirmSpy;
+    it("should alert", () => {
+        const alert = jest.fn();
+        Object.assign(globalThis, { alert });
+        utility.alertDialog("Are you sure?", () => true);
+        expect(alert).toHaveBeenCalledWith("Are you sure?");
+    });
 
-        beforeEach(() => {
-            confirmSpy = jest.spyOn(window, "confirm");
-        });
-
-        it("should confirm and call yes callback", () => {
-            confirmSpy.mockReturnValueOnce(true);
-            utility.confirmDialog("Are you sure?",
-                () => {
-                    expect(true);
-                },
-                () => {
-                    fail();
-                });
-        });
-
-        it("should confirm and call no callback", () => {
-            confirmSpy.mockReturnValueOnce(false);
-            utility.confirmDialog("Are you sure?",
-                () => {
-                    fail();
-                },
-                () => {
-                    expect(true);
-                });
-        });
+    it.each([true, false])("dispatches only the matching callback when confirm returns %s", (answer) => {
+        const yes = jest.fn();
+        const no = jest.fn();
+        const confirm = jest.fn(() => answer);
+        Object.assign(globalThis, { confirm });
+        utility.confirmDialog("Are you sure?", yes, no);
+        expect(confirm).toHaveBeenCalledWith("Are you sure?");
+        expect(answer ? yes : no).toHaveBeenCalledTimes(1);
+        expect(answer ? no : yes).not.toHaveBeenCalled();
     });
 });

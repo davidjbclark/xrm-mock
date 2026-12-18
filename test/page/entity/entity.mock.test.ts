@@ -8,22 +8,17 @@ import {
 describe("Xrm.Entity Mock", () => {
     const id = "{0}";
     const entityName = "contact"
-    const attributes: Xrm.Attributes.Attribute[] = [];
-    const lastName: StringAttributeMock = new StringAttributeMock({
-        isDirty: false,
-        name: "lastname",
-        requiredLevel: "recommended",
-        submitMode: "always",
-        value: "Bloggs",
-    });
+    let lastName: StringAttributeMock;
     let entityMock: EntityMock;
 
     beforeEach(() => {
-        attributes.push(new AttributeMock({ name: "firstname", value: "Joe", isDirty: false, requiredLevel: "none" }));
-        attributes.push(new AttributeMock({ name: "description", value: "" }));
-        attributes.push(lastName);
-
-        entityMock = new EntityMock({ id, entityName, attributes: new ItemCollectionMock<Xrm.Attributes.Attribute>(attributes) });
+        lastName = StringAttributeMock.create("lastname", "Bloggs");
+        const attributes = new ItemCollectionMock<Xrm.Attributes.Attribute>([
+            new AttributeMock({ name: "firstname", value: "Joe" }),
+            new AttributeMock({ name: "description", value: "" }),
+            lastName,
+        ]);
+        entityMock = new EntityMock({ id, entityName, attributes });
     });
 
     it("should exist", () => {
@@ -31,6 +26,7 @@ describe("Xrm.Entity Mock", () => {
     });
 
     it("should not be dirty", () => {
+        expect(entityMock.attributes.getLength()).toBe(3);
         expect(entityMock.getIsDirty()).toBe(false);
     });
 

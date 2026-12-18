@@ -1,7 +1,3 @@
-/**
- * @jest-environment jsdom
- */
-
 import { StageMock } from "../../../src/xrm-mock/processflow/stage/stage.mock";
 import { StepMock } from "../../../src/xrm-mock/processflow/step/step.mock";
 

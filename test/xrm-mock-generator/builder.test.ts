@@ -24,7 +24,6 @@ describe("XrmMockGenerator Builder", () => {
     let control: Xrm.Controls.StringControl;
     let attribute: Xrm.Attributes.Attribute;
     let context: Xrm.GlobalContext;
-    let navigation: Xrm.Navigation;
     let process: Xrm.ProcessFlow.ProcessManager;
     let entity: EntityMock;
     const contact = {
@@ -148,16 +147,15 @@ describe("XrmMockGenerator Builder", () => {
         const stub = sinon.stub(Xrm.WebApi, "retrieveRecord");
         stub.withArgs("contact", recordId, "?$select=fullname").resolves(contact);
 
-        // extract sample doc from here and test.ts
+        tab = Xrm.Page.ui.tabs.get("testTab");
+        section = tab.sections.get("testSection");
+        control = Xrm.Page.getControl("name");
+        attribute = Xrm.Page.getAttribute("name");
+        context = Xrm.Page.context;
+        process = Xrm.Page.data.process;
     });
 
     describe("Tab", () => {
-        it("should create a tab", () => {
-            tab = Xrm.Page.ui.tabs.get("testTab");
-            expect(tab).toBeDefined();
-            expect(tab).not.toBeNull();
-        });
-
         it("should have a name", () => {
             expect(tab.getName()).toBe("testTab");
         });
@@ -180,16 +178,6 @@ describe("XrmMockGenerator Builder", () => {
     });
 
     describe("Section", () => {
-        it("should create a section", () => {
-            const sections = Xrm.Page.ui.tabs.get("testTab").sections;
-            expect(sections).toBeDefined();
-            expect(sections).not.toBeNull();
-
-            section = sections.get("testSection");
-            expect(section).toBeDefined();
-            expect(section).not.toBeNull();
-        });
-
         it("should have a name", () => {
             expect(section.getName()).toBe("testSection");
         });
@@ -208,26 +196,8 @@ describe("XrmMockGenerator Builder", () => {
     });
 
     describe("Control", () => {
-        it("should create a control", () => {
-            const sections = Xrm.Page.ui.tabs.get("testTab").sections;
-            expect(sections).toBeDefined();
-            expect(sections).not.toBeNull();
-
-            section = sections.get("testSection");
-            expect(section).toBeDefined();
-            expect(section).not.toBeNull();
-
-            const controls = section.controls;
-            expect(controls).toBeDefined();
-            expect(controls).not.toBeNull();
-
-            control = controls.get("name") as Xrm.Controls.StringControl;
-            expect(control).toBeDefined();
-            expect(control).not.toBeNull();
-
-            control = Xrm.Page.getControl("name");
-            expect(control).toBeDefined();
-            expect(control).not.toBeNull();
+        it("should expose the same control through its section and page", () => {
+            expect(section.controls.get("name")).toBe(control);
         });
 
         it("should have a name", () => {
@@ -252,12 +222,6 @@ describe("XrmMockGenerator Builder", () => {
     });
 
     describe("Attribute", () => {
-        it("should create an attribute", () => {
-            attribute = Xrm.Page.getAttribute("name");
-            expect(attribute).toBeDefined();
-            expect(attribute).not.toBeNull();
-        });
-
         it("should have a name", () => {
             expect(attribute.getName()).toBe("name");
         });
@@ -322,35 +286,18 @@ describe("XrmMockGenerator Builder", () => {
     });
 
     describe("Navigation", () => {
-        it("should be defined", () => {
-            navigation = Xrm.Navigation;
-            expect(navigation).toBeDefined();
-        });
-
-        it("should have openUrl stubed", () => {
+        it("should have an openUrl stub", () => {
             expect(Xrm.Navigation.openUrl).toBeDefined();
         });
     });
 
     describe("Context", () => {
-        it("should have a context", () => {
-            context = Xrm.Page.context;
-            expect(context).toBeDefined();
-            expect(context).not.toBeNull();
-        });
-
         it("should have a user language", () => {
             expect(context.getUserLcid()).toBe(1033);
         });
     });
 
     describe("Process", () => {
-        it("should have a process manager", () => {
-            process = Xrm.Page.data.process;
-            expect(process).toBeDefined();
-            expect(process).not.toBeNull();
-        });
-
         it("should have an active stage", () => {
             const activeStage = process.getActiveStage();
             expect(activeStage).toBeDefined();
@@ -360,12 +307,9 @@ describe("XrmMockGenerator Builder", () => {
     });
 
     describe("Web API", () => {
-        it("should return a contact with ID '123'", () => {
-            Xrm.WebApi
-                .retrieveRecord("contact", contact.id, "?$select=fullname")
-                .then((result: any) => {
-                    expect(result.id).toBe(contact.id);
-                });
+        it("should return the stubbed contact", async () => {
+            const result = await Xrm.WebApi.retrieveRecord("contact", contact.id, "?$select=fullname");
+            expect(result).toEqual(contact);
         });
     });
 });

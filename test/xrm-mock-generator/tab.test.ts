@@ -5,7 +5,7 @@ describe("XrmMockGenerator.Tab", () => {
     let tab: Xrm.Controls.Tab;
     let xrmUiMock: UiMock;
 
-    beforeEach(() => {
+    beforeAll(() => {
         XrmMockGenerator.initialise();
         xrmUiMock = new UiMock({
             formSelector: new FormSelectorMock(new ItemCollectionMock<FormItemMock>([
@@ -17,13 +17,8 @@ describe("XrmMockGenerator.Tab", () => {
                 }),
             ])),
         });
-    });
-
-    it("should create a tab", () => {
         XrmMockGenerator.Tab.createTab("testTab", "Test", false, "collapsed", xrmUiMock, null);
         tab = Xrm.Page.ui.tabs.get("testTab");
-        expect(tab).toBeDefined();
-        expect(tab).not.toBeNull();
     });
 
     it("should have a name", () => {
