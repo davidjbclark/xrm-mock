@@ -41,9 +41,10 @@ export class XrmMockGenerator {
 
     this.context = components.context || Context.createContext();
     this.formContext = FormContext.createFormContext(components.entity, components.ui, components.process);
-    this.eventContext = EventContext.createEventContext(components.entity, components.context,
+    this.eventContext = EventContext.createEventContext(components.entity, this.context,
       this.formContext, components.ui, components.process);
 
+    this.getData().eventContext = this.eventContext;
     this.WebApi = new WebApi();
     const xrm = new XrmMock.XrmStaticMock({
       app: App.createApp(),
@@ -69,6 +70,10 @@ export class XrmMockGenerator {
 
   public static getEventContext(): XrmMock.EventContextMock {
     return this.eventContext;
+  }
+
+  public static getData(): XrmMock.DataMock {
+    return this.formContext.data as XrmMock.DataMock;
   }
 
   public static getFormContext(): XrmMock.FormContextMock {

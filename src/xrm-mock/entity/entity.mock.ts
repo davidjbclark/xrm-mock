@@ -3,7 +3,15 @@ import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
 import { PostSaveEventArgumentsMock } from "../events/postsaveeventarguments.mock";
 import { PostSaveEventContextMock } from "../events/postsaveeventcontext.mock";
+import { SaveEventArgumentsAsyncMock } from "../events/saveeventargumentsasync.mock";
 import { SaveEventContextAsyncMock } from "../events/saveeventcontextasync.mock";
+
+function withSaveTimeout(handler: PromiseLike<void>): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("OnSave handler timed out after 10 seconds")), 10000);
+        Promise.resolve(handler).then(resolve, reject).finally(() => clearTimeout(timer));
+    });
+}
 
 export class EntityMock implements Xrm.Entity {
     public id: string;
@@ -77,13 +85,13 @@ export class EntityMock implements Xrm.Entity {
     public removeOnPostSave(handler: Xrm.Events.PostSaveEventHandler): void {
         const index: number = this.postSaveEventHandlers.indexOf(handler);
 
-        this.postSaveEventHandlers.splice(index);
+        if (index >= 0) this.postSaveEventHandlers.splice(index, 1);
     }
 
     public removeOnSave(handler: Xrm.Events.SaveEventHandler | Xrm.Events.SaveEventHandlerAsync): void {
         const index: number = this.saveEventHandlers.indexOf(handler);
 
-        this.saveEventHandlers.splice(index);
+        if (index >= 0) this.saveEventHandlers.splice(index, 1);
     }
 
     public save(saveMode?: Xrm.EntitySaveMode): void {
@@ -99,16 +107,50 @@ export class EntityMock implements Xrm.Entity {
             return;
         }
 
-        if (!(this.postSaveEventHandlers?.length > 0)) {
-            return;
-        }
+        this.firePostSave(context, true);
+    }
 
-        const postContext = this.getPostSaveContext();
-        for (const handler of this.postSaveEventHandlers) {
-            postContext.setDepth(this.postSaveEventHandlers.indexOf(handler));
+    /** The modern data.save path waits for handlers before attempting the server operation. */
+    public async saveAsync(mode: XrmEnum.SaveMode, event: EventContextMock, commit: () => void): Promise<void> {
+        let cancelled = false;
+        let failure: { reason: unknown } | undefined;
+        const pending: Promise<void>[] = [];
+        const handlers = this.saveEventHandlers.slice();
 
-            handler(postContext);
+        handlers.forEach((handler, depth) => {
+            const args = new SaveEventArgumentsAsyncMock(mode);
+            if (cancelled) args.preventDefault();
+            const context = new SaveEventContextAsyncMock({
+                ...event, depth, eventSource: this, eventArgs: args,
+            });
+            const onError = (reason: unknown) => {
+                if (args.preventOnError && !failure) failure = { reason };
+            };
+            try {
+                const result = handler(context);
+                if (result && typeof result.then === "function") {
+                    const promise = args.asyncTimeoutDisabled || context.asyncTimeoutDisabled
+                        ? Promise.resolve(result) : withSaveTimeout(result);
+                    pending.push(promise.catch(onError));
+                }
+            } catch (error) {
+                onError(error);
+            }
+            // preventDefault must be called synchronously. Later handlers still run.
+            cancelled = args.isDefaultPrevented();
+        });
+
+        await Promise.all(pending);
+        if (failure) throw failure.reason;
+        if (cancelled) throw new Error("Save prevented by an OnSave handler");
+
+        try {
+            commit();
+        } catch (error) {
+            this.firePostSave(event, false, error);
+            throw error;
         }
+        this.firePostSave(event, true);
     }
 
     private getSaveContext(saveMode: Xrm.EntitySaveMode): SaveEventContextAsyncMock {
@@ -139,20 +181,20 @@ export class EntityMock implements Xrm.Entity {
         });
     }
 
-    private getPostSaveContext(): PostSaveEventContextMock {
-        const eventContext = XrmMockGenerator.getEventContext() ?? new EventContextMock({});
-
-        return new PostSaveEventContextMock({
-            context: eventContext.context,
-            depth: eventContext.depth,
+    private firePostSave(event: EventContextMock, success: boolean, error?: object): void {
+        if (!this.postSaveEventHandlers.length) return;
+        const context = new PostSaveEventContextMock({
+            ...event,
+            eventSource: this,
             eventArgs: new PostSaveEventArgumentsMock({
-                entityReference: this.getEntityReference(),
-                isSaveSuccess: true,
-                saveErrorInfo: undefined
+                entityReference: success ? this.getEntityReference() : undefined,
+                isSaveSuccess: success,
+                saveErrorInfo: error,
             }),
-            eventSource: eventContext.eventSource,
-            formContext: eventContext.formContext,
-            sharedVariables: eventContext.sharedVariables
+        });
+        this.postSaveEventHandlers.slice().forEach((handler, depth) => {
+            context.setDepth(depth);
+            handler(context);
         });
     }
 }

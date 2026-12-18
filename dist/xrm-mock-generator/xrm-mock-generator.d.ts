@@ -34,6 +34,7 @@ export declare class XrmMockGenerator {
     static eventContext: XrmMock.EventContextMock;
     static initialise(components?: IXrmGeneratorComponents): XrmMock.XrmStaticMock;
     static getEventContext(): XrmMock.EventContextMock;
+    static getData(): XrmMock.DataMock;
     static getFormContext(): XrmMock.FormContextMock;
 }
 export interface IXrmGeneratorComponents {

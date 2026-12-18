@@ -23,7 +23,8 @@ var XrmMockGenerator = /** @class */ (function () {
         components = components || {};
         this.context = components.context || context_1.default.createContext();
         this.formContext = formcontext_1.default.createFormContext(components.entity, components.ui, components.process);
-        this.eventContext = eventcontext_1.default.createEventContext(components.entity, components.context, this.formContext, components.ui, components.process);
+        this.eventContext = eventcontext_1.default.createEventContext(components.entity, this.context, this.formContext, components.ui, components.process);
+        this.getData().eventContext = this.eventContext;
         this.WebApi = new webapi_1.default();
         var xrm = new XrmMock.XrmStaticMock({
             app: app_1.default.createApp(),
@@ -44,6 +45,9 @@ var XrmMockGenerator = /** @class */ (function () {
     };
     XrmMockGenerator.getEventContext = function () {
         return this.eventContext;
+    };
+    XrmMockGenerator.getData = function () {
+        return this.formContext.data;
     };
     XrmMockGenerator.getFormContext = function () {
         return this.formContext;
