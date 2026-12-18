@@ -1,4 +1,15 @@
 "use strict";
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -40,27 +51,58 @@ exports.DataMock = void 0;
 var mockresponse_1 = require("../async/mockresponse");
 var xrmpromise_mock_1 = require("../async/xrmpromise/xrmpromise.mock");
 var attribute_mock_1 = require("../attributes/attribute/attribute.mock");
+var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection.mock");
 var entity_mock_1 = require("../entity/entity.mock");
 var eventcontext_mock_1 = require("../events/eventcontext/eventcontext.mock");
-var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection.mock");
+var eventcontextwitheventargs_mock_1 = require("../events/eventcontextwitheventargs.mock");
 var DataMock = /** @class */ (function () {
     function DataMock(entity, process) {
         this.eventContext = new eventcontext_mock_1.EventContextMock({});
         this.saveCalls = [];
-        this.responses = { save: new mockresponse_1.MockResponse() };
+        this.refreshCalls = [];
+        this.responses = {
+            save: new mockresponse_1.MockResponse(),
+            refresh: new mockresponse_1.MockResponse(),
+        };
         this.attributes = new itemcollection_mock_1.ItemCollectionMock();
         this.entity = entity;
         this.process = process;
         this.loadEventHandlers = [];
     }
     DataMock.prototype.refresh = function (save) {
-        throw new Error(("refresh not implemented"));
+        this.refreshCalls.push(save);
+        return new xrmpromise_mock_1.XrmPromiseMock(this.performRefresh(save));
+    };
+    DataMock.prototype.performRefresh = function (save) {
+        return __awaiter(this, void 0, void 0, function () {
+            var values;
+            var _a;
+            return __generator(this, function (_b) {
+                switch (_b.label) {
+                    case 0:
+                        if (!(save && this.getIsDirty())) return [3 /*break*/, 2];
+                        return [4 /*yield*/, this.performSave(undefined, false)];
+                    case 1:
+                        _b.sent();
+                        return [3 /*break*/, 4];
+                    case 2: return [4 /*yield*/, Promise.resolve()];
+                    case 3:
+                        _b.sent();
+                        _b.label = 4;
+                    case 4:
+                        values = ((_a = this.responses.refresh.take()) === null || _a === void 0 ? void 0 : _a()) || undefined;
+                        this.entity.attributes.forEach(function (attribute) { return (0, attribute_mock_1.refreshAttribute)(attribute, values); });
+                        this.attributes.forEach(function (attribute) { return (0, attribute_mock_1.refreshAttribute)(attribute, values); });
+                        this.fireOnLoad(3 /* XrmEnum.FormDataLoadState.Refresh */);
+                        return [2 /*return*/, undefined];
+                }
+            });
+        });
     };
     DataMock.prototype.save = function (saveOptions) {
-        this.saveCalls.push(saveOptions);
-        return new xrmpromise_mock_1.XrmPromiseMock(this.performSave(saveOptions));
+        return new xrmpromise_mock_1.XrmPromiseMock(this.performSave(saveOptions, true));
     };
-    DataMock.prototype.performSave = function (options) {
+    DataMock.prototype.performSave = function (options, notifyLoad) {
         return __awaiter(this, void 0, void 0, function () {
             var commit;
             var _this = this;
@@ -68,13 +110,12 @@ var DataMock = /** @class */ (function () {
             return __generator(this, function (_b) {
                 switch (_b.label) {
                     case 0:
+                        this.saveCalls.push(options);
                         commit = function () {
                             var _a;
                             (_a = _this.responses.save.take()) === null || _a === void 0 ? void 0 : _a();
-                            _this.entity.attributes.forEach(function (attribute) {
-                                if (attribute instanceof attribute_mock_1.AttributeMock)
-                                    attribute.isDirty = false;
-                            });
+                            _this.entity.attributes.forEach(attribute_mock_1.saveAttribute);
+                            _this.attributes.forEach(attribute_mock_1.saveAttribute);
                         };
                         if (!(this.entity instanceof entity_mock_1.EntityMock)) return [3 /*break*/, 2];
                         return [4 /*yield*/, this.entity.saveAsync((_a = options === null || options === void 0 ? void 0 : options.saveMode) !== null && _a !== void 0 ? _a : 1 /* XrmEnum.SaveMode.Save */, this.eventContext, commit)];
@@ -85,9 +126,18 @@ var DataMock = /** @class */ (function () {
                         this.entity.save();
                         commit();
                         _b.label = 3;
-                    case 3: return [2 /*return*/, undefined];
+                    case 3:
+                        if (notifyLoad)
+                            this.fireOnLoad(2 /* XrmEnum.FormDataLoadState.Save */);
+                        return [2 /*return*/, undefined];
                 }
             });
+        });
+    };
+    DataMock.prototype.fireOnLoad = function (state) {
+        var _this = this;
+        this.loadEventHandlers.slice().forEach(function (handler, depth) {
+            handler(new eventcontextwitheventargs_mock_1.EventContextWithEventArgsMock(__assign(__assign({}, _this.eventContext), { depth: depth, eventSource: _this.entity, eventArgs: { getDataLoadState: function () { return state; } } })));
         });
     };
     DataMock.prototype.isValid = function () {
@@ -101,7 +151,8 @@ var DataMock = /** @class */ (function () {
     };
     DataMock.prototype.removeOnLoad = function (handler) {
         var index = this.loadEventHandlers.indexOf(handler);
-        this.loadEventHandlers.splice(index);
+        if (index >= 0)
+            this.loadEventHandlers.splice(index, 1);
     };
     return DataMock;
 }());

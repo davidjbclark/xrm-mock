@@ -6,6 +6,36 @@ import { EventContextMock } from "../../events/eventcontext/eventcontext.mock";
 
 export type AttributeReturnType = boolean | Date | number | Xrm.LookupValue[] | string | null;
 
+// Keep snapshots outside the public attribute shape, including mutable Date and lookup values.
+const savedValues = new WeakMap<Xrm.Attributes.Attribute, AttributeReturnType>();
+
+function copyValue(value: AttributeReturnType): AttributeReturnType {
+    if (value instanceof Date) return new Date(value.getTime());
+    if (Array.isArray(value)) return value.map(item => ({ ...item }));
+    return value;
+}
+
+export function saveAttribute(attribute: Xrm.Attributes.Attribute): void {
+    if (!(attribute instanceof AttributeMock)) return;
+    if (attribute.getSubmitMode() === "never") {
+        refreshAttribute(attribute);
+        return;
+    }
+    savedValues.set(attribute, copyValue(attribute.value));
+    attribute.isDirty = false;
+}
+
+export function refreshAttribute(attribute: Xrm.Attributes.Attribute, values?: Record<string, AttributeReturnType>): void {
+    if (!(attribute instanceof AttributeMock)) return;
+    const name = attribute.getName();
+    const supplied = values && Object.prototype.hasOwnProperty.call(values, name);
+    const value = supplied ? values[name] : savedValues.get(attribute);
+    // Use the setter so choice controls also update their selected option.
+    attribute.setValue(copyValue(value));
+    if (supplied) savedValues.set(attribute, copyValue(value));
+    attribute.isDirty = false;
+}
+
 export class AttributeMock<TControl extends StandardControlMock<TControl, TAttribute, TValue>,
         TAttribute extends AttributeMock<TControl, TAttribute, TValue>,
         TValue extends AttributeReturnType>
@@ -25,6 +55,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
         this.format = components.format;
         this.name = components.name;
         this.value = components.value;
+        savedValues.set(this, copyValue(this.value));
         this.isDirty = components.isDirty === true ? true : false;
         this.requiredLevel = components.requiredLevel || "none";
         this.submitMode = components.submitMode || "dirty";
