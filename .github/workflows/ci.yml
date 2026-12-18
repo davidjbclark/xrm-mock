@@ -1,0 +1,41 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - node: 22
+            typescript: 4.9.5
+            xrm: 9.0.85
+          - node: 24
+            typescript: 5.9.3
+            xrm: 9.0.99
+          - node: 26
+            typescript: latest
+            xrm: latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check tracked distribution
+        run: git diff --exit-code -- dist
+      - name: Test the npm package in an isolated consumer
+        run: |
+          package=$(npm pack --ignore-scripts --silent)
+          consumer=$(mktemp -d)
+          cp test/consumer/consumer.ts "$consumer/"
+          cd "$consumer"
+          npm install --ignore-scripts "$GITHUB_WORKSPACE/$package" typescript@${{ matrix.typescript }} @types/xrm@${{ matrix.xrm }}
+          ./node_modules/.bin/tsc --strict --target es2020 --module node16 consumer.ts
+          node consumer.js

@@ -1,0 +1,14 @@
+{
+    "compilerOptions": {
+        "target": "es2020",
+        "module": "node16",
+        "strict": true,
+        "noEmit": true,
+        "types": [],
+        "paths": {
+            "xrm-mock": ["../.."],
+            "xrm-mock/*": ["../../*"]
+        }
+    },
+    "files": ["consumer.ts"]
+}

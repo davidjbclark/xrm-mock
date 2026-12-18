@@ -19,11 +19,12 @@
     "xrm"
   ],
   "scripts": {
-    "build": "npm run tsc && npm run buildOne && npm run lint && npm test",
+    "build": "npm run tsc && npm run buildOne && npm run lint && npm run test:types && npm test",
     "buildOne": "tsc --outFile ./build/index.js --module amd",
     "lint": "eslint src test scripts",
     "test": "jest --coverage --maxWorkers=4",
     "test-no-cover": "jest --maxWorkers=4",
+    "test:types": "tsc -p test/consumer",
     "tsc": "tsc",
     "posttsc": "node scripts/reference-xrm.mjs",
     "prepack": "npm run tsc && npm run buildOne"
