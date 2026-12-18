@@ -1,15 +1,13 @@
 import { XrmMockGenerator } from "../../src/xrm-mock-generator/index";
 import { FormItemMock, FormSelectorMock, ItemCollectionMock, UiMock } from "../../src/xrm-mock/index";
-import { PageMock } from "../../src/xrm-mock/page/page.mock";
 
 describe("XrmMockGenerator.Section", () => {
-    let page: PageMock;
     let tab: Xrm.Controls.Tab;
     let section: Xrm.Controls.Section;
     let xrmUiMock: UiMock;
 
     beforeAll(() => {
-        page = XrmMockGenerator.initialise().Page;
+        XrmMockGenerator.initialise();
         xrmUiMock = new UiMock({
             formSelector: new FormSelectorMock(new ItemCollectionMock<FormItemMock>([
                 new FormItemMock({

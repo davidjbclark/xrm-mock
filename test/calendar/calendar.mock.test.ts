@@ -1,4 +1,4 @@
-import { CalendarMock, ICalendarComponents } from "../../src/xrm-mock";
+import { CalendarMock } from "../../src/xrm-mock";
 
 describe("Xrm.Calendar", () => {
   let calendar;

@@ -1,5 +1,8 @@
+// Response gained bytes() and a narrower Uint8Array in newer TypeScript DOM libraries.
+type ResponseBytes = Response extends { bytes(): infer T } ? T : Promise<Uint8Array>;
+
 export class ExecuteResponseMock implements Xrm.ExecuteResponse {
-  public body: ReadableStream<Uint8Array>;
+  public body: NonNullable<Xrm.ExecuteResponse["body"]>;
   public headers: Headers;
   public ok: boolean;
   public redirected: boolean;
@@ -13,7 +16,7 @@ export class ExecuteResponseMock implements Xrm.ExecuteResponse {
   private notImplementedError = "ExecuteResponseMock methods not implemented. Consider stubbing calls using a tool such as Sinon.JS";
 
   constructor(components: IExecuteResponseComponents) {
-    this.body = components.body;
+    this.body = components.body as NonNullable<Xrm.ExecuteResponse["body"]>;
     this.headers = components.headers;
     this.ok = components.ok;
     this.redirected = components.redirected;
@@ -29,6 +32,9 @@ export class ExecuteResponseMock implements Xrm.ExecuteResponse {
     throw new Error(this.notImplementedError);
   }
   public blob(): Promise<Blob> {
+    throw new Error(this.notImplementedError);
+  }
+  public bytes(): ResponseBytes {
     throw new Error(this.notImplementedError);
   }
   public formData(): Promise<FormData> {

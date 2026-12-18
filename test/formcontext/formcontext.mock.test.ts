@@ -1,5 +1,4 @@
 import {
-    AttributeMock,
     DataMock,
     EntityMock,
     FormContextMock,
@@ -85,7 +84,7 @@ describe("FormContext Mock", () => {
         });
 
         it("should throw error", () => {
-            expect(() => { formContext.getAttribute([] as any); }).toThrowError();
+            expect(() => { formContext.getAttribute([] as any); }).toThrow();
         });
     });
 
@@ -115,7 +114,7 @@ describe("FormContext Mock", () => {
         });
 
         it("should throw error", () => {
-            expect(() => { formContext.getControl([] as any); }).toThrowError();
+            expect(() => { formContext.getControl([] as any); }).toThrow();
         });
     });
 });

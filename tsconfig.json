@@ -1,16 +1,15 @@
 {
     "compilerOptions": {
         "target": "es5",
-        "lib": ["es5", "es6", "dom"],
+        "lib": ["es2018", "dom"],
         "module": "commonjs",
         "moduleResolution": "node",
-        "noEmit": false,
+        "noEmitOnError": true,
+        "newLine": "lf",
         "outDir": "dist",
         "declaration": true,
         "sourceMap": true,
-        "typeRoots": [
-            "./node_modules/@types"
-        ]
+        "types": ["xrm"]
     },
     "exclude": [
         "node_modules",

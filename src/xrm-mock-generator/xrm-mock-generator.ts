@@ -14,7 +14,7 @@ import Tab from "./tab";
 import Utility from "./utility";
 import WebApi from "./webapi";
 
-declare var global: any;
+declare const global: { Xrm: Xrm.XrmStatic };
 
 export class XrmMockGenerator {
   public static EventContext: EventContext = new EventContext();

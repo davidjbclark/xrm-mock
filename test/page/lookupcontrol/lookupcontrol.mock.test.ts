@@ -56,7 +56,7 @@ describe("Xrm.Controls.LookupControl Mock", () => {
 
         lookup.views.push(createView("1", false));
 
-        expect(() => { lookup.getDefaultView(); }).toThrowError("No default view was found!");
+        expect(() => { lookup.getDefaultView(); }).toThrow("No default view was found!");
     });
 
     it("should default a custom view on create", () => {
@@ -66,18 +66,18 @@ describe("Xrm.Controls.LookupControl Mock", () => {
             views: [createView("1", false), createView("2", false)],
         });
 
-        expect(lookupControl.getDefaultView()).toBeDefined();
+        expect(lookup.getDefaultView()).toBe("1");
     });
 
     it("should not add more than 1 default view", () => {
         expect(() => { lookupControl.addCustomView("3", "contact",  "Sales Contacts", "", "", true); })
-            .toThrowError("Lookup Control cannot have more than one default view.");
+            .toThrow("Lookup Control cannot have more than one default view.");
 
-        expect(() => { const lookup = new LookupControlMock({
+        expect(() => new LookupControlMock({
             attribute: lookupControl.attribute,
             name,
             views: [createView("1"), createView("2")],
-        }); }).toThrowError("Lookup Control cannot have more than one default view.");
+        })).toThrow("Lookup Control cannot have more than one default view.");
     });
 
     it("should return a default view Id of 1", () => {

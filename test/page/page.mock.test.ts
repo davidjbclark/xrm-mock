@@ -1,5 +1,4 @@
 import {
-    AttributeMock,
     DataMock,
     EntityMock,
     FormContextMock,
@@ -88,7 +87,7 @@ describe("Xrm.Page Mock", () => {
         });
 
         it("should throw error", () => {
-            expect(() => { xrmPageMock.getAttribute([] as any); }).toThrowError();
+            expect(() => { xrmPageMock.getAttribute([] as any); }).toThrow();
         });
     });
 
@@ -118,7 +117,7 @@ describe("Xrm.Page Mock", () => {
         });
 
         it("should throw error", () => {
-            expect(() => { xrmPageMock.getControl([] as any); }).toThrowError();
+            expect(() => { xrmPageMock.getControl([] as any); }).toThrow();
         });
     });
 });

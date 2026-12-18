@@ -1,7 +1,6 @@
 import { AppMock } from "./app/app.mock";
 import { NavigationStaticMock } from "./navigation/navigation.mock";
 import { PageMock } from "./page/page.mock";
-import { ProcessManagerMock } from "./processflow/processmanager/processmanager.mock";
 import { UtilityMock } from "./utility/utility.mock";
 
 export class XrmStaticMock implements Xrm.XrmStatic {

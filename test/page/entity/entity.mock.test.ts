@@ -1,14 +1,9 @@
 import {
     AttributeMock,
-    DataMock,
     EntityMock,
-    FormContextMock,
     ItemCollectionMock,
-    PageMock,
     StringAttributeMock,
-    UiMock
 } from "../../../src/xrm-mock";
-import { XrmMockGenerator } from "../../../src/xrm-mock-generator";
 
 describe("Xrm.Entity Mock", () => {
     const id = "{0}";
@@ -22,17 +17,13 @@ describe("Xrm.Entity Mock", () => {
         value: "Bloggs",
     });
     let entityMock: EntityMock;
-    let formContext: FormContextMock;
-    let xrmPageMock: PageMock;
 
     beforeEach(() => {
         attributes.push(new AttributeMock({ name: "firstname", value: "Joe", isDirty: false, requiredLevel: "none" }));
         attributes.push(new AttributeMock({ name: "description", value: "" }));
         attributes.push(lastName);
 
-        formContext = new FormContextMock(new DataMock(entityMock), new UiMock({}));
         entityMock = new EntityMock({ id, entityName, attributes: new ItemCollectionMock<Xrm.Attributes.Attribute>(attributes) });
-        xrmPageMock = new PageMock({} as any as Xrm.GlobalContext, formContext);
     });
 
     it("should exist", () => {
@@ -76,9 +67,7 @@ describe("Xrm.Entity Mock", () => {
     });
 
     it("should remove an onSave event", () => {
-        // tslint:disable-next-line:no-empty
-        function onSave(context: Xrm.Events.SaveEventContext) {
-        }
+        const onSave = jest.fn();
 
         entityMock.addOnSave(onSave);
         entityMock.removeOnSave(onSave);

@@ -1,5 +1,4 @@
 import * as XrmMock from "../xrm-mock/index";
-import Ui from "./ui";
 
 export type CreateMethods = "createBoolean" | "createDate" |  "createLookup" | "createNumber" | "createOptionSet" |  "createString";
 

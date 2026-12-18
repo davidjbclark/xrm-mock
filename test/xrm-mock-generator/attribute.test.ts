@@ -1,6 +1,6 @@
 import { XrmMockGenerator } from "../../src/xrm-mock-generator/index";
 import { StringAttributeMock } from "../../src/xrm-mock/attributes/stringattribute/stringattribute.mock";
-import { LookupControlMock, LookupValueMock, XrmStaticMock } from "../../src/xrm-mock/index";
+import { LookupControlMock, LookupValueMock } from "../../src/xrm-mock/index";
 import { PageMock } from "../../src/xrm-mock/page/page.mock";
 
 describe("XrmMockGenerator.Attribute", () => {
@@ -134,16 +134,16 @@ describe("XrmMockGenerator.Attribute", () => {
     const page = _page;
     // This is the Sample Code that is displayed on the wiki:
     // https://github.com/camelCaseDave/xrm-mock/wiki/Adding-Attributes
-    const stringAttribute = XrmMockGenerator.Attribute.createString("firstname", "Joe");
-    const boolAttribute = XrmMockGenerator.Attribute.createBoolean("isapproved", true);
-    const dateAttribute = XrmMockGenerator.Attribute.createDate("birthdate", new Date(1980, 12, 25));
-    const numberAttribute = XrmMockGenerator.Attribute.createNumber("units", 2);
-    const lookupAttribute = XrmMockGenerator.Attribute.createLookup("primarycustomerid", {
+    XrmMockGenerator.Attribute.createString("firstname", "Joe");
+    XrmMockGenerator.Attribute.createBoolean("isapproved", true);
+    XrmMockGenerator.Attribute.createDate("birthdate", new Date(1980, 12, 25));
+    XrmMockGenerator.Attribute.createNumber("units", 2);
+    XrmMockGenerator.Attribute.createLookup("primarycustomerid", {
       entityType: "contact",
       id: "{00000000-0000-0000-0000-000000000001}",
       name: "Joe Bloggs",
     });
-    const optionSetAttribute = XrmMockGenerator.Attribute.createOptionSet("countries", 0, [
+    XrmMockGenerator.Attribute.createOptionSet("countries", 0, [
       { text: "Austria", value: 0 },
       { text: "France", value: 1 },
       { text: "Spain", value: 2 },
@@ -160,7 +160,7 @@ describe("XrmMockGenerator.Attribute", () => {
 
   it("should default name for control from attribute", () => {
     // This example creates an attribute with the given properties, as well as two controls for it
-    const stringAttribute = XrmMockGenerator.Attribute.createNumber({
+    XrmMockGenerator.Attribute.createNumber({
       name: "number",
     },
       // This can be a single instance of control components, or an array of control components as it is here
@@ -181,7 +181,7 @@ describe("XrmMockGenerator.Attribute", () => {
     // https://github.com/camelCaseDave/xrm-mock/wiki/Adding-Attributes
 
     // This example creates an attribute with the given properties, as well as two controls for it
-    const stringAttribute = XrmMockGenerator.Attribute.createString({
+    XrmMockGenerator.Attribute.createString({
       format: "email",           // Applies to all attributes, but potential values are attribute specific
       isDirty: true,             // Applies to all standard attributes
       maxLength: 50,             // This is specific for String Only

@@ -1,0 +1,9 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "types": ["xrm", "jest", "node"],
+        "noEmit": true
+    },
+    "exclude": ["node_modules", "dist", "build"],
+    "include": ["src", "test/**/*.test.ts"]
+}

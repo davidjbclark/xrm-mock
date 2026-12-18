@@ -1,4 +1,4 @@
-import { AppPropertiesMock, IAppPropertiesComponents } from "../../src/xrm-mock";
+import { AppPropertiesMock } from "../../src/xrm-mock";
 
 describe("Xrm.AppProperties", () => {
   let appProperties;

@@ -141,6 +141,8 @@ describe("XrmMockGenerator Builder", () => {
                 formContext: FormContext.createFormContext(entity, ui),
             });
 
+        expect(eventContext.getFormContext().ui).toBe(ui);
+
         // web api
         const recordId = "123";
         const stub = sinon.stub(Xrm.WebApi, "retrieveRecord");

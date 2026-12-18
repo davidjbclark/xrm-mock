@@ -1,15 +1,13 @@
 import { XrmMockGenerator } from "../../src/xrm-mock-generator/index";
-import { PageMock } from "../../src/xrm-mock/page/page.mock";
 
 describe("XrmMockGenerator.Control", () => {
-  let page: PageMock;
   beforeEach(() => {
-    page = XrmMockGenerator.initialise().Page;
+    XrmMockGenerator.initialise();
   });
 
   it("should create a grid control", () => {
     const contactsGrid = XrmMockGenerator.Control.createGrid("contacts");
-    const accoutnsGrid = XrmMockGenerator.Control.createGrid({
+    XrmMockGenerator.Control.createGrid({
         entityName: "account",
         name: "accounts",
     });

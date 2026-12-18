@@ -1,6 +1,4 @@
 import {
-    AttributeMock,
-    ControlMock,
     DataMock,
     EntityMock,
     ItemCollectionMock,

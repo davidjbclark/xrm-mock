@@ -1,6 +1,9 @@
 /// <reference types="xrm" />
+type ResponseBytes = Response extends {
+    bytes(): infer T;
+} ? T : Promise<Uint8Array>;
 export declare class ExecuteResponseMock implements Xrm.ExecuteResponse {
-    body: ReadableStream<Uint8Array>;
+    body: NonNullable<Xrm.ExecuteResponse["body"]>;
     headers: Headers;
     ok: boolean;
     redirected: boolean;
@@ -14,6 +17,7 @@ export declare class ExecuteResponseMock implements Xrm.ExecuteResponse {
     constructor(components: IExecuteResponseComponents);
     arrayBuffer(): Promise<ArrayBuffer>;
     blob(): Promise<Blob>;
+    bytes(): ResponseBytes;
     formData(): Promise<FormData>;
     json(): Promise<any>;
     text(): Promise<string>;
@@ -31,3 +35,4 @@ export interface IExecuteResponseComponents {
     trailer?: Promise<Headers>;
     bodyUsed?: boolean;
 }
+export {};
