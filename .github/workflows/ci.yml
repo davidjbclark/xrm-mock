@@ -21,8 +21,10 @@ jobs:
             typescript: latest
             xrm: latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -31,11 +33,68 @@ jobs:
       - name: Check tracked distribution
         run: git diff --exit-code -- dist
       - name: Test the npm package in an isolated consumer
+        id: package
         run: |
           package=$(npm pack --ignore-scripts --silent)
+          echo "tarball=$package" >> "$GITHUB_OUTPUT"
           consumer=$(mktemp -d)
           cp test/consumer/consumer.ts "$consumer/"
           cd "$consumer"
           npm install --ignore-scripts "$GITHUB_WORKSPACE/$package" typescript@${{ matrix.typescript }} @types/xrm@${{ matrix.xrm }}
           ./node_modules/.bin/tsc --strict --target es2020 --module node16 consumer.ts
           node consumer.js
+      - name: Keep the tested Node 24 package for release
+        if: >-
+          matrix.node == 24 && github.event_name == 'push' &&
+          github.repository == 'davidjbclark/xrm-mock' && github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: npm-package
+          path: ${{ steps.package.outputs.tarball }}
+          if-no-files-found: error
+
+  check-release:
+    needs: build
+    if: >-
+      github.event_name == 'push' && github.repository == 'davidjbclark/xrm-mock' &&
+      github.ref == 'refs/heads/master' && !github.event.forced && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the merged PR and compare versions with master and npm
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: node scripts/npm-release.cjs
+
+  publish:
+    needs: check-release
+    if: needs.check-release.outputs.version != ''
+    runs-on: ubuntu-latest
+    environment: npm
+    concurrency:
+      group: npm-publish
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: npm-package
+      - name: Publish the tested tarball with npm trusted publishing
+        env:
+          VERSION: ${{ needs.check-release.outputs.version }}
+        run: npm publish "./xrm-mock-$VERSION.tgz" --ignore-scripts --access public --provenance --registry=https://registry.npmjs.org/
