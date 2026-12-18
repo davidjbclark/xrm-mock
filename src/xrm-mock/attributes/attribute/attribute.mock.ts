@@ -1,4 +1,3 @@
-import { findIndex } from "../../../xrm-mock-generator/helpers/array.helper";
 import { XrmMockGenerator } from "../../../xrm-mock-generator/xrm-mock-generator";
 import { ItemCollectionMock } from "../../collection/itemcollection/itemcollection.mock";
 import { StandardControlMock } from "../../controls/standardcontrol/standardcontrol.mock";
@@ -114,8 +113,8 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
     }
 
     public removeOnChange(handler: Xrm.Events.ContextSensitiveHandler): void {
-        const index: number = findIndex(this.eventHandlers, handler);
-        this.eventHandlers.splice(index, 1);
+        const index: number = this.eventHandlers.indexOf(handler);
+        if (index >= 0) this.eventHandlers.splice(index, 1);
     }
 
     public setRequiredLevel(requirementLevel: Xrm.Attributes.RequirementLevel): void {

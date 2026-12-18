@@ -199,6 +199,8 @@ it("keeps edits after a failed save and reloads the server value", async () => {
 
 Use Node.js 22.13+ on the 22.x line, 24.x or 26.x and run `npm ci` in the repository.
 
+Follow the [test-first workflow](AGENTS.md) for features and fixes. In [OpenCode](.opencode/commands/), use `/spec new <feature>`, `/bugfix triage <symptom>`, `/test-first <behaviour>` or `/constitution check`.
+
 | Command | Purpose |
 | --- | --- |
 | `npm run build` | Build CommonJS and AMD output, lint, check consumer types and run tests with coverage |

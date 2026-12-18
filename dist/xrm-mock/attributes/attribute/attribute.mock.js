@@ -14,7 +14,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AttributeMock = void 0;
 exports.saveAttribute = saveAttribute;
 exports.refreshAttribute = refreshAttribute;
-var array_helper_1 = require("../../../xrm-mock-generator/helpers/array.helper");
 var xrm_mock_generator_1 = require("../../../xrm-mock-generator/xrm-mock-generator");
 var itemcollection_mock_1 = require("../../collection/itemcollection/itemcollection.mock");
 var eventcontext_mock_1 = require("../../events/eventcontext/eventcontext.mock");
@@ -100,8 +99,9 @@ var AttributeMock = /** @class */ (function () {
         throw new Error("getUserPrivilege not implemented");
     };
     AttributeMock.prototype.removeOnChange = function (handler) {
-        var index = (0, array_helper_1.findIndex)(this.eventHandlers, handler);
-        this.eventHandlers.splice(index, 1);
+        var index = this.eventHandlers.indexOf(handler);
+        if (index >= 0)
+            this.eventHandlers.splice(index, 1);
     };
     AttributeMock.prototype.setRequiredLevel = function (requirementLevel) {
         this.requiredLevel = requirementLevel;

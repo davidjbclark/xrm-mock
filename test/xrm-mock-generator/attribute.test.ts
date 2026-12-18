@@ -74,6 +74,35 @@ describe("XrmMockGenerator.Attribute", () => {
     expect(_page.getAttribute("firstname")!.getValue()).toBe("Joe");
   });
 
+  it("removes only the specified OnChange handler when names match", () => {
+    const attribute = XrmMockGenerator.Attribute.createString("firstname");
+    const calls: string[] = [];
+    const first = function onChange() { calls.push("first"); };
+    const second = function onChange() { calls.push("second"); };
+    attribute.addOnChange(first);
+    attribute.addOnChange(second);
+
+    attribute.removeOnChange(second);
+    attribute.fireOnChange();
+
+    expect(calls).toEqual(["first"]);
+  });
+
+  it("keeps other OnChange handlers when a handler is removed twice", () => {
+    const attribute = XrmMockGenerator.Attribute.createString("firstname");
+    const removed = jest.fn();
+    const retained = jest.fn();
+    attribute.addOnChange(removed);
+    attribute.addOnChange(retained);
+
+    attribute.removeOnChange(removed);
+    attribute.removeOnChange(removed);
+    attribute.fireOnChange();
+
+    expect(removed).not.toHaveBeenCalled();
+    expect(retained).toHaveBeenCalledTimes(1);
+  });
+
   it("should create a string attribute and default the control", () => {
     XrmMockGenerator.Attribute.createString("firstname", "Joe");
     let count = 0;
