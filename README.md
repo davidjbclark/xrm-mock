@@ -215,10 +215,10 @@ Include regenerated `dist` files when changing the library. CI also installs the
 
 ### Publish a release
 
-To release, bump the stable version in `package.json` and `package-lock.json` in a pull request to `master`. A merge without a version bump only runs CI.
+To release, bump the stable version in `package.json` and `package-lock.json` in a pull request to `main`. A merge without a version bump only runs CI.
 
-After all three builds pass, [CI](.github/workflows/ci.yml) verifies that the new commit matches a merged PR and that the version is higher than the previous stable version on `master` and all stable versions on npm. It publishes the tarball tested on Node 24 with provenance. Direct pushes, prereleases and already published versions are skipped.
+After all three builds pass, [CI](.github/workflows/ci.yml) verifies that the new commit matches a merged PR and that the version is higher than the previous stable version on `main` and all stable versions on npm. It publishes the tarball tested on Node 24 with provenance. Direct pushes, prereleases and already published versions are skipped.
 
-For one-time setup, restrict the GitHub `npm` environment to the `master` branch. In the package's [npm trusted publisher settings](https://docs.npmjs.com/trusted-publishers/), allow GitHub Actions to run `npm publish` for `davidjbclark/xrm-mock`, workflow `ci.yml`, environment `npm`. No npm token is needed. If authorization fails, fix the publisher settings and rerun the failed jobs on the original merge.
+For one-time setup, restrict the GitHub `npm` environment to the `main` branch. In the package's [npm trusted publisher settings](https://docs.npmjs.com/trusted-publishers/), allow GitHub Actions to run `npm publish` for `davidjbclark/xrm-mock`, workflow `ci.yml`, environment `npm`. No npm token is needed. If authorization fails, fix the publisher settings and rerun the failed jobs on the original merge.
 
 [MIT license](LICENSE)

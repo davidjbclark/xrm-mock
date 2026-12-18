@@ -46,7 +46,7 @@ jobs:
       - name: Keep the tested Node 24 package for release
         if: >-
           matrix.node == 24 && github.event_name == 'push' &&
-          github.repository == 'davidjbclark/xrm-mock' && github.ref == 'refs/heads/master'
+          github.repository == 'davidjbclark/xrm-mock' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: npm-package
@@ -57,7 +57,7 @@ jobs:
     needs: build
     if: >-
       github.event_name == 'push' && github.repository == 'davidjbclark/xrm-mock' &&
-      github.ref == 'refs/heads/master' && !github.event.forced && !github.event.deleted
+      github.ref == 'refs/heads/main' && !github.event.forced && !github.event.deleted
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -69,7 +69,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check the merged PR and compare versions with master and npm
+      - name: Check the merged PR and compare versions with main and npm
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
