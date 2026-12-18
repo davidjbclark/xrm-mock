@@ -127,4 +127,44 @@ describe("XrmMockGenerator.Navigation", () => {
         expect(_sut.webResourceCalls[0].windowOptions).toBe(options);
         expect(_sut.webResourceCalls[0].data).toBe(data);
     });
+
+    it("reserves confirmations in call order and restores the affirmative default on reset", async () => {
+        const response = _sut.responses.openConfirmDialog;
+        response.resolvesOnce({ confirmed: false }).resolves({ confirmed: true });
+        const ask = () => Xrm.Navigation.openConfirmDialog({ text: "Continue?" });
+        const first = ask();
+        const second = ask();
+        response.resolves({ confirmed: false });
+        expect(await second).toEqual({ confirmed: true });
+        expect(await first).toEqual({ confirmed: false });
+        expect(await ask()).toEqual({ confirmed: false });
+        response.reset();
+        expect(await ask()).toEqual({ confirmed: true });
+        expect(_sut.confirmDialogCalls).toHaveLength(4);
+    });
+
+    it("rejects asynchronously and records failed dialogs", async () => {
+        const error = { errorCode: 404, message: "Unavailable" };
+        _sut.responses.openAlertDialog.rejectsOnce(error);
+        _sut.responses.openErrorDialog.rejects(error);
+        const alert = Xrm.Navigation.openAlertDialog({ text: "Retry?" });
+        expect(_sut.alertDialogCalls).toHaveLength(0);
+        await expect(alert).rejects.toBe(error);
+        expect(_sut.alertDialogCalls).toHaveLength(1);
+        expect(await Xrm.Navigation.openAlertDialog({ text: "Retry?" })).toBeUndefined();
+        await expect(Xrm.Navigation.openErrorDialog(error)).rejects.toBe(error);
+        expect(_sut.errorDialogCalls).toHaveLength(1);
+    });
+
+    it("returns configured form and page results until the next initialisation", async () => {
+        const result = { savedEntityReference: [{ entityType: "account", id: "1", name: "A" }] };
+        const input: Xrm.Navigation.PageInputEntityList = { pageType: "entitylist", entityName: "account" };
+        _sut.responses.openForm.resolves(result);
+        _sut.responses.navigateTo.resolves({ selected: "A" });
+        expect(await Xrm.Navigation.openForm({ entityName: "account" })).toBe(result);
+        expect(await Xrm.Navigation.navigateTo(input)).toEqual({ selected: "A" });
+        XrmMockGenerator.initialise();
+        expect(await Xrm.Navigation.openForm({})).toBe("Return value not implemented!");
+        expect(await Xrm.Navigation.navigateTo(input)).toBe("Return value not implemented!");
+    });
 });

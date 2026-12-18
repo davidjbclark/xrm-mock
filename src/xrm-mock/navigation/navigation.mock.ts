@@ -1,10 +1,26 @@
+import { MockResponse } from "../async/mockresponse";
 import { XrmPromiseMock } from "../async/xrmpromise/xrmpromise.mock";
 
 type PageInput = Parameters<Xrm.Navigation["navigateTo"]>[0];
 // Older clients also accept openInNewWindow on the dialog options.
 type WebResourceOptions = NonNullable<Parameters<Xrm.Navigation["openWebResource"]>[1]> & { openInNewWindow?: boolean };
 
+function respond<T>(response: MockResponse<T>, record: () => void, defaultValue: T): Xrm.Async.PromiseLike<T> {
+    const outcome = response.take();
+    return XrmPromiseMock.delay(() => {
+        record();
+        return outcome ? outcome() : defaultValue;
+    });
+}
+
 export class NavigationStaticMock implements Xrm.Navigation {
+    public readonly responses = {
+        navigateTo: new MockResponse<unknown>(),
+        openAlertDialog: new MockResponse<void>(),
+        openConfirmDialog: new MockResponse<Xrm.Navigation.ConfirmResult>(),
+        openErrorDialog: new MockResponse<void>(),
+        openForm: new MockResponse<{ savedEntityReference: Xrm.LookupValue[] } | void>(),
+    };
     private returnValueNotImplemented = "Return value not implemented!";
     public alertDialogCalls: {
         alertStrings: Xrm.Navigation.AlertStrings,
@@ -43,32 +59,25 @@ export class NavigationStaticMock implements Xrm.Navigation {
         pageInput: PageInput,
         navigationOptions?: Xrm.Navigation.NavigationOptions
     ): Xrm.Async.PromiseLike<any> {
-        return XrmPromiseMock.delay(() => {
-            this.navigateToCalls.push({ pageInput, navigationOptions });
-            return this.returnValueNotImplemented
-        });
+        return respond(this.responses.navigateTo,
+            () => this.navigateToCalls.push({ pageInput, navigationOptions }), this.returnValueNotImplemented);
     }
 
     public openAlertDialog(alertStrings: Xrm.Navigation.AlertStrings, alertOptions?: Xrm.Navigation.DialogSizeOptions)
             : Xrm.Async.PromiseLike<any> {
-        return XrmPromiseMock.delayVoid(() => {
-            this.alertDialogCalls.push({ alertStrings, alertOptions });
-        });
+        return respond(this.responses.openAlertDialog,
+            () => this.alertDialogCalls.push({ alertStrings, alertOptions }), undefined);
     }
 
     public openConfirmDialog(confirmStrings: Xrm.Navigation.ConfirmStrings, confirmOptions?: Xrm.Navigation.DialogSizeOptions)
             : Xrm.Async.PromiseLike<Xrm.Navigation.ConfirmResult> {
-        return XrmPromiseMock.delay(() => {
-            this.confirmDialogCalls.push({ confirmStrings, confirmOptions });
-            return { confirmed: true }
-        });
+        return respond(this.responses.openConfirmDialog,
+            () => this.confirmDialogCalls.push({ confirmStrings, confirmOptions }), { confirmed: true });
     }
 
     public openErrorDialog(errorOptions: Xrm.Navigation.ErrorDialogOptions): Xrm.Async.PromiseLike<any> {
-        return XrmPromiseMock.delay(() => {
-            this.errorDialogCalls.push({ errorOptions });
-            return this.returnValueNotImplemented;
-        });
+        return respond<unknown>(this.responses.openErrorDialog,
+            () => this.errorDialogCalls.push({ errorOptions }), this.returnValueNotImplemented);
     }
 
     public openFile(file: Xrm.Navigation.FileDetails, openFileOptions?: Xrm.Navigation.OpenFileOptions): void {
@@ -76,10 +85,8 @@ export class NavigationStaticMock implements Xrm.Navigation {
     }
 
     public openForm(entityFormOptions: Xrm.Navigation.EntityFormOptions, formParameters?: Xrm.Utility.OpenParameters) : Xrm.Async.PromiseLike<any> {
-        return XrmPromiseMock.delay(() => {
-            this.formCalls.push({ entityFormOptions, formParameters });
-            return this.returnValueNotImplemented
-        });
+        return respond<unknown>(this.responses.openForm,
+            () => this.formCalls.push({ entityFormOptions, formParameters }), this.returnValueNotImplemented);
     }
 
     public openUrl(url: string, openUrlOptions?: Xrm.Navigation.DialogSizeOptions): void {

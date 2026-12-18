@@ -1,9 +1,19 @@
 /// <reference types="xrm" />
+import { MockResponse } from "../async/mockresponse";
 type PageInput = Parameters<Xrm.Navigation["navigateTo"]>[0];
 type WebResourceOptions = NonNullable<Parameters<Xrm.Navigation["openWebResource"]>[1]> & {
     openInNewWindow?: boolean;
 };
 export declare class NavigationStaticMock implements Xrm.Navigation {
+    readonly responses: {
+        navigateTo: MockResponse<unknown>;
+        openAlertDialog: MockResponse<void>;
+        openConfirmDialog: MockResponse<Xrm.Navigation.ConfirmResult>;
+        openErrorDialog: MockResponse<void>;
+        openForm: MockResponse<void | {
+            savedEntityReference: Xrm.LookupValue[];
+        }>;
+    };
     private returnValueNotImplemented;
     alertDialogCalls: {
         alertStrings: Xrm.Navigation.AlertStrings;
