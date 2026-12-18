@@ -56,7 +56,7 @@ export class DataMock implements Xrm.Data {
             this.attributes.forEach(saveAttribute);
         };
         if (this.entity instanceof EntityMock) {
-            await this.entity.saveAsync(options?.saveMode ?? XrmEnum.SaveMode.Save, this.eventContext, commit);
+            await this.entity.saveAsync(options?.saveMode ?? XrmEnum.SaveMode.Save, this.createEvent(), commit);
         } else {
             this.entity.save();
             commit();
@@ -65,10 +65,18 @@ export class DataMock implements Xrm.Data {
         return undefined;
     }
 
+    private createEvent(): EventContextMock {
+        return new EventContextMock({
+            ...this.eventContext,
+            sharedVariables: { ...this.eventContext.sharedVariables },
+        });
+    }
+
     private fireOnLoad(state: XrmEnum.FormDataLoadState): void {
+        const event = this.createEvent();
         this.loadEventHandlers.slice().forEach((handler, depth) => {
             handler(new EventContextWithEventArgsMock<Xrm.Events.DataLoadEventArguments>({
-                ...this.eventContext,
+                ...event,
                 depth,
                 eventSource: this.entity,
                 eventArgs: { getDataLoadState: () => state },

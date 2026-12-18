@@ -143,6 +143,18 @@ describe("formContext.data.save", () => {
         expect(mock.saveCalls).toEqual([undefined, { saveMode: 1 }]);
     });
 
+    it("shares variables within a save without leaking them into the next save", async () => {
+        const values: string[] = [];
+        entity.addOnSave((context: Xrm.Events.SaveEventContext) => {
+            values.push(context.getSharedVariable("status"));
+            context.setSharedVariable("status", "checked");
+        });
+        entity.addOnPostSave(context => { values.push(context.getSharedVariable("status")); });
+        await data.save();
+        await data.save();
+        expect(values).toEqual([undefined, "checked", undefined, "checked"]);
+    });
+
     it("preserves synchronous legacy saves and save modes", () => {
         const order: number[] = [];
         entity.addOnSave((context: Xrm.Events.SaveEventContext) => { order.push(context.getEventArgs().getSaveMode()); });

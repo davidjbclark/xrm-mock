@@ -118,7 +118,7 @@ var DataMock = /** @class */ (function () {
                             _this.attributes.forEach(attribute_mock_1.saveAttribute);
                         };
                         if (!(this.entity instanceof entity_mock_1.EntityMock)) return [3 /*break*/, 2];
-                        return [4 /*yield*/, this.entity.saveAsync((_a = options === null || options === void 0 ? void 0 : options.saveMode) !== null && _a !== void 0 ? _a : 1 /* XrmEnum.SaveMode.Save */, this.eventContext, commit)];
+                        return [4 /*yield*/, this.entity.saveAsync((_a = options === null || options === void 0 ? void 0 : options.saveMode) !== null && _a !== void 0 ? _a : 1 /* XrmEnum.SaveMode.Save */, this.createEvent(), commit)];
                     case 1:
                         _b.sent();
                         return [3 /*break*/, 3];
@@ -134,10 +134,14 @@ var DataMock = /** @class */ (function () {
             });
         });
     };
+    DataMock.prototype.createEvent = function () {
+        return new eventcontext_mock_1.EventContextMock(__assign(__assign({}, this.eventContext), { sharedVariables: __assign({}, this.eventContext.sharedVariables) }));
+    };
     DataMock.prototype.fireOnLoad = function (state) {
         var _this = this;
+        var event = this.createEvent();
         this.loadEventHandlers.slice().forEach(function (handler, depth) {
-            handler(new eventcontextwitheventargs_mock_1.EventContextWithEventArgsMock(__assign(__assign({}, _this.eventContext), { depth: depth, eventSource: _this.entity, eventArgs: { getDataLoadState: function () { return state; } } })));
+            handler(new eventcontextwitheventargs_mock_1.EventContextWithEventArgsMock(__assign(__assign({}, event), { depth: depth, eventSource: _this.entity, eventArgs: { getDataLoadState: function () { return state; } } })));
         });
     };
     DataMock.prototype.isValid = function () {
