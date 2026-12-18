@@ -98,25 +98,32 @@ control.setDisabled(true);
 
 For additional options or multiple controls on the same column, pass component objects. See [adding attributes](https://github.com/davidjbclark/xrm-mock/wiki/Adding-Attributes).
 
-## Check navigation calls
+## Choose dialog answers and check navigation
 
-Keep the object returned by `initialise()` to access mock-specific call history. Await asynchronous navigation before making assertions.
+Keep the object returned by `initialise()` to configure responses and read call history. Your application code can continue to use the global `Xrm`. Await the call before checking its history.
 
 ```ts
 import { XrmMockGenerator } from "xrm-mock";
 
-it("records the alert shown to the user", async () => {
-  const xrm = XrmMockGenerator.initialise();
+it("keeps the form open when the user cancels", async () => {
+  const { Navigation } = XrmMockGenerator.initialise();
+  Navigation.responses.openConfirmDialog.resolvesOnce({ confirmed: false });
 
-  await Xrm.Navigation.openAlertDialog({ text: "Account is on hold" });
+  const answer = await Xrm.Navigation.openConfirmDialog({ text: "Open contact?" });
+  if (answer.confirmed) await Xrm.Navigation.openForm({ entityName: "contact" });
 
-  expect(xrm.Navigation.alertDialogCalls[0].alertStrings.text).toBe("Account is on hold");
+  expect(Navigation.confirmDialogCalls[0].confirmStrings.text).toBe("Open contact?");
+  expect(Navigation.formCalls).toHaveLength(0);
 });
 ```
 
+`Navigation.responses` covers `openAlertDialog`, `openConfirmDialog`, `openErrorDialog`, `openForm` and `navigateTo`. Confirmations default to `{ confirmed: true }`.
+
+For all response helpers in this guide, `resolvesOnce(value)` and `rejectsOnce(error)` queue outcomes in order. After the queue empties, `resolves(value)` or `rejects(error)` supplies the persistent outcome. Call `reset()` on a response to clear it. Calling `initialise()` starts a fresh form with new responses and call histories.
+
 ## Stub Web API requests
 
-Record operations and `Xrm.WebApi.online.execute` throw until you supply a response. Stub the methods your handler uses. This Jest example exercises a function that reads the account name.
+Configure `XrmMockGenerator.WebApi` after initialisation. Use the recorded arguments to check the query your handler sent.
 
 ```ts
 import { XrmMockGenerator } from "xrm-mock";
@@ -126,23 +133,67 @@ async function getAccountName(id: string) {
   return account.name;
 }
 
-it("retrieves only the account name", async () => {
+it("returns the account name on the second read", async () => {
   XrmMockGenerator.initialise();
-  const retrieve = jest.spyOn(Xrm.WebApi, "retrieveRecord")
-    .mockResolvedValue({ name: "Contoso" });
+  const api = XrmMockGenerator.WebApi;
+  api.retrieveRecord("account", "account-id")
+    .rejectsOnce({ errorCode: 503, message: "Unavailable" })
+    .resolves({ name: "Contoso" });
 
+  await expect(getAccountName("account-id")).rejects.toMatchObject({ errorCode: 503 });
   await expect(getAccountName("account-id")).resolves.toBe("Contoso");
-  expect(retrieve).toHaveBeenCalledWith("account", "account-id", "?$select=name");
+  expect(api.calls).toHaveLength(2);
+  expect(api.calls[1]).toEqual({
+    method: "retrieveRecord",
+    args: ["account", "account-id", "?$select=name"],
+  });
 });
 ```
 
-In Vitest, import `vi` and use `vi.spyOn` in place of `jest.spyOn`. The [Web API guide](https://github.com/davidjbclark/xrm-mock/wiki/Web-API) includes more stubbing examples.
+- Configure `createRecord`, `retrieveRecord`, `retrieveMultipleRecords`, `updateRecord` and `deleteRecord` for both online and offline calls. Use `execute` and `executeMultiple` for online actions and batches.
+- Supply the leading arguments you care about. The most specific matching rule wins. JSON payloads match by value. For a custom action, pass the original request object or use `api.execute()` to match any request.
+- Unmatched requests are recorded and throw synchronously. `api.reset()` clears all Web API rules and calls. Existing Jest, Vitest and Sinon stubs still work.
+
+## Test async saves and refreshes
+
+Use `form.data.save()` to wait for [async OnSave handlers](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave). Access the same data through `XrmMockGenerator.getData()` for mock-specific setup and call history.
+
+```ts
+import { XrmMockGenerator } from "xrm-mock";
+
+it("keeps edits after a failed save and reloads the server value", async () => {
+  XrmMockGenerator.initialise();
+  const form = XrmMockGenerator.getFormContext();
+  const data = XrmMockGenerator.getData();
+  const name = XrmMockGenerator.Attribute.createString("name", "Original");
+  const results: boolean[] = [];
+  form.data.entity.addOnPostSave(event => {
+    results.push(event.getEventArgs().getIsSaveSuccess());
+  });
+
+  name.setValue("Edited");
+  data.responses.save.rejectsOnce({ errorCode: 403, message: "Access denied" });
+  await expect(form.data.save()).rejects.toMatchObject({ errorCode: 403 });
+  expect(form.data.getIsDirty()).toBe(true);
+  expect(results).toEqual([false]);
+
+  data.responses.refresh.resolvesOnce({ name: "Updated elsewhere" });
+  await form.data.refresh(false);
+  expect(name.getValue()).toBe("Updated elsewhere");
+  expect(data.refreshCalls).toEqual([false]);
+});
+```
+
+- Call `preventDefault()` synchronously to cancel. Later handlers run, the save promise rejects and PostSave is skipped. `preventDefaultOnError()` cancels if that handler throws, rejects or times out. The default timeout is ten seconds per handler. Call `disableAsyncTimeout()` on its event arguments before awaiting to opt out.
+- Successful saves clear dirty flags and raise data OnLoad with state `Save`. A simulated server failure raises PostSave with error details and rejects the save. `data.saveCalls` records the options for each attempt.
+- `refresh(false)` restores the last saved or initial values. `refresh(true)` saves a dirty form first. A successful refresh raises one data OnLoad with state `Refresh`. Supply field values to `responses.refresh` to simulate changes made elsewhere.
+- Legacy `form.data.entity.save()` retains its synchronous behavior. Use `form.data.save()` for async handlers.
 
 ## Compatibility and scope
 
 - Existing scripts using `Xrm.Page` still work. The legacy page and the form context share the same data and UI. New scripts should use the execution context.
 - CommonJS consumers can continue using `const { XrmMockGenerator } = require("xrm-mock");`. The AMD bundle remains available at `build/index.js`.
-- The mock supports selected Client API behaviour. Some methods, including `formContext.data.save()` and `refresh()`, still require stubs. Use a live environment to verify event registration, server behaviour and the rendered UI.
+- The mock supports selected Client API behaviour. It returns your configured Web API responses without running OData queries or persisting records in Dataverse. Use a live environment to verify event registration, server behaviour and the rendered UI.
 
 ## Contribute
 
@@ -152,6 +203,7 @@ Use Node.js 22.13+ on the 22.x line, 24.x or 26.x and run `npm ci` in the reposi
 | --- | --- |
 | `npm run build` | Build CommonJS and AMD output, lint, check consumer types and run tests with coverage |
 | `npm run test-no-cover` | Run the Jest suite without coverage |
+| `npm run test-no-cover -- --randomize --seed=31` | Check for order-dependent tests with a repeatable shuffle |
 | `npm test` | Run Jest with coverage |
 | `npm run lint` | Check sources, tests and build scripts with ESLint |
 | `npm run tsc` | Regenerate the tracked CommonJS files and declarations in `dist` |
