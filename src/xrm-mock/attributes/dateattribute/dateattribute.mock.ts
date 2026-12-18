@@ -20,6 +20,10 @@ export class DateAttributeMock extends AttributeMock<DateControlMock, DateAttrib
         super(DateAttributeMock.defaultComponents(components));
     }
 
+    public getAttributeType(): "datetime" {
+        return this.attributeType as "datetime";
+    }
+
     public getFormat(): Xrm.Attributes.DateAttributeFormat {
         return super.getFormat() as Xrm.Attributes.DateAttributeFormat;
     }

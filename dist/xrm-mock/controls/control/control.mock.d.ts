@@ -6,7 +6,7 @@ export declare class ControlMock implements Xrm.Controls.Control {
     label: string;
     visible: boolean;
     constructor(components: IControlComponents);
-    getControlType(): Xrm.Controls.ControlType | string;
+    getControlType(): ReturnType<Xrm.Controls.Control["getControlType"]>;
     getName(): string;
     getParent(): Xrm.Controls.Section;
     getLabel(): string;

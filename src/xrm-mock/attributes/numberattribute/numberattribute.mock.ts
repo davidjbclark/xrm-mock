@@ -26,6 +26,10 @@ export class NumberAttributeMock extends AttributeMock<NumberControlMock, Number
         this.validatePrecision();
     }
 
+    public getAttributeType(): ReturnType<Xrm.Attributes.NumberAttribute["getAttributeType"]> {
+        return this.attributeType as ReturnType<Xrm.Attributes.NumberAttribute["getAttributeType"]>;
+    }
+
     public getFormat(): Xrm.Attributes.IntegerAttributeFormat {
         return super.getFormat() as Xrm.Attributes.IntegerAttributeFormat;
     }

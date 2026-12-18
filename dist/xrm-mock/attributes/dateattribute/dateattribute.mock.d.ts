@@ -5,6 +5,7 @@ export declare class DateAttributeMock extends AttributeMock<DateControlMock, Da
     static create(name: string, value?: Date): DateAttributeMock;
     private static defaultComponents;
     constructor(components: IDateAttributeComponents);
+    getAttributeType(): "datetime";
     getFormat(): Xrm.Attributes.DateAttributeFormat;
 }
 export interface IDateAttributeComponents extends IAttributeComponents<DateControlMock, DateAttributeMock, Date> {

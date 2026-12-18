@@ -7,6 +7,7 @@ export declare class NumberAttributeMock extends AttributeMock<NumberControlMock
     max: number;
     precision: number;
     constructor(components: INumberAttributeComponents);
+    getAttributeType(): ReturnType<Xrm.Attributes.NumberAttribute["getAttributeType"]>;
     getFormat(): Xrm.Attributes.IntegerAttributeFormat;
     getMax(): number;
     getMin(): number;

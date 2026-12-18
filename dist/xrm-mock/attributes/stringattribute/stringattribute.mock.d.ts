@@ -6,6 +6,7 @@ export declare class StringAttributeMock extends AttributeMock<StringControlMock
     private static defaultComponents;
     maxLength: number;
     constructor(components: IStringAttributeComponents);
+    getAttributeType(): "string";
     getFormat(): Xrm.Attributes.StringAttributeFormat;
     getMaxLength(): number;
     setValue(value: string): void;

@@ -6,7 +6,7 @@ import {
 } from "../standardcontrol/standardcontrol.mock";
 
 export class LookupControlMock extends StandardControlMock<LookupControlMock,
-    LookupAttributeMock, Xrm.LookupValue[]>
+    LookupAttributeMock, Xrm.LookupValue[] | null>
     implements Xrm.Controls.LookupControl {
 
     private static defaultComponents(components: ILookupControlComponents): ILookupControlComponents {
@@ -121,13 +121,13 @@ export class LookupControlMock extends StandardControlMock<LookupControlMock,
 }
 
 export interface ILookupControlComponents
-    extends IStandardControlComponents<LookupControlMock, LookupAttributeMock, Xrm.LookupValue[]>,
+    extends IStandardControlComponents<LookupControlMock, LookupAttributeMock, Xrm.LookupValue[] | null>,
     IAttLookupControlComponents {
     name: string;
 }
 
 export interface IAttLookupControlComponents
-    extends IAttStandardControlComponents<LookupControlMock, LookupAttributeMock, Xrm.LookupValue[]> {
+    extends IAttStandardControlComponents<LookupControlMock, LookupAttributeMock, Xrm.LookupValue[] | null> {
     entityTypes?: string[];
     filters?: ILookupFilter[];
     views?: ILookupView[];

@@ -36,6 +36,9 @@ var NumberAttributeMock = /** @class */ (function (_super) {
         components.value = components.value === undefined ? null : components.value;
         return components;
     };
+    NumberAttributeMock.prototype.getAttributeType = function () {
+        return this.attributeType;
+    };
     NumberAttributeMock.prototype.getFormat = function () {
         return _super.prototype.getFormat.call(this);
     };

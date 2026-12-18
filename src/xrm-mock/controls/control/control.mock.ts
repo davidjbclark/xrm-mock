@@ -13,7 +13,7 @@ export class ControlMock implements Xrm.Controls.Control {
         this.parent = components.parent;
     }
 
-    public getControlType(): Xrm.Controls.ControlType | string {
+    public getControlType(): ReturnType<Xrm.Controls.Control["getControlType"]> {
         return this.controlType;
     }
 
