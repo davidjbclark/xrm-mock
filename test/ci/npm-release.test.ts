@@ -5,7 +5,7 @@ describe("npm release eligibility", () => {
     const sha = "a".repeat(40);
     const before = "b".repeat(40);
     const push = { repo, sha, before };
-    const merged = { base: { ref: "master" }, merged_at: "2026-01-01", merge_commit_sha: sha };
+    const merged = { base: { ref: "main" }, merged_at: "2026-01-01", merge_commit_sha: sha };
     const candidate = { name: "xrm-mock", version: "3.10.0" };
 
     function sources(pulls = [merged], previous = "3.9.0", versions = [previous]) {
@@ -17,7 +17,7 @@ describe("npm release eligibility", () => {
         });
     }
 
-    it("accepts a new stable version on the exact merged PR commit", () => {
+    it("accepts a new stable version on the exact PR commit merged into main", () => {
         const run = sources([merged], "3.9.0", ["3.9.0", "4.0.0-beta.1"]);
         expect(releaseVersion(push, candidate, run)).toBe("3.10.0");
         expect(run).toHaveBeenCalledWith("gh", ["api", `repos/${repo}/commits/${sha}/pulls`]);
@@ -28,6 +28,7 @@ describe("npm release eligibility", () => {
         { reason: "direct push", pulls: [] },
         { reason: "unmerged PR", pulls: [{ ...merged, merged_at: "" }] },
         { reason: "different branch", pulls: [{ ...merged, base: { ref: "dev" } }] },
+        { reason: "former default branch", pulls: [{ ...merged, base: { ref: "master" } }] },
         { reason: "different merge", pulls: [{ ...merged, merge_commit_sha: before }] },
     ])("skips a $reason", ({ pulls }) => {
         expect(releaseVersion(push, candidate, sources(pulls))).toBeUndefined();
