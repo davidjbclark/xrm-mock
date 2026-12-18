@@ -13,7 +13,7 @@ function releaseVersion({ repo, sha, before }, { name, version }, read = readJso
 
     // GitHub returns the resulting commit SHA for merge, squash and rebase merges.
     const pulls = read("gh", ["api", `repos/${repo}/commits/${sha}/pulls`]);
-    if (!pulls.some(pr => pr.merged_at && pr.base.ref === "master" && pr.merge_commit_sha === sha)) return;
+    if (!pulls.some(pr => pr.merged_at && pr.base.ref === "main" && pr.merge_commit_sha === sha)) return;
 
     // Stable versions contain only three numeric components, so 3.10 sorts after 3.9.
     const sameOrNewer = v => stable.test(v) && v.localeCompare(version, "en", { numeric: true }) >= 0;
