@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+var formcontext_mock_1 = require("../xrm-mock/formcontext/formcontext.mock");
 var XrmMock = require("../xrm-mock/index");
 var Control = /** @class */ (function () {
     function Control() {
@@ -51,6 +52,7 @@ var Control = /** @class */ (function () {
     };
     Control.prototype.addControl = function (control) {
         Xrm.Page.ui.controls.push(control);
+        formcontext_mock_1.controlForms.set(control, Xrm.Page.data.eventContext.formContext);
         return control;
     };
     Control.prototype.createStandardComponent = function (attributeOrComponents, name, visible, disabled, label) {

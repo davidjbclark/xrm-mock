@@ -18,6 +18,19 @@ describe("Xrm.Controls.StandardControl Mock", () => {
     expect(standardControl).toBeDefined();
   });
 
+  it("safely fires OnOutputChange without listeners or an initialised form", () => {
+    expect(() => standardControl.fireOnOutputChange()).not.toThrow();
+  });
+
+  it("passes the standalone control as the OnOutputChange source", () => {
+    let source: ReturnType<Xrm.Events.EventContext["getEventSource"]>;
+    standardControl.addOnOutputChange(context => { source = context.getEventSource(); });
+
+    standardControl.fireOnOutputChange();
+
+    expect(source).toBe(standardControl);
+  });
+
   it("should not be disabled", () => {
     expect(standardControl.getDisabled()).toBe(false);
   });

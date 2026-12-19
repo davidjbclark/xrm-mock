@@ -1,4 +1,4 @@
-import { findIndex } from "../../../xrm-mock-generator/helpers/array.helper";
+import { removeHandler } from "../../../xrm-mock-generator/helpers/array.helper";
 import { ItemCollectionMock } from "../../collection/itemcollection/itemcollection.mock";
 import { SectionMock } from "../section/section.mock";
 import { UiCanGetVisibleElementMock } from "../uicangetvisibleelement/uicangetvisibleelement.mock";
@@ -74,8 +74,7 @@ export class TabMock implements Xrm.Controls.Tab {
   }
 
   public removeTabStateChange(handler: (context: Xrm.Events.EventContext) => void): void {
-    const index: number = findIndex(this.tabStateChangeHandlers, handler);
-    this.tabStateChangeHandlers.splice(index, 1);
+    removeHandler(this.tabStateChangeHandlers, handler);
   }
 }
 

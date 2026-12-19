@@ -29,10 +29,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.StandardControlMock = void 0;
 var control_mock_1 = require("../control/control.mock");
 var eventcontext_mock_1 = require("../../events/eventcontext/eventcontext.mock");
+var formcontext_mock_1 = require("../../formcontext/formcontext.mock");
 var array_helper_1 = require("../../../xrm-mock-generator/helpers/array.helper");
 var uifocusable_mock_1 = require("../uifocusable/uifocusable.mock");
 var uistandardelement_mock_1 = require("../uistandardelement/uistandardelement.mock");
-var xrm_mock_generator_1 = require("../../../xrm-mock-generator/xrm-mock-generator");
 var StandardControlMock = /** @class */ (function (_super) {
     __extends(StandardControlMock, _super);
     function StandardControlMock(components) {
@@ -131,19 +131,26 @@ var StandardControlMock = /** @class */ (function (_super) {
         this.outChangedEventHandlers.push(handler);
     };
     StandardControlMock.prototype.fireOnOutputChange = function () {
-        if (this.outChangedEventHandlers.length) {
+        var _this = this;
+        var _a;
+        if (!this.outChangedEventHandlers.length) {
             return;
         }
-        var globalContext = xrm_mock_generator_1.XrmMockGenerator.getEventContext();
-        var context = new eventcontext_mock_1.EventContextMock(__assign(__assign({}, globalContext), { depth: globalContext.depth ? globalContext.depth + 1 : 1, eventSource: this }));
-        for (var _i = 0, _a = this.outChangedEventHandlers; _i < _a.length; _i++) {
-            var handler = _a[_i];
-            handler.call(this, context);
-        }
+        var formContext = formcontext_mock_1.controlForms.get(this);
+        var parentContext = (_a = formContext === null || formContext === void 0 ? void 0 : formContext.data) === null || _a === void 0 ? void 0 : _a.eventContext;
+        var sharedVariables = __assign({}, parentContext === null || parentContext === void 0 ? void 0 : parentContext.sharedVariables);
+        this.outChangedEventHandlers.slice().forEach(function (handler, depth) {
+            handler.call(_this, new eventcontext_mock_1.EventContextMock({
+                context: parentContext === null || parentContext === void 0 ? void 0 : parentContext.context,
+                depth: depth,
+                eventSource: _this,
+                formContext: formContext,
+                sharedVariables: sharedVariables,
+            }));
+        });
     };
     StandardControlMock.prototype.removeOnOutputChange = function (handler) {
-        var index = (0, array_helper_1.findIndex)(this.outChangedEventHandlers, handler);
-        this.outChangedEventHandlers.splice(index, 1);
+        (0, array_helper_1.removeHandler)(this.outChangedEventHandlers, handler);
     };
     return StandardControlMock;
 }(control_mock_1.ControlMock));

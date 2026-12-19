@@ -41,4 +41,30 @@ describe("Tab Mock", () => {
   it("should get its parent Ui", () => {
     expect(tab.getParent()).toMatchObject(ui);
   });
+
+  it("removes only the specified TabStateChange handler when names match", () => {
+    const first = function onTabStateChange() {};
+    const second = function onTabStateChange() {};
+    tab.addTabStateChange(first);
+    tab.addTabStateChange(second);
+
+    tab.removeTabStateChange(second);
+
+    expect(tab.tabStateChangeHandlers).toHaveLength(1);
+    expect(tab.tabStateChangeHandlers[0]).toBe(first);
+  });
+
+  it("keeps TabStateChange handlers when removing an unknown or already removed handler", () => {
+    const removed = jest.fn();
+    const retained = jest.fn();
+    tab.addTabStateChange(removed);
+    tab.addTabStateChange(retained);
+
+    tab.removeTabStateChange(() => {});
+    expect(tab.tabStateChangeHandlers).toEqual([removed, retained]);
+
+    tab.removeTabStateChange(removed);
+    tab.removeTabStateChange(removed);
+    expect(tab.tabStateChangeHandlers).toEqual([retained]);
+  });
 });
