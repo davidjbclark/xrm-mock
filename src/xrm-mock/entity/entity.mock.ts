@@ -1,10 +1,15 @@
 import { XrmMockGenerator } from "../../xrm-mock-generator";
+import { isAttributeValid } from "../attributes/attribute/attribute.mock";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
+import type { DataMock } from "../data/data.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
 import { PostSaveEventArgumentsMock } from "../events/postsaveeventarguments.mock";
 import { PostSaveEventContextMock } from "../events/postsaveeventcontext.mock";
 import { SaveEventArgumentsAsyncMock } from "../events/saveeventargumentsasync.mock";
 import { SaveEventContextAsyncMock } from "../events/saveeventcontextasync.mock";
+
+// A legacy save validates the owning form, even though entity.isValid() checks only table columns.
+export const entityData = new WeakMap<EntityMock, DataMock>();
 
 function withSaveTimeout(handler: PromiseLike<void>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
@@ -79,7 +84,7 @@ export class EntityMock implements Xrm.Entity {
     }
 
     public isValid(): boolean {
-        throw new Error("isValid not implemented.");
+        return this.attributes.get().every(isAttributeValid);
     }
 
     public removeOnPostSave(handler: Xrm.Events.PostSaveEventHandler): void {
@@ -103,7 +108,8 @@ export class EntityMock implements Xrm.Entity {
             handler(context);
         }
 
-        if (context.getEventArgs().isDefaultPrevented()) {
+        const data = entityData.get(this) ?? this;
+        if (context.getEventArgs().isDefaultPrevented() || !data.isValid()) {
             return;
         }
 
@@ -111,7 +117,8 @@ export class EntityMock implements Xrm.Entity {
     }
 
     /** The modern data.save path waits for handlers before attempting the server operation. */
-    public async saveAsync(mode: XrmEnum.SaveMode, event: EventContextMock, commit: () => void): Promise<void> {
+    public async saveAsync(mode: XrmEnum.SaveMode, event: EventContextMock, commit: () => void,
+                           validate?: () => void): Promise<void> {
         let cancelled = false;
         let failure: { reason: unknown } | undefined;
         const pending: Promise<void>[] = [];
@@ -143,6 +150,7 @@ export class EntityMock implements Xrm.Entity {
         await Promise.all(pending);
         if (failure) throw failure.reason;
         if (cancelled) throw new Error("Save prevented by an OnSave handler");
+        validate?.();
 
         try {
             commit();
@@ -154,8 +162,7 @@ export class EntityMock implements Xrm.Entity {
     }
 
     private getSaveContext(saveMode: Xrm.EntitySaveMode): SaveEventContextAsyncMock {
-        const eventContext = XrmMockGenerator.getEventContext() ?? new EventContextMock({});
-        eventContext.depth = 0;
+        const eventContext = entityData.get(this)?.eventContext ?? XrmMockGenerator.getEventContext() ?? new EventContextMock({});
         let mode: XrmEnum.SaveMode;
         switch (saveMode) {
             case "saveandclose":
@@ -173,7 +180,7 @@ export class EntityMock implements Xrm.Entity {
 
         return new SaveEventContextAsyncMock({
             context: eventContext.context,
-            depth: eventContext.depth,
+            depth: 0,
             saveMode: mode,
             eventSource: eventContext.eventSource,
             formContext: eventContext.formContext,

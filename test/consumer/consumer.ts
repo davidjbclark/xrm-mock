@@ -21,6 +21,15 @@ const credit: Xrm.Attributes.NumberAttribute = attributes.createNumber({ name: "
 const lookup: Xrm.Attributes.LookupAttribute = new LookupAttributeMock({ name: "primarycontactid" });
 const choice: Xrm.Attributes.OptionSetAttribute = attributes.createOptionSet("partytype", 1, [{ text: "Family", value: 1 }]);
 
+const code = attributes.createString("code", "A");
+code.setIsValid(false, "Unknown code");
+if (code.isValid() || form.data.entity.isValid() || form.data.isValid()) throw new Error("Expected an invalid form");
+code.setIsValid(true);
+const added: boolean = code.controls.get(0).addNotification({
+    messages: ["Check the code"], notificationLevel: "RECOMMENDATION", uniqueId: "check",
+});
+if (!added || !form.data.isValid()) throw new Error("A recommendation should allow a save");
+
 if (context.getFormContext() !== form || xrm.Page.getAttribute("firstname") !== name) {
     throw new Error("The form and legacy Xrm.Page must share attributes");
 }

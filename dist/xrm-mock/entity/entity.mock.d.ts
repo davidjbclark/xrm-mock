@@ -1,6 +1,8 @@
 /// <reference types="xrm" />
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
+import type { DataMock } from "../data/data.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
+export declare const entityData: WeakMap<EntityMock, DataMock>;
 export declare class EntityMock implements Xrm.Entity {
     id: string;
     entityName: string;
@@ -22,7 +24,7 @@ export declare class EntityMock implements Xrm.Entity {
     removeOnSave(handler: Xrm.Events.SaveEventHandler | Xrm.Events.SaveEventHandlerAsync): void;
     save(saveMode?: Xrm.EntitySaveMode): void;
     /** The modern data.save path waits for handlers before attempting the server operation. */
-    saveAsync(mode: XrmEnum.SaveMode, event: EventContextMock, commit: () => void): Promise<void>;
+    saveAsync(mode: XrmEnum.SaveMode, event: EventContextMock, commit: () => void, validate?: () => void): Promise<void>;
     private getSaveContext;
     private firePostSave;
 }

@@ -13,7 +13,9 @@ export declare class NumberAttributeMock extends AttributeMock<NumberControlMock
     getMin(): number;
     getPrecision(): number;
     setPrecision(value: number): void;
+    isValid(): boolean;
     setValue(value: number): void;
+    private getRangeError;
     private validatePrecision;
 }
 export interface INumberAttributeComponents extends IAttributeComponents<NumberControlMock, NumberAttributeMock, number> {
