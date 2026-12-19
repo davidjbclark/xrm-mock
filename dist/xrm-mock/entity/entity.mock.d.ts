@@ -1,7 +1,8 @@
 /// <reference types="xrm" />
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
+import type { DataMock } from "../data/data.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
-export declare const entityData: WeakMap<EntityMock, Xrm.Data>;
+export declare const entityData: WeakMap<EntityMock, DataMock>;
 export declare class EntityMock implements Xrm.Entity {
     id: string;
     entityName: string;

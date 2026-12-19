@@ -207,6 +207,24 @@ describe("form validation", () => {
         expect(post).toHaveBeenCalledTimes(1);
     });
 
+    it("keeps legacy OnSave validation on the original form after reinitialisation", () => {
+        const original = XrmMockGenerator.getFormContext();
+        const name = XrmMockGenerator.Attribute.createString("name", "First");
+        const post = jest.fn();
+        original.data.entity.addOnSave((event: Xrm.Events.SaveEventContext) => {
+            event.getFormContext().getAttribute("name").setIsValid(false, "Check the first name");
+        });
+        original.data.entity.addOnPostSave(post);
+        XrmMockGenerator.initialise();
+        const other = XrmMockGenerator.Attribute.createString("name", "Second");
+
+        original.data.entity.save();
+
+        expect(name.isValid()).toBe(false);
+        expect(other.isValid()).toBe(true);
+        expect(post).not.toHaveBeenCalled();
+    });
+
     it("rejects a control error and saves the same edit after clearing it", async () => {
         const form = XrmMockGenerator.getFormContext();
         const name = XrmMockGenerator.Attribute.createString("name", "Before");

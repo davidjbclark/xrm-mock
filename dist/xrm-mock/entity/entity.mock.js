@@ -196,9 +196,8 @@ var EntityMock = /** @class */ (function () {
         });
     };
     EntityMock.prototype.getSaveContext = function (saveMode) {
-        var _a;
-        var eventContext = (_a = xrm_mock_generator_1.XrmMockGenerator.getEventContext()) !== null && _a !== void 0 ? _a : new eventcontext_mock_1.EventContextMock({});
-        eventContext.depth = 0;
+        var _a, _b, _c;
+        var eventContext = (_c = (_b = (_a = exports.entityData.get(this)) === null || _a === void 0 ? void 0 : _a.eventContext) !== null && _b !== void 0 ? _b : xrm_mock_generator_1.XrmMockGenerator.getEventContext()) !== null && _c !== void 0 ? _c : new eventcontext_mock_1.EventContextMock({});
         var mode;
         switch (saveMode) {
             case "saveandclose":
@@ -215,7 +214,7 @@ var EntityMock = /** @class */ (function () {
         }
         return new saveeventcontextasync_mock_1.SaveEventContextAsyncMock({
             context: eventContext.context,
-            depth: eventContext.depth,
+            depth: 0,
             saveMode: mode,
             eventSource: eventContext.eventSource,
             formContext: eventContext.formContext,

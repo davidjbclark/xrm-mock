@@ -1,6 +1,7 @@
 import { XrmMockGenerator } from "../../xrm-mock-generator";
 import { isAttributeValid } from "../attributes/attribute/attribute.mock";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
+import type { DataMock } from "../data/data.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
 import { PostSaveEventArgumentsMock } from "../events/postsaveeventarguments.mock";
 import { PostSaveEventContextMock } from "../events/postsaveeventcontext.mock";
@@ -8,7 +9,7 @@ import { SaveEventArgumentsAsyncMock } from "../events/saveeventargumentsasync.m
 import { SaveEventContextAsyncMock } from "../events/saveeventcontextasync.mock";
 
 // A legacy save validates the owning form, even though entity.isValid() checks only table columns.
-export const entityData = new WeakMap<EntityMock, Xrm.Data>();
+export const entityData = new WeakMap<EntityMock, DataMock>();
 
 function withSaveTimeout(handler: PromiseLike<void>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
@@ -161,8 +162,7 @@ export class EntityMock implements Xrm.Entity {
     }
 
     private getSaveContext(saveMode: Xrm.EntitySaveMode): SaveEventContextAsyncMock {
-        const eventContext = XrmMockGenerator.getEventContext() ?? new EventContextMock({});
-        eventContext.depth = 0;
+        const eventContext = entityData.get(this)?.eventContext ?? XrmMockGenerator.getEventContext() ?? new EventContextMock({});
         let mode: XrmEnum.SaveMode;
         switch (saveMode) {
             case "saveandclose":
@@ -180,7 +180,7 @@ export class EntityMock implements Xrm.Entity {
 
         return new SaveEventContextAsyncMock({
             context: eventContext.context,
-            depth: eventContext.depth,
+            depth: 0,
             saveMode: mode,
             eventSource: eventContext.eventSource,
             formContext: eventContext.formContext,
