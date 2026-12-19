@@ -1,4 +1,5 @@
 import { XrmMockGenerator } from "../../xrm-mock-generator";
+import { isAttributeValid } from "../attributes/attribute/attribute.mock";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
 import { PostSaveEventArgumentsMock } from "../events/postsaveeventarguments.mock";
@@ -79,7 +80,7 @@ export class EntityMock implements Xrm.Entity {
     }
 
     public isValid(): boolean {
-        throw new Error("isValid not implemented.");
+        return this.attributes.get().every(isAttributeValid);
     }
 
     public removeOnPostSave(handler: Xrm.Events.PostSaveEventHandler): void {
@@ -103,7 +104,7 @@ export class EntityMock implements Xrm.Entity {
             handler(context);
         }
 
-        if (context.getEventArgs().isDefaultPrevented()) {
+        if (context.getEventArgs().isDefaultPrevented() || !this.isValid()) {
             return;
         }
 
@@ -111,7 +112,8 @@ export class EntityMock implements Xrm.Entity {
     }
 
     /** The modern data.save path waits for handlers before attempting the server operation. */
-    public async saveAsync(mode: XrmEnum.SaveMode, event: EventContextMock, commit: () => void): Promise<void> {
+    public async saveAsync(mode: XrmEnum.SaveMode, event: EventContextMock, commit: () => void,
+                           validate?: () => void): Promise<void> {
         let cancelled = false;
         let failure: { reason: unknown } | undefined;
         const pending: Promise<void>[] = [];
@@ -143,6 +145,7 @@ export class EntityMock implements Xrm.Entity {
         await Promise.all(pending);
         if (failure) throw failure.reason;
         if (cancelled) throw new Error("Save prevented by an OnSave handler");
+        validate?.();
 
         try {
             commit();

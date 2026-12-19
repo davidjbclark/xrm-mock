@@ -33,8 +33,9 @@ export class StandardControlMock<TControl extends StandardControlMock<TControl, 
         this.outChangedEventHandlers = [];
     }
 
-    public addNotification(notification: Xrm.Controls.AddControlNotificationOptions): void {
+    public addNotification(notification: Xrm.Controls.AddControlNotificationOptions): boolean {
         this.notifications.push(notification);
+        return true;
     }
 
     /**
@@ -86,13 +87,12 @@ export class StandardControlMock<TControl extends StandardControlMock<TControl, 
     }
 
     public setNotification(message: string, uniqueId: string): boolean {
-        this.notifications = [];
-        this.addNotification({
+        this.notifications = this.notifications.filter(notification => notification.uniqueId !== uniqueId);
+        return this.addNotification({
             notificationLevel: "ERROR",
             messages: [message],
             uniqueId,
         });
-        return true;
     }
 
     public getAttribute(): TAttribute {

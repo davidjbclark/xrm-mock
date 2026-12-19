@@ -49,6 +49,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EntityMock = void 0;
 var xrm_mock_generator_1 = require("../../xrm-mock-generator");
+var attribute_mock_1 = require("../attributes/attribute/attribute.mock");
 var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection.mock");
 var eventcontext_mock_1 = require("../events/eventcontext/eventcontext.mock");
 var postsaveeventarguments_mock_1 = require("../events/postsaveeventarguments.mock");
@@ -111,7 +112,7 @@ var EntityMock = /** @class */ (function () {
         return this.primaryValue;
     };
     EntityMock.prototype.isValid = function () {
-        throw new Error("isValid not implemented.");
+        return this.attributes.get().every(attribute_mock_1.isAttributeValid);
     };
     EntityMock.prototype.removeOnPostSave = function (handler) {
         var index = this.postSaveEventHandlers.indexOf(handler);
@@ -130,13 +131,13 @@ var EntityMock = /** @class */ (function () {
             context.setDepth(this.saveEventHandlers.indexOf(handler));
             handler(context);
         }
-        if (context.getEventArgs().isDefaultPrevented()) {
+        if (context.getEventArgs().isDefaultPrevented() || !this.isValid()) {
             return;
         }
         this.firePostSave(context, true);
     };
     /** The modern data.save path waits for handlers before attempting the server operation. */
-    EntityMock.prototype.saveAsync = function (mode, event, commit) {
+    EntityMock.prototype.saveAsync = function (mode, event, commit, validate) {
         return __awaiter(this, void 0, void 0, function () {
             var cancelled, failure, pending, handlers;
             var _this = this;
@@ -176,6 +177,7 @@ var EntityMock = /** @class */ (function () {
                             throw failure.reason;
                         if (cancelled)
                             throw new Error("Save prevented by an OnSave handler");
+                        validate === null || validate === void 0 ? void 0 : validate();
                         try {
                             commit();
                         }

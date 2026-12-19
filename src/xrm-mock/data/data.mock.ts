@@ -1,6 +1,8 @@
 import { MockResponse } from "../async/mockresponse";
 import { XrmPromiseMock } from "../async/xrmpromise/xrmpromise.mock";
-import { AttributeReturnType, refreshAttribute, saveAttribute } from "../attributes/attribute/attribute.mock";
+import {
+    AttributeReturnType, getValidationMessage, isAttributeValid, refreshAttribute, saveAttribute,
+} from "../attributes/attribute/attribute.mock";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
 import { EntityMock } from "../entity/entity.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
@@ -51,14 +53,20 @@ export class DataMock implements Xrm.Data {
 
     private async performSave(options: Xrm.SaveOptions | undefined, notifyLoad: boolean): Promise<undefined> {
         this.saveCalls.push(options);
+        const validate = () => {
+            if (this.isValid()) return;
+            const message = getValidationMessage(this.entity.attributes) ?? getValidationMessage(this.attributes);
+            throw new Error(message ? `Cannot save invalid form data. ${message}` : "Cannot save invalid form data");
+        };
         const commit = () => {
             this.responses.save.take()?.();
             this.entity.attributes.forEach(saveAttribute);
             this.attributes.forEach(saveAttribute);
         };
         if (this.entity instanceof EntityMock) {
-            await this.entity.saveAsync(options?.saveMode ?? XrmEnum.SaveMode.Save, this.createEvent(), commit);
+            await this.entity.saveAsync(options?.saveMode ?? XrmEnum.SaveMode.Save, this.createEvent(), commit, validate);
         } else {
+            validate();
             this.entity.save();
             commit();
         }
@@ -86,7 +94,7 @@ export class DataMock implements Xrm.Data {
     }
 
     public isValid(): boolean {
-        throw new Error(("isValid not implemented"));
+        return this.entity.isValid() && this.attributes.get().every(isAttributeValid);
     }
 
     public getIsDirty(): boolean {
