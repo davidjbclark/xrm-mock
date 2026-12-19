@@ -6,7 +6,10 @@ import { EventContextMock } from "../../events/eventcontext/eventcontext.mock";
 export type AttributeReturnType = boolean | Date | number | Xrm.LookupValue[] | string | null;
 
 // Keep snapshots outside the public attribute shape, including mutable Date and lookup values.
-const savedValues = new WeakMap<Xrm.Attributes.Attribute, AttributeReturnType>();
+const savedValues = new WeakMap<Xrm.Attributes.Attribute, {
+    value: AttributeReturnType;
+    override?: { value: AttributeReturnType; dirty: boolean };
+}>();
 // An entry marks the column invalid even when setIsValid(false) omits the message.
 const validationMessages = new WeakMap<Xrm.Attributes.Attribute, string | undefined>();
 
@@ -29,25 +32,47 @@ export function getValidationMessage(attributes: Xrm.Collection.ItemCollection<X
     return undefined;
 }
 
-export function saveAttribute(attribute: Xrm.Attributes.Attribute): void {
-    if (!(attribute instanceof AttributeMock)) return;
-    if (attribute.getSubmitMode() === "never") {
-        refreshAttribute(attribute);
-        return;
-    }
-    savedValues.set(attribute, copyValue(attribute.value));
-    attribute.isDirty = false;
+function isEmpty(value: AttributeReturnType): boolean {
+    return value == null || (Array.isArray(value) && value.length === 0);
 }
 
-export function refreshAttribute(attribute: Xrm.Attributes.Attribute, values?: Record<string, AttributeReturnType>): void {
+function sameValue(left: AttributeReturnType, right: AttributeReturnType): boolean {
+    if (left === right) return true;
+    if (left instanceof Date && right instanceof Date) return left.getTime() === right.getTime();
+    if (Array.isArray(left) && Array.isArray(right)) {
+        return left.length === right.length && left.every((item, index) => {
+            const other = right[index];
+            return item.id === other.id && item.entityType === other.entityType && item.name === other.name;
+        });
+    }
+    return isEmpty(left) && isEmpty(right);
+}
+
+export function shouldSubmit(attribute: Xrm.Attributes.Attribute): boolean {
+    const mode = attribute.getSubmitMode();
+    return mode === "always" || (mode === "dirty" && attribute.getIsDirty());
+}
+
+export function saveAttribute(attribute: Xrm.Attributes.Attribute): void {
     if (!(attribute instanceof AttributeMock)) return;
+    if (shouldSubmit(attribute)) {
+        savedValues.set(attribute, { value: copyValue(attribute.value) });
+    } else if (attribute.getSubmitMode() === "never" || savedValues.get(attribute).override) {
+        // Discard unsent edits without replacing untouched Date and lookup objects.
+        refreshAttribute(attribute);
+    }
+}
+
+export function refreshAttribute(attribute: Xrm.Attributes.Attribute, values?: Record<string, AttributeReturnType>): boolean {
+    if (!(attribute instanceof AttributeMock)) return false;
     const name = attribute.getName();
-    const supplied = values && Object.prototype.hasOwnProperty.call(values, name);
-    const value = supplied ? values[name] : savedValues.get(attribute);
+    const supplied = values != null && Object.prototype.hasOwnProperty.call(values, name);
+    const value = supplied ? values[name] : savedValues.get(attribute).value;
+    const changed = supplied && !sameValue(attribute.value, value);
     // Use the setter so choice controls also update their selected option.
     attribute.setValue(copyValue(value));
-    if (supplied) savedValues.set(attribute, copyValue(value));
-    attribute.isDirty = false;
+    if (supplied) savedValues.set(attribute, { value: copyValue(value) });
+    return changed;
 }
 
 export class AttributeMock<TControl extends StandardControlMock<TControl, TAttribute, TValue>,
@@ -69,8 +94,21 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
         this.format = components.format;
         this.name = components.name;
         this.value = components.value;
-        savedValues.set(this, copyValue(this.value));
-        this.isDirty = components.isDirty === true ? true : false;
+        savedValues.set(this, { value: copyValue(this.value) });
+        // Keep isDirty enumerable for callers that copy mocks, and detect mutable edits on read.
+        Object.defineProperty(this, "isDirty", {
+            configurable: true,
+            enumerable: true,
+            get: (): boolean => {
+                const saved = savedValues.get(this);
+                if (saved.override && !sameValue(this.value, saved.override.value)) saved.override = undefined;
+                return saved.override?.dirty ?? !sameValue(this.value, saved.value);
+            },
+            set: (dirty: boolean): void => {
+                savedValues.get(this).override = { value: copyValue(this.value), dirty };
+            },
+        });
+        if (components.isDirty) this.isDirty = true;
         this.requiredLevel = components.requiredLevel || "none";
         this.submitMode = components.submitMode || "dirty";
         this.controls = components.controls || new ItemCollectionMock<TControl>();
@@ -146,7 +184,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
 
     public setValue(value: TValue): void {
         this.value = value;
-        this.isDirty = true;
+        savedValues.get(this).override = undefined;
     }
 
     public isValid(): boolean {

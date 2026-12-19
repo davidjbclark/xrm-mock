@@ -6,8 +6,9 @@ export declare function isAttributeValid(attribute: Xrm.Attributes.Attribute & {
     isValid?(): boolean;
 }): boolean;
 export declare function getValidationMessage(attributes: Xrm.Collection.ItemCollection<Xrm.Attributes.Attribute>): string | undefined;
+export declare function shouldSubmit(attribute: Xrm.Attributes.Attribute): boolean;
 export declare function saveAttribute(attribute: Xrm.Attributes.Attribute): void;
-export declare function refreshAttribute(attribute: Xrm.Attributes.Attribute, values?: Record<string, AttributeReturnType>): void;
+export declare function refreshAttribute(attribute: Xrm.Attributes.Attribute, values?: Record<string, AttributeReturnType>): boolean;
 export declare class AttributeMock<TControl extends StandardControlMock<TControl, TAttribute, TValue>, TAttribute extends AttributeMock<TControl, TAttribute, TValue>, TValue extends AttributeReturnType> implements Xrm.Attributes.Attribute {
     attributeType: Xrm.Attributes.AttributeType;
     controls: ItemCollectionMock<TControl>;
