@@ -3,6 +3,7 @@ import { ProcessMock } from "../../../src/xrm-mock/processflow/process/process.m
 import { ProcessManagerMock } from "../../../src/xrm-mock/processflow/processmanager/processmanager.mock";
 import { StageMock } from "../../../src/xrm-mock/processflow/stage/stage.mock";
 import { StepMock } from "../../../src/xrm-mock/processflow/step/step.mock";
+import { XrmMockGenerator } from "../../../src/xrm-mock-generator";
 
 describe("Xrm.ProcessFlow.ProcessManager Mock", () => {
     let stage1: StageMock;
@@ -65,4 +66,50 @@ describe("Xrm.ProcessFlow.ProcessManager Mock", () => {
         expect(activeStage).toBe(stage1);
     });
 
+    describe("moveNext", () => {
+        beforeEach(() => { XrmMockGenerator.initialise({ process: processManager }); });
+
+        it("advances one stage before reporting success and stops at the end", () => {
+            const last = new StageMock("6003", "Close", "inactive");
+            process1.stages = new ItemCollectionMock([stage1, stage2, last]);
+            const process = XrmMockGenerator.getFormContext().data.process;
+            expect(process).toBe(processManager);
+            const outcomes: string[] = [];
+            const record = (status: string) => outcomes.push(status + " " + process.getActiveStage().getName());
+
+            process.moveNext(record);
+            expect(outcomes).toEqual(["success Finish"]);
+            expect(stage1.getStatus()).toBe("inactive");
+            expect(stage2.getStatus()).toBe("active");
+            process.moveNext();
+            expect(process.getActiveStage()).toBe(last);
+            process.moveNext(record);
+            expect(outcomes).toEqual(["success Finish", "end Close"]);
+            expect(process.getActiveStage()).toBe(last);
+        });
+
+        it("leaves a path with no active stage unchanged", () => {
+            process1.stages = new ItemCollectionMock([stage2]);
+            const callback = jest.fn();
+            processManager.moveNext(callback);
+            expect(callback).toHaveBeenCalledWith("invalid");
+            expect(stage2.getStatus()).toBe("inactive");
+            expect(processManager.getActiveStage()).toBeUndefined();
+        });
+
+        it("allows a spy on a blank form and isolates it from the next form", () => {
+            XrmMockGenerator.initialise();
+            const process = XrmMockGenerator.getFormContext().data.process;
+            const callback = jest.fn();
+            jest.spyOn(process, "moveNext").mockImplementation(done => done("stageGate"));
+            process.moveNext(callback);
+            expect(callback).toHaveBeenLastCalledWith("stageGate");
+
+            XrmMockGenerator.initialise();
+            const fresh = XrmMockGenerator.getFormContext().data.process;
+            fresh.moveNext(callback);
+            expect(callback).toHaveBeenLastCalledWith("invalid");
+            expect(fresh.getActiveStage()).toBeUndefined();
+        });
+    });
 });

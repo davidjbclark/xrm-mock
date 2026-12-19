@@ -81,17 +81,7 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     }
 
     public getActiveStage(): StageMock | Xrm.ProcessFlow.Stage {
-        const activeProcess = this.getActiveProcess();
-        const stages = activeProcess.getStages();
-        const activeStages: Xrm.ProcessFlow.Stage[] = [];
-
-        stages.forEach((s: StageMock): void => {
-            if (s.getStatus() === "active") {
-                activeStages.push(s);
-            }
-        });
-
-        return activeStages[0] || undefined;
+        return this.getActiveProcess()?.getStages()?.get().find(stage => stage.getStatus() === "active");
     }
 
     public setActiveStage(stageId: string, callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void {
@@ -142,7 +132,25 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     }
 
     public moveNext(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void {
-        throw new Error("move next not implemented");
+        const stages = this.getActiveProcess()?.getStages()?.get() ?? [];
+        const index = stages.findIndex(stage => stage.getStatus() === "active");
+        if (index < 0) {
+            callbackFunction?.("invalid");
+            return;
+        }
+        const current = stages[index];
+        const next = stages[index + 1];
+        if (!next) {
+            callbackFunction?.("end");
+            return;
+        }
+        if (!(current instanceof StageMock && next instanceof StageMock)) {
+            callbackFunction?.("invalid");
+            return;
+        }
+        current._setStatus("inactive");
+        next._setStatus("active");
+        callbackFunction?.("success");
     }
 
     public movePrevious(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void {
