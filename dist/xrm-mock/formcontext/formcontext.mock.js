@@ -59,7 +59,7 @@ var FormContextMock = /** @class */ (function () {
         this.data = data;
         this.ui = ui;
         var event = data.eventContext;
-        if (event instanceof eventcontext_mock_1.EventContextMock)
+        if (event instanceof eventcontext_mock_1.EventContextMock && !event.formContext)
             event.formContext = this;
         ui.controls.forEach(function (control) { return exports.controlForms.set(control, _this); });
     }
@@ -71,7 +71,7 @@ var FormContextMock = /** @class */ (function () {
                     case 0: return [4 /*yield*/, this.runLoadHandlers("OnLoad")];
                     case 1:
                         _a.sent();
-                        return [4 /*yield*/, this.data.fireInitialLoad()];
+                        return [4 /*yield*/, this.data.fireInitialLoad(this)];
                     case 2:
                         _a.sent();
                         return [4 /*yield*/, this.runLoadHandlers("Loaded")];

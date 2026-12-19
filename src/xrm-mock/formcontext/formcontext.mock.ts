@@ -15,14 +15,14 @@ export class FormContextMock implements Xrm.FormContext {
     this.data = data;
     this.ui = ui;
     const event = (data as DataMock).eventContext;
-    if (event instanceof EventContextMock) event.formContext = this;
+    if (event instanceof EventContextMock && !event.formContext) event.formContext = this;
     ui.controls.forEach(control => controlForms.set(control, this));
   }
 
   /** Run the initial load of a seeded form, including data OnLoad and Loaded. */
   public async fireOnLoad(): Promise<void> {
     await this.runLoadHandlers("OnLoad");
-    await (this.data as DataMock).fireInitialLoad();
+    await (this.data as DataMock).fireInitialLoad(this);
     await this.runLoadHandlers("Loaded");
   }
 

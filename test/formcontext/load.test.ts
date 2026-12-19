@@ -1,4 +1,4 @@
-import type { FormContextMock } from "../../src/xrm-mock";
+import { FormContextMock, UiMock } from "../../src/xrm-mock";
 import { XrmMockGenerator } from "../../src/xrm-mock-generator";
 
 describe("FormContextMock.fireOnLoad", () => {
@@ -15,6 +15,7 @@ describe("FormContextMock.fireOnLoad", () => {
 
     it("runs only retained form handlers in registration order on the seeded form", async () => {
         const removed = jest.fn();
+        const retained = jest.fn(() => { events.push("second"); });
         Xrm.Page.ui.addOnLoad((event: Xrm.Events.LoadEventContext) => {
             expect(event.getFormContext()).toBe(form);
             expect(event.getEventSource()).toBe(form.ui);
@@ -23,7 +24,7 @@ describe("FormContextMock.fireOnLoad", () => {
             events.push(event.getFormContext().getAttribute<Xrm.Attributes.StringAttribute>("name").getValue());
         });
         form.ui.addOnLoad(removed);
-        form.ui.addOnLoad(() => { events.push("second"); });
+        form.ui.addOnLoad(retained);
         form.ui.removeOnLoad(removed);
         form.ui.removeOnLoad(removed);
         XrmMockGenerator.Attribute.createString("name", "Contoso");
@@ -32,6 +33,7 @@ describe("FormContextMock.fireOnLoad", () => {
         await form.fireOnLoad();
 
         expect(events).toEqual(["Contoso", "second"]);
+        expect(retained).toHaveBeenCalledTimes(1);
         expect(removed).not.toHaveBeenCalled();
     });
 
@@ -99,6 +101,20 @@ describe("FormContextMock.fireOnLoad", () => {
         expect(events).toEqual(["data", "loaded"]);
     });
 
+    it("handles a pending data rejection when another data handler throws", async () => {
+        const failure = new Error("Invalid settings");
+        form.data.addOnLoad(async () => {
+            await new Promise<void>(resolve => setImmediate(resolve));
+            throw new Error("Delayed failure");
+        });
+        form.data.addOnLoad(() => { throw failure; });
+        form.ui.addLoaded(() => { events.push("loaded"); });
+
+        await expect(form.fireOnLoad()).rejects.toBe(failure);
+        await new Promise<void>(resolve => setImmediate(resolve));
+        expect(events).toEqual([]);
+    });
+
     it("rejects with the OnLoad error and skips later phases until the failing handler is removed", async () => {
         const error = new Error("Could not load settings");
         const onLoad = async () => { throw error; };
@@ -155,6 +171,19 @@ describe("FormContextMock.fireOnLoad", () => {
         else await form.data.refresh(operation === "refresh with save");
 
         expect(events).toEqual(expected);
+    });
+
+    it("keeps the original event context when a second form shares its data", async () => {
+        const second = new FormContextMock(form.data, new UiMock({}));
+        const owners: Xrm.FormContext[] = [];
+        form.data.addOnLoad(event => { owners.push(event.getFormContext()); });
+
+        await second.fireOnLoad();
+        await form.fireOnLoad();
+
+        expect(owners[0]).toBe(second);
+        expect(owners[1]).toBe(form);
+        expect(XrmMockGenerator.getEventContext().getFormContext()).toBe(form);
     });
 
     it("gives data OnLoad the owning form when constructed without the generator", async () => {

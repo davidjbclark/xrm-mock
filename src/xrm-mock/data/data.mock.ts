@@ -73,19 +73,26 @@ export class DataMock implements Xrm.Data {
         });
     }
 
-    public async fireInitialLoad(): Promise<void> {
-        await Promise.all(this.fireOnLoad(XrmEnum.FormDataLoadState.InitialLoad));
+    public async fireInitialLoad(formContext = this.eventContext.formContext): Promise<void> {
+        const event = this.createEvent();
+        event.formContext = formContext;
+        // Capture synchronous throws as rejections so earlier promises still reach Promise.all.
+        await Promise.all(this.loadEventHandlers.slice().map(async (handler, depth) =>
+            handler(this.createLoadEvent(event, depth, XrmEnum.FormDataLoadState.InitialLoad))));
     }
 
-    private fireOnLoad(state: XrmEnum.FormDataLoadState): (void | PromiseLike<void>)[] {
+    private fireOnLoad(state: XrmEnum.FormDataLoadState): void {
         const event = this.createEvent();
-        return this.loadEventHandlers.slice().map((handler, depth) => {
-            return handler(new EventContextWithEventArgsMock<Xrm.Events.DataLoadEventArguments>({
-                ...event,
-                depth,
-                eventSource: this.entity,
-                eventArgs: { getDataLoadState: () => state },
-            }));
+        this.loadEventHandlers.slice().forEach((handler, depth) => handler(this.createLoadEvent(event, depth, state)));
+    }
+
+    private createLoadEvent(event: EventContextMock, depth: number,
+                            state: XrmEnum.FormDataLoadState): Xrm.Events.DataLoadEventContext {
+        return new EventContextWithEventArgsMock<Xrm.Events.DataLoadEventArguments>({
+            ...event,
+            depth,
+            eventSource: this.entity,
+            eventArgs: { getDataLoadState: () => state },
         });
     }
 

@@ -44,9 +44,9 @@ xrm.Navigation.openWebResource("new_example.html", options);
 async function checkAsyncHandlers() {
     const formMock = XrmMockGenerator.getFormContext();
     let loaded = false;
-    formMock.ui.addOnLoad(async () => {
+    formMock.ui.addOnLoad(async (event: Xrm.Events.LoadEventContext) => {
         await Promise.resolve();
-        loaded = true;
+        loaded = event.getFormContext() === form && event.getEventArgs().getDataLoadState() === 1;
     });
     const loading: Promise<void> = formMock.fireOnLoad();
     await loading;
