@@ -10,11 +10,26 @@ const savedValues = new WeakMap<Xrm.Attributes.Attribute, {
     value: AttributeReturnType;
     override?: { value: AttributeReturnType; dirty: boolean };
 }>();
+// An entry marks the column invalid even when setIsValid(false) omits the message.
+const validationMessages = new WeakMap<Xrm.Attributes.Attribute, string | undefined>();
 
 function copyValue(value: AttributeReturnType): AttributeReturnType {
     if (value instanceof Date) return new Date(value.getTime());
     if (Array.isArray(value)) return value.map(item => ({ ...item }));
     return value;
+}
+
+// Some versions of @types/xrm omit isValid on the base attribute interface.
+export function isAttributeValid(attribute: Xrm.Attributes.Attribute & { isValid?(): boolean }): boolean {
+    return attribute.isValid?.() ?? true;
+}
+
+export function getValidationMessage(attributes: Xrm.Collection.ItemCollection<Xrm.Attributes.Attribute>): string | undefined {
+    for (const attribute of attributes.get()) {
+        const message = validationMessages.get(attribute);
+        if (message) return message;
+    }
+    return undefined;
 }
 
 function isEmpty(value: AttributeReturnType): boolean {
@@ -173,11 +188,24 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
     }
 
     public isValid(): boolean {
-        throw new Error("isValid not implemented");
+        if (validationMessages.has(this)) return false;
+        const controls = this.controls.get();
+        const hasError = controls.some(control =>
+            control.getNotifications().some(notification => notification.notificationLevel === "ERROR"));
+        if (hasError) return false;
+        if (this.requiredLevel !== "required") return true;
+
+        const value = this.getValue();
+        if (value != null && value !== "") return true;
+        return controls.length > 0 && controls.every(control => !control.getVisible() || control.getDisabled());
     }
 
-    public setIsValid(valid: boolean, message: string): void {
-        throw new Error("setIsValid not implemented");
+    public setIsValid(valid: boolean, message?: string): void {
+        if (valid) {
+            validationMessages.delete(this);
+        } else {
+            validationMessages.set(this, message);
+        }
     }
 }
 

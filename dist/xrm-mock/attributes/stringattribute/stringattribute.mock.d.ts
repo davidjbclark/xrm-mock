@@ -9,7 +9,9 @@ export declare class StringAttributeMock extends AttributeMock<StringControlMock
     getAttributeType(): "string";
     getFormat(): Xrm.Attributes.StringAttributeFormat;
     getMaxLength(): number;
+    isValid(): boolean;
     setValue(value: string): void;
+    private exceedsMaxLength;
 }
 export interface IStringAttributeComponents extends IAttributeComponents<StringControlMock, StringAttributeMock, string> {
     format?: Xrm.Attributes.StringAttributeFormat;

@@ -70,7 +70,7 @@ describe("Xrm.Controls.StandardControl Mock", () => {
     const id1 = "UniqueId1";
     const id2 = "UniqueId2";
     let notificationApplicationResult = "";
-    standardControl.addNotification({
+    expect(standardControl.addNotification({
       messages: ["Test1"],
       notificationLevel: "RECOMMENDATION",
       actions: [{
@@ -78,8 +78,8 @@ describe("Xrm.Controls.StandardControl Mock", () => {
         actions: [() => { notificationApplicationResult = id1; }],
       }],
       uniqueId: id1,
-    });
-    standardControl.addNotification({
+    })).toBe(true);
+    expect(standardControl.addNotification({
       messages: ["Test2"],
       notificationLevel: "ERROR",
       actions: [{
@@ -87,7 +87,7 @@ describe("Xrm.Controls.StandardControl Mock", () => {
         actions: [() => { notificationApplicationResult = id2; }],
       }],
       uniqueId: id2,
-    });
+    })).toBe(true);
     let notifications = standardControl.getNotifications();
     expect(notifications.length).toBe(2);
     expect(notifications[0].uniqueId).toBe(id1);

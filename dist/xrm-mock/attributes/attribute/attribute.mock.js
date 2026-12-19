@@ -12,6 +12,8 @@ var __assign = (this && this.__assign) || function () {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AttributeMock = void 0;
+exports.isAttributeValid = isAttributeValid;
+exports.getValidationMessage = getValidationMessage;
 exports.shouldSubmit = shouldSubmit;
 exports.saveAttribute = saveAttribute;
 exports.refreshAttribute = refreshAttribute;
@@ -20,12 +22,28 @@ var itemcollection_mock_1 = require("../../collection/itemcollection/itemcollect
 var eventcontext_mock_1 = require("../../events/eventcontext/eventcontext.mock");
 // Keep snapshots outside the public attribute shape, including mutable Date and lookup values.
 var savedValues = new WeakMap();
+// An entry marks the column invalid even when setIsValid(false) omits the message.
+var validationMessages = new WeakMap();
 function copyValue(value) {
     if (value instanceof Date)
         return new Date(value.getTime());
     if (Array.isArray(value))
         return value.map(function (item) { return (__assign({}, item)); });
     return value;
+}
+// Some versions of @types/xrm omit isValid on the base attribute interface.
+function isAttributeValid(attribute) {
+    var _a, _b;
+    return (_b = (_a = attribute.isValid) === null || _a === void 0 ? void 0 : _a.call(attribute)) !== null && _b !== void 0 ? _b : true;
+}
+function getValidationMessage(attributes) {
+    for (var _i = 0, _a = attributes.get(); _i < _a.length; _i++) {
+        var attribute = _a[_i];
+        var message = validationMessages.get(attribute);
+        if (message)
+            return message;
+    }
+    return undefined;
 }
 function isEmpty(value) {
     return value == null || (Array.isArray(value) && value.length === 0);
@@ -157,10 +175,28 @@ var AttributeMock = /** @class */ (function () {
         savedValues.get(this).override = undefined;
     };
     AttributeMock.prototype.isValid = function () {
-        throw new Error("isValid not implemented");
+        if (validationMessages.has(this))
+            return false;
+        var controls = this.controls.get();
+        var hasError = controls.some(function (control) {
+            return control.getNotifications().some(function (notification) { return notification.notificationLevel === "ERROR"; });
+        });
+        if (hasError)
+            return false;
+        if (this.requiredLevel !== "required")
+            return true;
+        var value = this.getValue();
+        if (value != null && value !== "")
+            return true;
+        return controls.length > 0 && controls.every(function (control) { return !control.getVisible() || control.getDisabled(); });
     };
     AttributeMock.prototype.setIsValid = function (valid, message) {
-        throw new Error("setIsValid not implemented");
+        if (valid) {
+            validationMessages.delete(this);
+        }
+        else {
+            validationMessages.set(this, message);
+        }
     };
     return AttributeMock;
 }());

@@ -41,13 +41,17 @@ var StringAttributeMock = /** @class */ (function (_super) {
     StringAttributeMock.prototype.getMaxLength = function () {
         return this.maxLength;
     };
+    StringAttributeMock.prototype.isValid = function () {
+        return _super.prototype.isValid.call(this) && !this.exceedsMaxLength(this.getValue());
+    };
     StringAttributeMock.prototype.setValue = function (value) {
-        if (value && this.maxLength && value.length > this.maxLength) {
-            throw new Error(("value cannot be greater than " + this.maxLength));
+        if (this.exceedsMaxLength(value)) {
+            throw new Error("value cannot be greater than " + this.maxLength);
         }
-        else {
-            _super.prototype.setValue.call(this, value);
-        }
+        _super.prototype.setValue.call(this, value);
+    };
+    StringAttributeMock.prototype.exceedsMaxLength = function (value) {
+        return !!value && !!this.maxLength && value.length > this.maxLength;
     };
     return StringAttributeMock;
 }(attribute_mock_1.AttributeMock));

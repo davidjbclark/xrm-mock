@@ -9,7 +9,7 @@ export declare class StandardControlMock<TControl extends StandardControlMock<TC
     protected uiFocusable: Xrm.Controls.UiFocusable;
     protected notifications: Xrm.Controls.AddControlNotificationOptions[];
     constructor(components: IStandardControlComponents<TControl, TAttribute, TValue>);
-    addNotification(notification: Xrm.Controls.AddControlNotificationOptions): void;
+    addNotification(notification: Xrm.Controls.AddControlNotificationOptions): boolean;
     /**
      * Fires the action event(s) of the first notification if it is a RECOMMENDATION notification level.
      * @returns true if it was able to apply the notification, false otherwise

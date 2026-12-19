@@ -33,12 +33,19 @@ export class StringAttributeMock extends AttributeMock<StringControlMock, String
         return this.maxLength;
     }
 
+    public isValid(): boolean {
+        return super.isValid() && !this.exceedsMaxLength(this.getValue());
+    }
+
     public setValue(value: string): void {
-        if (value && this.maxLength && value.length > this.maxLength) {
-            throw new Error(("value cannot be greater than " + this.maxLength));
-        } else {
-            super.setValue(value);
+        if (this.exceedsMaxLength(value)) {
+            throw new Error("value cannot be greater than " + this.maxLength);
         }
+        super.setValue(value);
+    }
+
+    private exceedsMaxLength(value: string): boolean {
+        return !!value && !!this.maxLength && value.length > this.maxLength;
     }
 }
 

@@ -67,6 +67,8 @@ var DataMock = /** @class */ (function () {
         };
         this.attributes = new itemcollection_mock_1.ItemCollectionMock();
         this.entity = entity;
+        if (entity instanceof entity_mock_1.EntityMock)
+            entity_mock_1.entityData.set(entity, this);
         this.process = process !== null && process !== void 0 ? process : new processmanager_mock_1.ProcessManagerMock([]);
         this.loadEventHandlers = [];
     }
@@ -112,13 +114,20 @@ var DataMock = /** @class */ (function () {
     };
     DataMock.prototype.performSave = function (options, notifyLoad) {
         return __awaiter(this, void 0, void 0, function () {
-            var commit;
+            var validate, commit;
             var _this = this;
             var _a;
             return __generator(this, function (_b) {
                 switch (_b.label) {
                     case 0:
                         this.saveCalls.push(options);
+                        validate = function () {
+                            var _a;
+                            if (_this.isValid())
+                                return;
+                            var message = (_a = (0, attribute_mock_1.getValidationMessage)(_this.entity.attributes)) !== null && _a !== void 0 ? _a : (0, attribute_mock_1.getValidationMessage)(_this.attributes);
+                            throw new Error(message ? "Cannot save invalid form data. ".concat(message) : "Cannot save invalid form data");
+                        };
                         commit = function () {
                             var _a;
                             (_a = _this.responses.save.take()) === null || _a === void 0 ? void 0 : _a();
@@ -126,11 +135,12 @@ var DataMock = /** @class */ (function () {
                             _this.attributes.forEach(attribute_mock_1.saveAttribute);
                         };
                         if (!(this.entity instanceof entity_mock_1.EntityMock)) return [3 /*break*/, 2];
-                        return [4 /*yield*/, this.entity.saveAsync((_a = options === null || options === void 0 ? void 0 : options.saveMode) !== null && _a !== void 0 ? _a : 1 /* XrmEnum.SaveMode.Save */, this.createEvent(), commit)];
+                        return [4 /*yield*/, this.entity.saveAsync((_a = options === null || options === void 0 ? void 0 : options.saveMode) !== null && _a !== void 0 ? _a : 1 /* XrmEnum.SaveMode.Save */, this.createEvent(), commit, validate)];
                     case 1:
                         _b.sent();
                         return [3 /*break*/, 3];
                     case 2:
+                        validate();
                         this.entity.save();
                         commit();
                         _b.label = 3;
@@ -153,7 +163,7 @@ var DataMock = /** @class */ (function () {
         });
     };
     DataMock.prototype.isValid = function () {
-        throw new Error(("isValid not implemented"));
+        return this.entity.isValid() && this.attributes.get().every(attribute_mock_1.isAttributeValid);
     };
     DataMock.prototype.getIsDirty = function () {
         return this.entity.getIsDirty() || this.attributes.get().some(function (attribute) { return attribute.getIsDirty(); });
