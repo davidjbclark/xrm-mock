@@ -1,4 +1,15 @@
 "use strict";
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.XrmMockGenerator = void 0;
 var XrmMock = require("../xrm-mock/index");
@@ -48,6 +59,12 @@ var XrmMockGenerator = /** @class */ (function () {
     };
     XrmMockGenerator.getData = function () {
         return this.formContext.data;
+    };
+    /** Return a snapshot of the active form notifications in insertion order. */
+    XrmMockGenerator.getFormNotifications = function () {
+        var _a;
+        var ui = this.formContext.ui;
+        return ((_a = ui.formNotifications) !== null && _a !== void 0 ? _a : []).map(function (notification) { return (__assign({}, notification)); });
     };
     XrmMockGenerator.getFormContext = function () {
         return this.formContext;

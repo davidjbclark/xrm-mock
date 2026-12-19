@@ -98,6 +98,21 @@ control.setDisabled(true);
 
 For additional options or multiple controls on the same column, pass component objects. See [adding attributes](https://github.com/davidjbclark/xrm-mock/wiki/Adding-Attributes).
 
+## Check form notifications
+
+After running a handler, use `XrmMockGenerator.getFormNotifications()` to read the active form notifications in insertion order. Each call returns a fresh snapshot. Clearing a notification removes it from the next snapshot.
+
+```ts
+XrmMockGenerator.initialise();
+const ui = XrmMockGenerator.getFormContext().ui;
+ui.setFormNotification("Enter a phone number", "WARNING", "phone");
+expect(XrmMockGenerator.getFormNotifications()).toEqual([
+  { message: "Enter a phone number", level: "WARNING", uniqueId: "phone" },
+]);
+ui.clearFormNotification("phone");
+expect(XrmMockGenerator.getFormNotifications()).toEqual([]);
+```
+
 ## Choose dialog answers and check navigation
 
 Keep the object returned by `initialise()` to configure responses and read call history. Your application code can continue to use the global `Xrm`. Await the call before checking its history.

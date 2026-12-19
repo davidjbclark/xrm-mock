@@ -6,6 +6,13 @@ const mock = XrmMockGenerator.initialise();
 const xrm: Xrm.XrmStatic = mock;
 const context: Xrm.Events.EventContext = XrmMockGenerator.getEventContext();
 const form: Xrm.FormContext = XrmMockGenerator.getFormContext();
+form.ui.setFormNotification("First", "INFO", "one");
+form.ui.setFormNotification("Second", "WARNING", "two");
+const secondLevel: Xrm.FormNotificationLevel = XrmMockGenerator.getFormNotifications()[1].level;
+if (secondLevel !== "WARNING") throw new Error("Expected the second notification");
+form.ui.clearFormNotification("one");
+form.ui.clearFormNotification("two");
+
 const attributes = XrmMockGenerator.Attribute;
 const name: Xrm.Attributes.StringAttribute = attributes.createString("firstname", "Joe");
 const approved: Xrm.Attributes.BooleanAttribute = attributes.createBoolean("approved", false);
