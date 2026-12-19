@@ -50,14 +50,21 @@ export class NumberAttributeMock extends AttributeMock<NumberControlMock, Number
         this.precision = value;
     }
 
+    public isValid(): boolean {
+        return super.isValid() && !this.getRangeError(this.getValue());
+    }
+
     public setValue(value: number): void {
-        if (value != null && this.min != null && this.min > value) {
-            throw new Error(("value cannot be below the min of " + this.min));
-        } else if (value != null && this.max != null && this.max < value) {
-            throw new Error(("value cannot be above the max of " + this.max));
-        } else {
-            super.setValue(value);
-        }
+        const error = this.getRangeError(value);
+        if (error) throw new Error(error);
+        super.setValue(value);
+    }
+
+    private getRangeError(value: number): string | undefined {
+        if (value == null) return undefined;
+        if (this.min != null && value < this.min) return "value cannot be below the min of " + this.min;
+        if (this.max != null && value > this.max) return "value cannot be above the max of " + this.max;
+        return undefined;
     }
 
     private validatePrecision(): void {

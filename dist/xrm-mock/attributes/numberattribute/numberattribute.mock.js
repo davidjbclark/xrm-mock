@@ -54,16 +54,23 @@ var NumberAttributeMock = /** @class */ (function (_super) {
     NumberAttributeMock.prototype.setPrecision = function (value) {
         this.precision = value;
     };
+    NumberAttributeMock.prototype.isValid = function () {
+        return _super.prototype.isValid.call(this) && !this.getRangeError(this.getValue());
+    };
     NumberAttributeMock.prototype.setValue = function (value) {
-        if (value != null && this.min != null && this.min > value) {
-            throw new Error(("value cannot be below the min of " + this.min));
-        }
-        else if (value != null && this.max != null && this.max < value) {
-            throw new Error(("value cannot be above the max of " + this.max));
-        }
-        else {
-            _super.prototype.setValue.call(this, value);
-        }
+        var error = this.getRangeError(value);
+        if (error)
+            throw new Error(error);
+        _super.prototype.setValue.call(this, value);
+    };
+    NumberAttributeMock.prototype.getRangeError = function (value) {
+        if (value == null)
+            return undefined;
+        if (this.min != null && value < this.min)
+            return "value cannot be below the min of " + this.min;
+        if (this.max != null && value > this.max)
+            return "value cannot be above the max of " + this.max;
+        return undefined;
     };
     NumberAttributeMock.prototype.validatePrecision = function () {
         if (this.precision > 10) {

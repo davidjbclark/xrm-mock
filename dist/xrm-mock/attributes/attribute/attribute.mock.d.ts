@@ -2,6 +2,10 @@
 import { ItemCollectionMock } from "../../collection/itemcollection/itemcollection.mock";
 import { StandardControlMock } from "../../controls/standardcontrol/standardcontrol.mock";
 export type AttributeReturnType = boolean | Date | number | Xrm.LookupValue[] | string | null;
+export declare function isAttributeValid(attribute: Xrm.Attributes.Attribute & {
+    isValid?(): boolean;
+}): boolean;
+export declare function getValidationMessage(attributes: Xrm.Collection.ItemCollection<Xrm.Attributes.Attribute>): string | undefined;
 export declare function saveAttribute(attribute: Xrm.Attributes.Attribute): void;
 export declare function refreshAttribute(attribute: Xrm.Attributes.Attribute, values?: Record<string, AttributeReturnType>): void;
 export declare class AttributeMock<TControl extends StandardControlMock<TControl, TAttribute, TValue>, TAttribute extends AttributeMock<TControl, TAttribute, TValue>, TValue extends AttributeReturnType> implements Xrm.Attributes.Attribute {
@@ -31,7 +35,7 @@ export declare class AttributeMock<TControl extends StandardControlMock<TControl
     getValue(): TValue;
     setValue(value: TValue): void;
     isValid(): boolean;
-    setIsValid(valid: boolean, message: string): void;
+    setIsValid(valid: boolean, message?: string): void;
 }
 export interface IAttributeComponents<TControl extends StandardControlMock<TControl, TAttribute, TValue>, TAttribute extends AttributeMock<TControl, TAttribute, TValue>, TValue extends AttributeReturnType> {
     attributeType?: Xrm.Attributes.AttributeType;

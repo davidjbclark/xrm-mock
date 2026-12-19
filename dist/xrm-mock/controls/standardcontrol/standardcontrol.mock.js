@@ -50,6 +50,7 @@ var StandardControlMock = /** @class */ (function (_super) {
     }
     StandardControlMock.prototype.addNotification = function (notification) {
         this.notifications.push(notification);
+        return true;
     };
     /**
      * Fires the action event(s) of the first notification if it is a RECOMMENDATION notification level.
@@ -93,13 +94,12 @@ var StandardControlMock = /** @class */ (function (_super) {
         this.disabled = disabled;
     };
     StandardControlMock.prototype.setNotification = function (message, uniqueId) {
-        this.notifications = [];
-        this.addNotification({
+        this.notifications = this.notifications.filter(function (notification) { return notification.uniqueId !== uniqueId; });
+        return this.addNotification({
             notificationLevel: "ERROR",
             messages: [message],
             uniqueId: uniqueId,
         });
-        return true;
     };
     StandardControlMock.prototype.getAttribute = function () {
         if (["subgrid", "iframe", "webresource"].indexOf(this.getControlType()) === -1) {
