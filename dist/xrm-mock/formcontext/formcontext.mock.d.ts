@@ -1,4 +1,5 @@
 /// <reference types="xrm" />
+export declare const controlForms: WeakMap<Xrm.Controls.Control, Xrm.FormContext>;
 export declare class FormContextMock implements Xrm.FormContext {
     data: Xrm.Data;
     ui: Xrm.Ui;

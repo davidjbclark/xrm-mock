@@ -1,3 +1,6 @@
+// A control can outlive the active Xrm.Page. Keep its owner off the public control shape.
+export const controlForms = new WeakMap<Xrm.Controls.Control, Xrm.FormContext>();
+
 export class FormContextMock implements Xrm.FormContext {
   public data: Xrm.Data;
   public ui: Xrm.Ui;
@@ -5,6 +8,7 @@ export class FormContextMock implements Xrm.FormContext {
   constructor(data: Xrm.Data, ui: Xrm.Ui) {
     this.data = data;
     this.ui = ui;
+    ui.controls.forEach(control => controlForms.set(control, this));
   }
 
   public getAttribute<T extends Xrm.Attributes.Attribute>(attributeNameOrIndex: number | string): T;

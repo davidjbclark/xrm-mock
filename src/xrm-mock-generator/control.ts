@@ -1,3 +1,4 @@
+import { controlForms } from "../xrm-mock/formcontext/formcontext.mock";
 import * as XrmMock from "../xrm-mock/index";
 
 export type CreateMethods = "createBoolean" | "createDate" |  "createLookup" | "createNumber" | "createOptionSet" |  "createString";
@@ -124,6 +125,7 @@ export default class Control {
 
   private addControl<T extends Xrm.Controls.Control>(control: T): T {
     (Xrm.Page.ui.controls as XrmMock.ItemCollectionMock<Xrm.Controls.Control>).push(control);
+    controlForms.set(control, (Xrm.Page.data as XrmMock.DataMock).eventContext.formContext);
     return control;
   }
 

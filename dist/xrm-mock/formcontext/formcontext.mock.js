@@ -1,10 +1,14 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.FormContextMock = void 0;
+exports.FormContextMock = exports.controlForms = void 0;
+// A control can outlive the active Xrm.Page. Keep its owner off the public control shape.
+exports.controlForms = new WeakMap();
 var FormContextMock = /** @class */ (function () {
     function FormContextMock(data, ui) {
+        var _this = this;
         this.data = data;
         this.ui = ui;
+        ui.controls.forEach(function (control) { return exports.controlForms.set(control, _this); });
     }
     FormContextMock.prototype.getAttribute = function (param) {
         if (!arguments.length) {

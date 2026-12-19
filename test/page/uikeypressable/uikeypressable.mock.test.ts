@@ -1,6 +1,6 @@
 import { UiKeyPressableMock } from "../../../src/xrm-mock/controls/uikeypressable/uikeypressable.mock";
 
-describe("Xrm.Controls.StandardControl Mock", () => {
+describe("Xrm.Controls.UiKeyPressable Mock", () => {
   let handler1: jest.Mock<any>;
   let handler2: jest.Mock<any>;
   let uiKeyPressable: UiKeyPressableMock;
@@ -27,8 +27,22 @@ describe("Xrm.Controls.StandardControl Mock", () => {
     expect(handler2).toHaveBeenCalled();
   });
 
-  it("should remove a specific handler", () => {
+  it("fires later OnKeyPress handlers after removing the first", () => {
+    uiKeyPressable.removeOnKeyPress(handler1);
+    uiKeyPressable.fireOnKeyPress();
+
+    expect(handler1).not.toHaveBeenCalled();
+    expect(handler2).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps other OnKeyPress handlers when removing an unknown or already removed handler", () => {
     uiKeyPressable.removeOnKeyPress(handler2);
+    uiKeyPressable.removeOnKeyPress(handler2);
+    uiKeyPressable.removeOnKeyPress(() => {});
+    uiKeyPressable.fireOnKeyPress();
+
     expect(uiKeyPressable.keyPressHandlers.length).toBe(1);
+    expect(handler1).toHaveBeenCalledTimes(1);
+    expect(handler2).not.toHaveBeenCalled();
   });
 });

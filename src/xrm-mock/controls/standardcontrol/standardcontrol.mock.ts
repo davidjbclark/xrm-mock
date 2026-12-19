@@ -1,10 +1,11 @@
 import { AttributeMock, AttributeReturnType } from "../../attributes/attribute/attribute.mock";
 import { ControlMock, IAttControlComponents, IControlComponents } from "../control/control.mock";
+import type { DataMock } from "../../data/data.mock";
 import { EventContextMock } from "../../events/eventcontext/eventcontext.mock";
-import { findIndex } from "../../../xrm-mock-generator/helpers/array.helper";
+import { controlForms } from "../../formcontext/formcontext.mock";
+import { removeHandler } from "../../../xrm-mock-generator/helpers/array.helper";
 import { UiFocusableMock } from "../uifocusable/uifocusable.mock";
 import { UiStandardElementMock } from "../uistandardelement/uistandardelement.mock";
-import { XrmMockGenerator } from "../../../xrm-mock-generator/xrm-mock-generator";
 
 export class StandardControlMock<TControl extends StandardControlMock<TControl, TAttribute, TValue>,
     TAttribute extends AttributeMock<TControl, TAttribute, TValue>,
@@ -127,28 +128,30 @@ export class StandardControlMock<TControl extends StandardControlMock<TControl, 
         throw new Error("Method not implemented.");
     }
 
-    addOnOutputChange(handler: Xrm.Events.ContextSensitiveHandler): void {
+    public addOnOutputChange(handler: Xrm.Events.ContextSensitiveHandler): void {
         this.outChangedEventHandlers.push(handler);
     }
 
-    fireOnOutputChange(): void {
-        if (this.outChangedEventHandlers.length) {
+    public fireOnOutputChange(): void {
+        if (!this.outChangedEventHandlers.length) {
             return;
         }
-        const globalContext = XrmMockGenerator.getEventContext();
-        const context = new EventContextMock({
-            ...globalContext,
-            depth: globalContext.depth ? globalContext.depth + 1 : 1,
-            eventSource: this,
+        const formContext = controlForms.get(this);
+        const parentContext = (formContext?.data as DataMock)?.eventContext;
+        const sharedVariables = { ...parentContext?.sharedVariables };
+        this.outChangedEventHandlers.slice().forEach((handler, depth) => {
+            handler.call(this, new EventContextMock({
+                context: parentContext?.context,
+                depth,
+                eventSource: this,
+                formContext,
+                sharedVariables,
+            }));
         });
-        for (const handler of this.outChangedEventHandlers) {
-            handler.call(this, context);
-        }
     }
 
-    removeOnOutputChange(handler: Xrm.Events.ContextSensitiveHandler): void {
-        const index: number = findIndex(this.outChangedEventHandlers, handler);
-        this.outChangedEventHandlers.splice(index, 1);
+    public removeOnOutputChange(handler: Xrm.Events.ContextSensitiveHandler): void {
+        removeHandler(this.outChangedEventHandlers, handler);
     }
 }
 

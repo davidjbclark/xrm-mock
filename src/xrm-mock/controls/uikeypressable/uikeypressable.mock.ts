@@ -1,3 +1,5 @@
+import { removeHandler } from "../../../xrm-mock-generator/helpers/array.helper";
+
 export class UiKeyPressableMock implements Xrm.Controls.UiKeyPressable {
     constructor(public keyPressHandlers?: Xrm.Events.ContextSensitiveHandler[]) {
         this.keyPressHandlers = keyPressHandlers || [];
@@ -14,9 +16,6 @@ export class UiKeyPressableMock implements Xrm.Controls.UiKeyPressable {
     }
 
     public removeOnKeyPress(handler: Xrm.Events.ContextSensitiveHandler): void {
-        const index = this.keyPressHandlers.indexOf(handler);
-        if (index > -1) {
-            this.keyPressHandlers.splice(index);
-        }
+        removeHandler(this.keyPressHandlers, handler);
     }
 }

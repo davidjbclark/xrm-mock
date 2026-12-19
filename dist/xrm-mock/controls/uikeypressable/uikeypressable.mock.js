@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UiKeyPressableMock = void 0;
+var array_helper_1 = require("../../../xrm-mock-generator/helpers/array.helper");
 var UiKeyPressableMock = /** @class */ (function () {
     function UiKeyPressableMock(keyPressHandlers) {
         this.keyPressHandlers = keyPressHandlers;
@@ -15,10 +16,7 @@ var UiKeyPressableMock = /** @class */ (function () {
         });
     };
     UiKeyPressableMock.prototype.removeOnKeyPress = function (handler) {
-        var index = this.keyPressHandlers.indexOf(handler);
-        if (index > -1) {
-            this.keyPressHandlers.splice(index);
-        }
+        (0, array_helper_1.removeHandler)(this.keyPressHandlers, handler);
     };
     return UiKeyPressableMock;
 }());

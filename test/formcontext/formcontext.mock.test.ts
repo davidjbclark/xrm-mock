@@ -59,6 +59,17 @@ describe.each(["formContext", "Xrm.Page"])("%s", (api) => {
     });
 
     describe("getControl", () => {
+        it("passes the owning form to OnOutputChange on a supplied control", () => {
+            const control = formContext.getControl<StringControlMock>("firstname");
+            let sourceForm: Xrm.FormContext;
+            control.addOnOutputChange(context => { sourceForm = context.getFormContext(); });
+
+            control.fireOnOutputChange();
+
+            expect(sourceForm.data).toBe(formContext.data);
+            expect(sourceForm.ui).toBe(formContext.ui);
+        });
+
         it("should exist", () => {
             expect(formContext.getControl).toBeDefined();
         });
