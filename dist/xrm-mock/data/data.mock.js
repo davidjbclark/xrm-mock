@@ -76,7 +76,7 @@ var DataMock = /** @class */ (function () {
     };
     DataMock.prototype.performRefresh = function (save) {
         return __awaiter(this, void 0, void 0, function () {
-            var values;
+            var values, changed, refresh;
             var _a;
             return __generator(this, function (_b) {
                 switch (_b.label) {
@@ -92,8 +92,15 @@ var DataMock = /** @class */ (function () {
                         _b.label = 4;
                     case 4:
                         values = ((_a = this.responses.refresh.take()) === null || _a === void 0 ? void 0 : _a()) || undefined;
-                        this.entity.attributes.forEach(function (attribute) { return (0, attribute_mock_1.refreshAttribute)(attribute, values); });
-                        this.attributes.forEach(function (attribute) { return (0, attribute_mock_1.refreshAttribute)(attribute, values); });
+                        changed = [];
+                        refresh = function (attribute) {
+                            if ((0, attribute_mock_1.refreshAttribute)(attribute, values))
+                                changed.push(attribute);
+                        };
+                        this.entity.attributes.forEach(refresh);
+                        this.attributes.forEach(refresh);
+                        // Handlers see the full response and can edit other fields without losing their changes.
+                        changed.forEach(function (attribute) { return attribute.fireOnChange(); });
                         this.fireOnLoad(3 /* XrmEnum.FormDataLoadState.Refresh */);
                         return [2 /*return*/, undefined];
                 }

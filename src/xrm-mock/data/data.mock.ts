@@ -39,8 +39,14 @@ export class DataMock implements Xrm.Data {
             await Promise.resolve();
         }
         const values = this.responses.refresh.take()?.() || undefined;
-        this.entity.attributes.forEach(attribute => refreshAttribute(attribute, values));
-        this.attributes.forEach(attribute => refreshAttribute(attribute, values));
+        const changed: Xrm.Attributes.Attribute[] = [];
+        const refresh = (attribute: Xrm.Attributes.Attribute) => {
+            if (refreshAttribute(attribute, values)) changed.push(attribute);
+        };
+        this.entity.attributes.forEach(refresh);
+        this.attributes.forEach(refresh);
+        // Handlers see the full response and can edit other fields without losing their changes.
+        changed.forEach(attribute => attribute.fireOnChange());
         this.fireOnLoad(XrmEnum.FormDataLoadState.Refresh);
         return undefined;
     }

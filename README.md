@@ -200,8 +200,10 @@ it("keeps edits after a failed save and reloads the server value", async () => {
 ```
 
 - Call `preventDefault()` synchronously to cancel. Later handlers run, the save promise rejects and PostSave is skipped. `preventDefaultOnError()` cancels if that handler throws, rejects or times out. The default timeout is ten seconds per handler. Call `disableAsyncTimeout()` on its event arguments before awaiting to opt out.
+- `getIsDirty()` compares a field with its initial, last saved or refreshed value. Restoring that value clears the field's dirty flag. A failed save leaves the edits pending.
+- `form.data.entity.getDataXml()` shows pending table values without saving. It includes changed `dirty` columns and all `always` columns. It omits `never` columns and non-table values. Cleared columns appear as empty elements.
 - Successful saves clear dirty flags and raise data OnLoad with state `Save`. A simulated server failure raises PostSave with error details and rejects the save. `data.saveCalls` records the options for each attempt.
-- `refresh(false)` restores the last saved or initial values. `refresh(true)` saves a dirty form first. A successful refresh raises one data OnLoad with state `Refresh`. Supply field values to `responses.refresh` to simulate changes made elsewhere.
+- `refresh(false)` restores committed values. `refresh(true)` saves a dirty form first. Supply field values to `responses.refresh` to simulate changes made elsewhere. Each supplied value that differs from the current field value triggers OnChange once, followed by one data OnLoad with state `Refresh` for the whole form.
 - Legacy `form.data.entity.save()` retains its synchronous behavior. Use `form.data.save()` for async handlers.
 
 ## Compatibility and scope

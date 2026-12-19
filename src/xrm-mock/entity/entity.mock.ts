@@ -1,10 +1,36 @@
 import { XrmMockGenerator } from "../../xrm-mock-generator";
+import { saveAttribute } from "../attributes/attribute/attribute.mock";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
 import { PostSaveEventArgumentsMock } from "../events/postsaveeventarguments.mock";
 import { PostSaveEventContextMock } from "../events/postsaveeventcontext.mock";
 import { SaveEventArgumentsAsyncMock } from "../events/saveeventargumentsasync.mock";
 import { SaveEventContextAsyncMock } from "../events/saveeventcontextasync.mock";
+
+function escapeXml(text: string): string {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+
+function lookupXml(name: string, item: Xrm.LookupValue): string {
+    return `<${name} typename="${escapeXml(item.entityType)}">${escapeXml(item.id)}</${name}>`;
+}
+
+function attributeXml(attribute: Xrm.Attributes.Attribute): string {
+    const name = attribute.getName();
+    if (attribute.getAttributeType() === "lookup") {
+        const lookup = attribute as Xrm.Attributes.LookupAttribute;
+        const items = lookup.getValue();
+        if (!items?.length) return `<${name} />`;
+        if (items.length === 1 && !lookup.getIsPartyList()) return lookupXml(name, items[0]);
+        const parties = items.map(item => `<activityparty>${lookupXml("partyid", item)}</activityparty>`);
+        return `<${name}>${parties.join("")}</${name}>`;
+    }
+    const value = attribute.getValue();
+    if (value == null) return `<${name} />`;
+    const text = value instanceof Date ? value.toISOString() : String(value);
+    return `<${name}>${escapeXml(text)}</${name}>`;
+}
 
 function withSaveTimeout(handler: PromiseLike<void>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
@@ -44,7 +70,11 @@ export class EntityMock implements Xrm.Entity {
     }
 
     public getDataXml(): string {
-        throw new Error(("getDataXml not implemented"));
+        const fields = this.attributes.get(attribute => {
+            const mode = attribute.getSubmitMode();
+            return mode === "always" || (mode === "dirty" && attribute.getIsDirty());
+        });
+        return `<${this.entityName}>${fields.map(attributeXml).join("")}</${this.entityName}>`;
     }
 
     public getEntityReference(): Xrm.LookupValue {
@@ -107,6 +137,7 @@ export class EntityMock implements Xrm.Entity {
             return;
         }
 
+        this.attributes.forEach(saveAttribute);
         this.firePostSave(context, true);
     }
 

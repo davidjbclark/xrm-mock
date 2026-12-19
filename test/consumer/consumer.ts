@@ -14,7 +14,8 @@ form.ui.clearFormNotification("one");
 form.ui.clearFormNotification("two");
 
 const attributes = XrmMockGenerator.Attribute;
-const name: Xrm.Attributes.StringAttribute = attributes.createString("firstname", "Joe");
+const nameMock = attributes.createString("firstname", "Joe");
+const name: Xrm.Attributes.StringAttribute = nameMock;
 const approved: Xrm.Attributes.BooleanAttribute = attributes.createBoolean("approved", false);
 const birthdate: Xrm.Attributes.DateAttribute = attributes.createDate("birthdate");
 const credit: Xrm.Attributes.NumberAttribute = attributes.createNumber({ name: "creditlimit", attributeType: "money" });
@@ -28,6 +29,12 @@ if (approved.getValue() || birthdate.getValue() !== null || credit.getAttributeT
     || lookup.getValue() !== null || choice.getValue() !== 1) {
     throw new Error("Unexpected attribute values");
 }
+nameMock.isDirty = true;
+if (!name.getIsDirty() || form.data.entity.getDataXml() !== "<contact><firstname>Joe</firstname></contact>") {
+    throw new Error("Expected the explicitly dirty name in the submission");
+}
+name.setValue("Joe");
+if (nameMock.isDirty || form.data.getIsDirty()) throw new Error("Expected the committed name to be clean");
 
 const step = new StepMock("Name", "firstname", true);
 const stage = new StageMock("1", "Qualify", "active", undefined, [step]);

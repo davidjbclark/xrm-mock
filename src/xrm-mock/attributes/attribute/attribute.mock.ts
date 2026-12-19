@@ -6,12 +6,31 @@ import { EventContextMock } from "../../events/eventcontext/eventcontext.mock";
 export type AttributeReturnType = boolean | Date | number | Xrm.LookupValue[] | string | null;
 
 // Keep snapshots outside the public attribute shape, including mutable Date and lookup values.
-const savedValues = new WeakMap<Xrm.Attributes.Attribute, AttributeReturnType>();
+const savedValues = new WeakMap<Xrm.Attributes.Attribute, {
+    value: AttributeReturnType;
+    dirtyOverride?: boolean;
+}>();
 
 function copyValue(value: AttributeReturnType): AttributeReturnType {
     if (value instanceof Date) return new Date(value.getTime());
     if (Array.isArray(value)) return value.map(item => ({ ...item }));
     return value;
+}
+
+function isEmpty(value: AttributeReturnType): boolean {
+    return value == null || (Array.isArray(value) && value.length === 0);
+}
+
+function sameValue(left: AttributeReturnType, right: AttributeReturnType): boolean {
+    if (left === right) return true;
+    if (left instanceof Date && right instanceof Date) return left.getTime() === right.getTime();
+    if (Array.isArray(left) && Array.isArray(right)) {
+        return left.length === right.length && left.every((item, index) => {
+            const other = right[index];
+            return item.id === other.id && item.entityType === other.entityType && item.name === other.name;
+        });
+    }
+    return isEmpty(left) && isEmpty(right);
 }
 
 export function saveAttribute(attribute: Xrm.Attributes.Attribute): void {
@@ -20,19 +39,19 @@ export function saveAttribute(attribute: Xrm.Attributes.Attribute): void {
         refreshAttribute(attribute);
         return;
     }
-    savedValues.set(attribute, copyValue(attribute.value));
-    attribute.isDirty = false;
+    savedValues.set(attribute, { value: copyValue(attribute.value) });
 }
 
-export function refreshAttribute(attribute: Xrm.Attributes.Attribute, values?: Record<string, AttributeReturnType>): void {
-    if (!(attribute instanceof AttributeMock)) return;
+export function refreshAttribute(attribute: Xrm.Attributes.Attribute, values?: Record<string, AttributeReturnType>): boolean {
+    if (!(attribute instanceof AttributeMock)) return false;
     const name = attribute.getName();
-    const supplied = values && Object.prototype.hasOwnProperty.call(values, name);
-    const value = supplied ? values[name] : savedValues.get(attribute);
+    const supplied = values != null && Object.prototype.hasOwnProperty.call(values, name);
+    const value = supplied ? values[name] : savedValues.get(attribute).value;
+    const changed = supplied && !sameValue(attribute.value, value);
     // Use the setter so choice controls also update their selected option.
     attribute.setValue(copyValue(value));
-    if (supplied) savedValues.set(attribute, copyValue(value));
-    attribute.isDirty = false;
+    if (supplied) savedValues.set(attribute, { value: copyValue(value) });
+    return changed;
 }
 
 export class AttributeMock<TControl extends StandardControlMock<TControl, TAttribute, TValue>,
@@ -41,7 +60,6 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
     implements Xrm.Attributes.Attribute {
     public attributeType: Xrm.Attributes.AttributeType;
     public controls: ItemCollectionMock<TControl>;
-    public isDirty: boolean;
     public name: string;
     public requiredLevel: Xrm.Attributes.RequirementLevel;
     public submitMode: Xrm.SubmitMode;
@@ -54,8 +72,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
         this.format = components.format;
         this.name = components.name;
         this.value = components.value;
-        savedValues.set(this, copyValue(this.value));
-        this.isDirty = components.isDirty === true ? true : false;
+        savedValues.set(this, { value: copyValue(this.value), dirtyOverride: components.isDirty || undefined });
         this.requiredLevel = components.requiredLevel || "none";
         this.submitMode = components.submitMode || "dirty";
         this.controls = components.controls || new ItemCollectionMock<TControl>();
@@ -86,6 +103,16 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
 
     public getFormat(): Xrm.Attributes.AttributeFormat {
         return this.format;
+    }
+
+    // Compare on read because callers can edit a Date or a lookup returned by getValue().
+    public get isDirty(): boolean {
+        const saved = savedValues.get(this);
+        return saved.dirtyOverride ?? !sameValue(this.value, saved.value);
+    }
+
+    public set isDirty(dirty: boolean) {
+        savedValues.get(this).dirtyOverride = dirty;
     }
 
     public getIsDirty(): boolean {
@@ -131,7 +158,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
 
     public setValue(value: TValue): void {
         this.value = value;
-        this.isDirty = true;
+        savedValues.get(this).dirtyOverride = undefined;
     }
 
     public isValid(): boolean {

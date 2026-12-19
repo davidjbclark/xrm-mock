@@ -26,6 +26,22 @@ function copyValue(value) {
         return value.map(function (item) { return (__assign({}, item)); });
     return value;
 }
+function isEmpty(value) {
+    return value == null || (Array.isArray(value) && value.length === 0);
+}
+function sameValue(left, right) {
+    if (left === right)
+        return true;
+    if (left instanceof Date && right instanceof Date)
+        return left.getTime() === right.getTime();
+    if (Array.isArray(left) && Array.isArray(right)) {
+        return left.length === right.length && left.every(function (item, index) {
+            var other = right[index];
+            return item.id === other.id && item.entityType === other.entityType && item.name === other.name;
+        });
+    }
+    return isEmpty(left) && isEmpty(right);
+}
 function saveAttribute(attribute) {
     if (!(attribute instanceof AttributeMock))
         return;
@@ -33,20 +49,20 @@ function saveAttribute(attribute) {
         refreshAttribute(attribute);
         return;
     }
-    savedValues.set(attribute, copyValue(attribute.value));
-    attribute.isDirty = false;
+    savedValues.set(attribute, { value: copyValue(attribute.value) });
 }
 function refreshAttribute(attribute, values) {
     if (!(attribute instanceof AttributeMock))
-        return;
+        return false;
     var name = attribute.getName();
-    var supplied = values && Object.prototype.hasOwnProperty.call(values, name);
-    var value = supplied ? values[name] : savedValues.get(attribute);
+    var supplied = values != null && Object.prototype.hasOwnProperty.call(values, name);
+    var value = supplied ? values[name] : savedValues.get(attribute).value;
+    var changed = supplied && !sameValue(attribute.value, value);
     // Use the setter so choice controls also update their selected option.
     attribute.setValue(copyValue(value));
     if (supplied)
-        savedValues.set(attribute, copyValue(value));
-    attribute.isDirty = false;
+        savedValues.set(attribute, { value: copyValue(value) });
+    return changed;
 }
 var AttributeMock = /** @class */ (function () {
     function AttributeMock(components) {
@@ -54,8 +70,7 @@ var AttributeMock = /** @class */ (function () {
         this.format = components.format;
         this.name = components.name;
         this.value = components.value;
-        savedValues.set(this, copyValue(this.value));
-        this.isDirty = components.isDirty === true ? true : false;
+        savedValues.set(this, { value: copyValue(this.value), dirtyOverride: components.isDirty || undefined });
         this.requiredLevel = components.requiredLevel || "none";
         this.submitMode = components.submitMode || "dirty";
         this.controls = components.controls || new itemcollection_mock_1.ItemCollectionMock();
@@ -80,6 +95,19 @@ var AttributeMock = /** @class */ (function () {
     AttributeMock.prototype.getFormat = function () {
         return this.format;
     };
+    Object.defineProperty(AttributeMock.prototype, "isDirty", {
+        // Compare on read because callers can edit a Date or a lookup returned by getValue().
+        get: function () {
+            var _a;
+            var saved = savedValues.get(this);
+            return (_a = saved.dirtyOverride) !== null && _a !== void 0 ? _a : !sameValue(this.value, saved.value);
+        },
+        set: function (dirty) {
+            savedValues.get(this).dirtyOverride = dirty;
+        },
+        enumerable: false,
+        configurable: true
+    });
     AttributeMock.prototype.getIsDirty = function () {
         return this.isDirty;
     };
@@ -114,7 +142,7 @@ var AttributeMock = /** @class */ (function () {
     };
     AttributeMock.prototype.setValue = function (value) {
         this.value = value;
-        this.isDirty = true;
+        savedValues.get(this).dirtyOverride = undefined;
     };
     AttributeMock.prototype.isValid = function () {
         throw new Error("isValid not implemented");
