@@ -47,7 +47,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.EntityMock = void 0;
+exports.EntityMock = exports.entityData = void 0;
 var xrm_mock_generator_1 = require("../../xrm-mock-generator");
 var attribute_mock_1 = require("../attributes/attribute/attribute.mock");
 var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection.mock");
@@ -56,6 +56,8 @@ var postsaveeventarguments_mock_1 = require("../events/postsaveeventarguments.mo
 var postsaveeventcontext_mock_1 = require("../events/postsaveeventcontext.mock");
 var saveeventargumentsasync_mock_1 = require("../events/saveeventargumentsasync.mock");
 var saveeventcontextasync_mock_1 = require("../events/saveeventcontextasync.mock");
+// A legacy save validates the owning form, even though entity.isValid() checks only table columns.
+exports.entityData = new WeakMap();
 function withSaveTimeout(handler) {
     return new Promise(function (resolve, reject) {
         var timer = setTimeout(function () { return reject(new Error("OnSave handler timed out after 10 seconds")); }, 10000);
@@ -125,13 +127,15 @@ var EntityMock = /** @class */ (function () {
             this.saveEventHandlers.splice(index, 1);
     };
     EntityMock.prototype.save = function (saveMode) {
+        var _a;
         var context = this.getSaveContext(saveMode);
-        for (var _i = 0, _a = this.saveEventHandlers; _i < _a.length; _i++) {
-            var handler = _a[_i];
+        for (var _i = 0, _b = this.saveEventHandlers; _i < _b.length; _i++) {
+            var handler = _b[_i];
             context.setDepth(this.saveEventHandlers.indexOf(handler));
             handler(context);
         }
-        if (context.getEventArgs().isDefaultPrevented() || !this.isValid()) {
+        var data = (_a = exports.entityData.get(this)) !== null && _a !== void 0 ? _a : this;
+        if (context.getEventArgs().isDefaultPrevented() || !data.isValid()) {
             return;
         }
         this.firePostSave(context, true);

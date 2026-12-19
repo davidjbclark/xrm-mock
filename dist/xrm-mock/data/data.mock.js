@@ -67,6 +67,8 @@ var DataMock = /** @class */ (function () {
         };
         this.attributes = new itemcollection_mock_1.ItemCollectionMock();
         this.entity = entity;
+        if (entity instanceof entity_mock_1.EntityMock)
+            entity_mock_1.entityData.set(entity, this);
         this.process = process !== null && process !== void 0 ? process : new processmanager_mock_1.ProcessManagerMock([]);
         this.loadEventHandlers = [];
     }

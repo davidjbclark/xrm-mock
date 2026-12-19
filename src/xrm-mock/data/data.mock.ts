@@ -4,7 +4,7 @@ import {
     AttributeReturnType, getValidationMessage, isAttributeValid, refreshAttribute, saveAttribute,
 } from "../attributes/attribute/attribute.mock";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
-import { EntityMock } from "../entity/entity.mock";
+import { entityData, EntityMock } from "../entity/entity.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
 import { EventContextWithEventArgsMock } from "../events/eventcontextwitheventargs.mock";
 import { ProcessManagerMock } from "../processflow/processmanager/processmanager.mock";
@@ -25,6 +25,7 @@ export class DataMock implements Xrm.Data {
     constructor(entity: Xrm.Entity, process?: Xrm.ProcessFlow.ProcessManager) {
         this.attributes = new ItemCollectionMock();
         this.entity = entity;
+        if (entity instanceof EntityMock) entityData.set(entity, this);
         this.process = process ?? new ProcessManagerMock([]);
         this.loadEventHandlers = [];
     }

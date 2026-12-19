@@ -211,7 +211,9 @@ Use `attribute.isValid()` for one column and `form.data.entity.isValid()` for al
 
 - `attribute.setIsValid(false, "Name already in use")` blocks saving and includes the message in the rejection. Call `attribute.setIsValid(true)` to clear that error.
 - An empty required column blocks saving unless all its bound controls are hidden or disabled. Zero and `false` count as values.
+- Validation checks numeric bounds and text length even for values supplied when creating a column. Calling `setValue` with an out-of-range number or overlong text still throws immediately.
 - `control.setNotification(message, id)` and `control.addNotification(...)` with level `ERROR` block saving until you clear each error with `control.clearNotification(id)`. A `RECOMMENDATION` allows saving.
+- Legacy `form.data.entity.save()` checks the owning form, including non-table attributes. An invalid save returns synchronously without firing PostSave.
 
 ## Compatibility and scope
 

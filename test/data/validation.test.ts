@@ -76,6 +76,36 @@ describe("form validation", () => {
         expect(name.getIsDirty()).toBe(false);
     });
 
+    it("rejects seeded text exceeding the column limit and keeps explicit validation independent", async () => {
+        const data = XrmMockGenerator.getData();
+        const code = XrmMockGenerator.Attribute.createString({ name: "code", maxLength: 3, value: "ABCD" });
+
+        expect(code.isValid()).toBe(false);
+        await expect(data.save()).rejects.toThrow(/invalid/i);
+        code.setIsValid(false, "Unknown code");
+        code.setValue("ABC");
+        expect(data.entity.isValid()).toBe(false);
+        code.setIsValid(true);
+        await data.save();
+        expect(code.getValue()).toBe("ABC");
+        expect(code.getIsDirty()).toBe(false);
+    });
+
+    it("checks both numeric bounds on seeded values and accepts the limits on retry", async () => {
+        const data = XrmMockGenerator.getData();
+        const low = XrmMockGenerator.Attribute.createNumber({ name: "low", min: 0, value: -1 });
+        const high = XrmMockGenerator.Attribute.createNumber({ name: "high", max: 10, value: 11 });
+
+        expect([low.isValid(), high.isValid()]).toEqual([false, false]);
+        await expect(data.save()).rejects.toThrow(/invalid/i);
+        low.setValue(0);
+        expect(data.entity.isValid()).toBe(false);
+        high.setValue(10);
+        expect(data.isValid()).toBe(true);
+        await data.save();
+        expect(data.getIsDirty()).toBe(false);
+    });
+
     it("accepts zero and false as required values but rejects an empty lookup", async () => {
         const { data } = XrmMockGenerator.getFormContext();
         const amount = XrmMockGenerator.Attribute.createNumber("amount", 0);
@@ -156,6 +186,24 @@ describe("form validation", () => {
         expect(post).not.toHaveBeenCalled();
         name.setValue("Contoso");
         entity.save();
+        expect(post).toHaveBeenCalledTimes(1);
+    });
+
+    it("checks non-table errors on a legacy save without changing entity validity", () => {
+        const data = XrmMockGenerator.getData();
+        const note = new StringAttributeMock({ name: "note" });
+        data.attributes.push(note);
+        const post = jest.fn();
+        data.entity.addOnPostSave(post);
+        note.setIsValid(false, "Check the note");
+
+        expect(data.entity.isValid()).toBe(true);
+        expect(data.isValid()).toBe(false);
+        data.entity.save();
+        expect(post).not.toHaveBeenCalled();
+
+        note.setIsValid(true);
+        data.entity.save();
         expect(post).toHaveBeenCalledTimes(1);
     });
 

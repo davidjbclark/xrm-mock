@@ -7,6 +7,9 @@ import { PostSaveEventContextMock } from "../events/postsaveeventcontext.mock";
 import { SaveEventArgumentsAsyncMock } from "../events/saveeventargumentsasync.mock";
 import { SaveEventContextAsyncMock } from "../events/saveeventcontextasync.mock";
 
+// A legacy save validates the owning form, even though entity.isValid() checks only table columns.
+export const entityData = new WeakMap<EntityMock, Xrm.Data>();
+
 function withSaveTimeout(handler: PromiseLike<void>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error("OnSave handler timed out after 10 seconds")), 10000);
@@ -104,7 +107,8 @@ export class EntityMock implements Xrm.Entity {
             handler(context);
         }
 
-        if (context.getEventArgs().isDefaultPrevented() || !this.isValid()) {
+        const data = entityData.get(this) ?? this;
+        if (context.getEventArgs().isDefaultPrevented() || !data.isValid()) {
             return;
         }
 
