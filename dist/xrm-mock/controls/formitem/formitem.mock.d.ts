@@ -4,6 +4,7 @@ export declare class FormItemMock implements Xrm.Controls.FormItem {
     label: string;
     formType: XrmEnum.FormType;
     currentItem: boolean;
+    private visible;
     constructor(components: IFormItemComponents);
     getId(): string;
     getLabel(): string;

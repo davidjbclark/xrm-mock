@@ -4,6 +4,26 @@ import { FormSelectorMock } from "../controls/formselector/formselector.mock";
 
 type LoadedHandler = Xrm.Events.LoadEventHandler | Xrm.Events.LoadEventHandlerAsync;
 
+class HeaderSectionMock implements Xrm.Controls.HeaderSection {
+    private bodyVisible = true;
+    private commandBarVisible = true;
+    private tabNavigatorVisible = true;
+
+    public getBodyVisible(): boolean { return this.bodyVisible; }
+    public setBodyVisible(visible: boolean): void { this.bodyVisible = visible; }
+    public getCommandBarVisible(): boolean { return this.commandBarVisible; }
+    public setCommandBarVisible(visible: boolean): void { this.commandBarVisible = visible; }
+    public getTabNavigatorVisible(): boolean { return this.tabNavigatorVisible; }
+    public setTabNavigatorVisible(visible: boolean): void { this.tabNavigatorVisible = visible; }
+}
+
+class FooterSectionMock implements Xrm.Controls.FooterSection {
+    private visible = true;
+
+    public getVisible(): boolean { return this.visible; }
+    public setVisible(visible: boolean): void { this.visible = visible; }
+}
+
 export class UiMock implements Xrm.Ui {
     public loadedHandlers: LoadedHandler[] = [];
     public process: Xrm.Controls.ProcessControl;
@@ -19,9 +39,9 @@ export class UiMock implements Xrm.Ui {
     constructor(components: IUiComponents) {
         this.process = components.process;
         this.controls = components.controls || new ItemCollectionMock([]);
-        this.footerSection = components.footerSection;
+        this.footerSection = components.footerSection ?? new FooterSectionMock();
         this.formSelector = components.formSelector;
-        this.headerSection = components.headerSection;
+        this.headerSection = components.headerSection ?? new HeaderSectionMock();
         this.navigation = components.navigation;
         this.tabs = components.tabs ||  new ItemCollectionMock([]);
         this.quickForms = components.quickForms || new ItemCollectionMock([]);
