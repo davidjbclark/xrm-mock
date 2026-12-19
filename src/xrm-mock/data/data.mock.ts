@@ -5,6 +5,7 @@ import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.
 import { EntityMock } from "../entity/entity.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
 import { EventContextWithEventArgsMock } from "../events/eventcontextwitheventargs.mock";
+import { ProcessManagerMock } from "../processflow/processmanager/processmanager.mock";
 
 export class DataMock implements Xrm.Data {
     public eventContext = new EventContextMock({});
@@ -22,7 +23,7 @@ export class DataMock implements Xrm.Data {
     constructor(entity: Xrm.Entity, process?: Xrm.ProcessFlow.ProcessManager) {
         this.attributes = new ItemCollectionMock();
         this.entity = entity;
-        this.process = process;
+        this.process = process ?? new ProcessManagerMock([]);
         this.loadEventHandlers = [];
     }
 

@@ -2,14 +2,37 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UiMock = void 0;
 var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection.mock");
+var HeaderSectionMock = /** @class */ (function () {
+    function HeaderSectionMock() {
+        this.bodyVisible = true;
+        this.commandBarVisible = true;
+        this.tabNavigatorVisible = true;
+    }
+    HeaderSectionMock.prototype.getBodyVisible = function () { return this.bodyVisible; };
+    HeaderSectionMock.prototype.setBodyVisible = function (visible) { this.bodyVisible = visible; };
+    HeaderSectionMock.prototype.getCommandBarVisible = function () { return this.commandBarVisible; };
+    HeaderSectionMock.prototype.setCommandBarVisible = function (visible) { this.commandBarVisible = visible; };
+    HeaderSectionMock.prototype.getTabNavigatorVisible = function () { return this.tabNavigatorVisible; };
+    HeaderSectionMock.prototype.setTabNavigatorVisible = function (visible) { this.tabNavigatorVisible = visible; };
+    return HeaderSectionMock;
+}());
+var FooterSectionMock = /** @class */ (function () {
+    function FooterSectionMock() {
+        this.visible = true;
+    }
+    FooterSectionMock.prototype.getVisible = function () { return this.visible; };
+    FooterSectionMock.prototype.setVisible = function (visible) { this.visible = visible; };
+    return FooterSectionMock;
+}());
 var UiMock = /** @class */ (function () {
     function UiMock(components) {
+        var _a, _b;
         this.loadedHandlers = [];
         this.process = components.process;
         this.controls = components.controls || new itemcollection_mock_1.ItemCollectionMock([]);
-        this.footerSection = components.footerSection;
+        this.footerSection = (_a = components.footerSection) !== null && _a !== void 0 ? _a : new FooterSectionMock();
         this.formSelector = components.formSelector;
-        this.headerSection = components.headerSection;
+        this.headerSection = (_b = components.headerSection) !== null && _b !== void 0 ? _b : new HeaderSectionMock();
         this.navigation = components.navigation;
         this.tabs = components.tabs || new itemcollection_mock_1.ItemCollectionMock([]);
         this.quickForms = components.quickForms || new itemcollection_mock_1.ItemCollectionMock([]);

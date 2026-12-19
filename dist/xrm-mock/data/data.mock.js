@@ -55,6 +55,7 @@ var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection
 var entity_mock_1 = require("../entity/entity.mock");
 var eventcontext_mock_1 = require("../events/eventcontext/eventcontext.mock");
 var eventcontextwitheventargs_mock_1 = require("../events/eventcontextwitheventargs.mock");
+var processmanager_mock_1 = require("../processflow/processmanager/processmanager.mock");
 var DataMock = /** @class */ (function () {
     function DataMock(entity, process) {
         this.eventContext = new eventcontext_mock_1.EventContextMock({});
@@ -66,7 +67,7 @@ var DataMock = /** @class */ (function () {
         };
         this.attributes = new itemcollection_mock_1.ItemCollectionMock();
         this.entity = entity;
-        this.process = process;
+        this.process = process !== null && process !== void 0 ? process : new processmanager_mock_1.ProcessManagerMock([]);
         this.loadEventHandlers = [];
     }
     DataMock.prototype.refresh = function (save) {
