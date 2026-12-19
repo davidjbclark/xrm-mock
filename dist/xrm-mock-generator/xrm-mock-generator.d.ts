@@ -35,6 +35,8 @@ export declare class XrmMockGenerator {
     static initialise(components?: IXrmGeneratorComponents): XrmMock.XrmStaticMock;
     static getEventContext(): XrmMock.EventContextMock;
     static getData(): XrmMock.DataMock;
+    /** Return a snapshot of the active form notifications in insertion order. */
+    static getFormNotifications(): XrmMock.UiMock["formNotifications"][number][];
     static getFormContext(): XrmMock.FormContextMock;
 }
 export interface IXrmGeneratorComponents {
