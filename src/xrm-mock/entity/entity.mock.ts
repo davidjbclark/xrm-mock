@@ -1,17 +1,11 @@
 import { XrmMockGenerator } from "../../xrm-mock-generator";
+import { withHandlerTimeout } from "../async/handlertimeout";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
 import { PostSaveEventArgumentsMock } from "../events/postsaveeventarguments.mock";
 import { PostSaveEventContextMock } from "../events/postsaveeventcontext.mock";
 import { SaveEventArgumentsAsyncMock } from "../events/saveeventargumentsasync.mock";
 import { SaveEventContextAsyncMock } from "../events/saveeventcontextasync.mock";
-
-function withSaveTimeout(handler: PromiseLike<void>): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error("OnSave handler timed out after 10 seconds")), 10000);
-        Promise.resolve(handler).then(resolve, reject).finally(() => clearTimeout(timer));
-    });
-}
 
 export class EntityMock implements Xrm.Entity {
     public id: string;
@@ -130,7 +124,7 @@ export class EntityMock implements Xrm.Entity {
                 const result = handler(context);
                 if (result && typeof result.then === "function") {
                     const promise = args.asyncTimeoutDisabled || context.asyncTimeoutDisabled
-                        ? Promise.resolve(result) : withSaveTimeout(result);
+                        ? Promise.resolve(result) : withHandlerTimeout("OnSave", result);
                     pending.push(promise.catch(onError));
                 }
             } catch (error) {

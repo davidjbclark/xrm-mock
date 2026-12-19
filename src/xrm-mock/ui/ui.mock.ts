@@ -1,8 +1,9 @@
+import { removeHandler } from "../../xrm-mock-generator/helpers/array.helper";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
 import { FormItemMock } from "../controls/formitem/formitem.mock";
 import { FormSelectorMock } from "../controls/formselector/formselector.mock";
 
-type LoadedHandler = Xrm.Events.LoadEventHandler | Xrm.Events.LoadEventHandlerAsync;
+type LoadHandler = Xrm.Events.LoadEventHandler | Xrm.Events.LoadEventHandlerAsync;
 
 class HeaderSectionMock implements Xrm.Controls.HeaderSection {
     private bodyVisible = true;
@@ -25,7 +26,8 @@ class FooterSectionMock implements Xrm.Controls.FooterSection {
 }
 
 export class UiMock implements Xrm.Ui {
-    public loadedHandlers: LoadedHandler[] = [];
+    public onLoadHandlers: LoadHandler[] = [];
+    public loadedHandlers: LoadHandler[] = [];
     public process: Xrm.Controls.ProcessControl;
     public controls: Xrm.Collection.ItemCollection<Xrm.Controls.Control>;
     public footerSection: Xrm.Controls.FooterSection;
@@ -114,23 +116,20 @@ export class UiMock implements Xrm.Ui {
         throw new Error(("setFormEntityName not implemented"));
     }
 
-    public addLoaded(handler: LoadedHandler): void {
+    public addLoaded(handler: LoadHandler): void {
         this.loadedHandlers.push(handler);
     }
 
-    public removeLoaded(handler: LoadedHandler): void {
-        const index = this.loadedHandlers.indexOf(handler);
-        if (index !== -1) {
-            this.loadedHandlers.splice(index, 1);
-        }
+    public removeLoaded(handler: LoadHandler): void {
+        removeHandler(this.loadedHandlers, handler);
     }
 
-    public addOnLoad(handler: Xrm.Events.ContextSensitiveHandler): void {
-        throw new Error(("addOnLoad not implemented"));
+    public addOnLoad(handler: LoadHandler): void {
+        this.onLoadHandlers.push(handler);
     }
 
-    public removeOnLoad(handler: Xrm.Events.ContextSensitiveHandler): void {
-        throw new Error(("removeOnLoad not implemented"));
+    public removeOnLoad(handler: LoadHandler): void {
+        removeHandler(this.onLoadHandlers, handler);
     }
 
     private _getFormNotificationExists(notifications, uniqueId): boolean {

@@ -21,6 +21,7 @@ export declare class DataMock implements Xrm.Data {
     save(saveOptions?: Xrm.SaveOptions): Xrm.Async.PromiseLike<undefined>;
     private performSave;
     private createEvent;
+    fireInitialLoad(): Promise<void>;
     private fireOnLoad;
     isValid(): boolean;
     getIsDirty(): boolean;

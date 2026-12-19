@@ -49,18 +49,13 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EntityMock = void 0;
 var xrm_mock_generator_1 = require("../../xrm-mock-generator");
+var handlertimeout_1 = require("../async/handlertimeout");
 var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection.mock");
 var eventcontext_mock_1 = require("../events/eventcontext/eventcontext.mock");
 var postsaveeventarguments_mock_1 = require("../events/postsaveeventarguments.mock");
 var postsaveeventcontext_mock_1 = require("../events/postsaveeventcontext.mock");
 var saveeventargumentsasync_mock_1 = require("../events/saveeventargumentsasync.mock");
 var saveeventcontextasync_mock_1 = require("../events/saveeventcontextasync.mock");
-function withSaveTimeout(handler) {
-    return new Promise(function (resolve, reject) {
-        var timer = setTimeout(function () { return reject(new Error("OnSave handler timed out after 10 seconds")); }, 10000);
-        Promise.resolve(handler).then(resolve, reject).finally(function () { return clearTimeout(timer); });
-    });
-}
 var EntityMock = /** @class */ (function () {
     function EntityMock(components) {
         var _a;
@@ -159,7 +154,7 @@ var EntityMock = /** @class */ (function () {
                                 var result = handler(context);
                                 if (result && typeof result.then === "function") {
                                     var promise = args.asyncTimeoutDisabled || context.asyncTimeoutDisabled
-                                        ? Promise.resolve(result) : withSaveTimeout(result);
+                                        ? Promise.resolve(result) : (0, handlertimeout_1.withHandlerTimeout)("OnSave", result);
                                     pending.push(promise.catch(onError));
                                 }
                             }

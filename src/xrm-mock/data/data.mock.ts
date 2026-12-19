@@ -73,10 +73,14 @@ export class DataMock implements Xrm.Data {
         });
     }
 
-    private fireOnLoad(state: XrmEnum.FormDataLoadState): void {
+    public async fireInitialLoad(): Promise<void> {
+        await Promise.all(this.fireOnLoad(XrmEnum.FormDataLoadState.InitialLoad));
+    }
+
+    private fireOnLoad(state: XrmEnum.FormDataLoadState): (void | PromiseLike<void>)[] {
         const event = this.createEvent();
-        this.loadEventHandlers.slice().forEach((handler, depth) => {
-            handler(new EventContextWithEventArgsMock<Xrm.Events.DataLoadEventArguments>({
+        return this.loadEventHandlers.slice().map((handler, depth) => {
+            return handler(new EventContextWithEventArgsMock<Xrm.Events.DataLoadEventArguments>({
                 ...event,
                 depth,
                 eventSource: this.entity,

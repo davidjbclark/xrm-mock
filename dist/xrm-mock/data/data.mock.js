@@ -138,11 +138,23 @@ var DataMock = /** @class */ (function () {
     DataMock.prototype.createEvent = function () {
         return new eventcontext_mock_1.EventContextMock(__assign(__assign({}, this.eventContext), { sharedVariables: __assign({}, this.eventContext.sharedVariables) }));
     };
+    DataMock.prototype.fireInitialLoad = function () {
+        return __awaiter(this, void 0, void 0, function () {
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, Promise.all(this.fireOnLoad(1 /* XrmEnum.FormDataLoadState.InitialLoad */))];
+                    case 1:
+                        _a.sent();
+                        return [2 /*return*/];
+                }
+            });
+        });
+    };
     DataMock.prototype.fireOnLoad = function (state) {
         var _this = this;
         var event = this.createEvent();
-        this.loadEventHandlers.slice().forEach(function (handler, depth) {
-            handler(new eventcontextwitheventargs_mock_1.EventContextWithEventArgsMock(__assign(__assign({}, event), { depth: depth, eventSource: _this.entity, eventArgs: { getDataLoadState: function () { return state; } } })));
+        return this.loadEventHandlers.slice().map(function (handler, depth) {
+            return handler(new eventcontextwitheventargs_mock_1.EventContextWithEventArgsMock(__assign(__assign({}, event), { depth: depth, eventSource: _this.entity, eventArgs: { getDataLoadState: function () { return state; } } })));
         });
     };
     DataMock.prototype.isValid = function () {

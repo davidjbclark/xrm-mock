@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UiMock = void 0;
+var array_helper_1 = require("../../xrm-mock-generator/helpers/array.helper");
 var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection.mock");
 var HeaderSectionMock = /** @class */ (function () {
     function HeaderSectionMock() {
@@ -27,6 +28,7 @@ var FooterSectionMock = /** @class */ (function () {
 var UiMock = /** @class */ (function () {
     function UiMock(components) {
         var _a, _b;
+        this.onLoadHandlers = [];
         this.loadedHandlers = [];
         this.process = components.process;
         this.controls = components.controls || new itemcollection_mock_1.ItemCollectionMock([]);
@@ -101,16 +103,13 @@ var UiMock = /** @class */ (function () {
         this.loadedHandlers.push(handler);
     };
     UiMock.prototype.removeLoaded = function (handler) {
-        var index = this.loadedHandlers.indexOf(handler);
-        if (index !== -1) {
-            this.loadedHandlers.splice(index, 1);
-        }
+        (0, array_helper_1.removeHandler)(this.loadedHandlers, handler);
     };
     UiMock.prototype.addOnLoad = function (handler) {
-        throw new Error(("addOnLoad not implemented"));
+        this.onLoadHandlers.push(handler);
     };
     UiMock.prototype.removeOnLoad = function (handler) {
-        throw new Error(("removeOnLoad not implemented"));
+        (0, array_helper_1.removeHandler)(this.onLoadHandlers, handler);
     };
     UiMock.prototype._getFormNotificationExists = function (notifications, uniqueId) {
         var matchingNotificationsById = notifications.filter(function (item) {
