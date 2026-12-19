@@ -35,6 +35,15 @@ describe("getIsDirty", () => {
         expectDirty(name, false);
     });
 
+    it("keeps the public dirty flag when copying mock properties", () => {
+        const name = XrmMockGenerator.Attribute.createString("name", "A");
+        name.setValue("B");
+        const edited = { ...name };
+        name.setValue("A");
+        expect(edited).toHaveProperty("isDirty", true);
+        expect({ ...name }).toHaveProperty("isDirty", false);
+    });
+
     it("moves the committed value only when a save succeeds", async () => {
         const name = XrmMockGenerator.Attribute.createString("name", "A");
         name.setValue("B");
@@ -78,6 +87,17 @@ describe("getIsDirty", () => {
         date.getValue().setTime(2000);
         expectDirty(date, true);
         date.getValue().setTime(1000);
+        expectDirty(date, false);
+    });
+
+    it("detects an in-place date edit after a mock was marked clean", () => {
+        const date = XrmMockGenerator.Attribute.createDate("birthday", new Date(0));
+        date.setValue(new Date(1000));
+        date.isDirty = false;
+        expectDirty(date, false);
+        date.getValue().setTime(2000);
+        expectDirty(date, true);
+        date.getValue().setTime(0);
         expectDirty(date, false);
     });
 

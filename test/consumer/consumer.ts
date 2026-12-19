@@ -30,6 +30,8 @@ if (approved.getValue() || birthdate.getValue() !== null || credit.getAttributeT
     throw new Error("Unexpected attribute values");
 }
 nameMock.isDirty = true;
+const pending = { ...nameMock };
+if (!pending.isDirty) throw new Error("Expected a copy to include the dirty flag");
 if (!name.getIsDirty() || form.data.entity.getDataXml() !== "<contact><firstname>Joe</firstname></contact>") {
     throw new Error("Expected the explicitly dirty name in the submission");
 }

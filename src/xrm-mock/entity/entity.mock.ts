@@ -1,5 +1,5 @@
 import { XrmMockGenerator } from "../../xrm-mock-generator";
-import { saveAttribute } from "../attributes/attribute/attribute.mock";
+import { saveAttribute, shouldSubmit } from "../attributes/attribute/attribute.mock";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
 import { PostSaveEventArgumentsMock } from "../events/postsaveeventarguments.mock";
@@ -22,7 +22,7 @@ function attributeXml(attribute: Xrm.Attributes.Attribute): string {
         const lookup = attribute as Xrm.Attributes.LookupAttribute;
         const items = lookup.getValue();
         if (!items?.length) return `<${name} />`;
-        if (items.length === 1 && !lookup.getIsPartyList()) return lookupXml(name, items[0]);
+        if (items.length === 1 && !lookup.getIsPartyList?.()) return lookupXml(name, items[0]);
         const parties = items.map(item => `<activityparty>${lookupXml("partyid", item)}</activityparty>`);
         return `<${name}>${parties.join("")}</${name}>`;
     }
@@ -70,10 +70,7 @@ export class EntityMock implements Xrm.Entity {
     }
 
     public getDataXml(): string {
-        const fields = this.attributes.get(attribute => {
-            const mode = attribute.getSubmitMode();
-            return mode === "always" || (mode === "dirty" && attribute.getIsDirty());
-        });
+        const fields = this.attributes.get(shouldSubmit);
         return `<${this.entityName}>${fields.map(attributeXml).join("")}</${this.entityName}>`;
     }
 

@@ -38,6 +38,19 @@ describe("Xrm.Entity Mock", () => {
         expect(entityMock.getIsDirty()).toBe(true);
     });
 
+    it("serializes a lookup on a directly constructed AttributeMock", () => {
+        entityMock.attributes.push(new AttributeMock({
+            attributeType: "lookup",
+            name: "parentcustomerid",
+            submitMode: "always",
+            value: [{ entityType: "account", id: "1" }],
+        }));
+        expect(entityMock.getDataXml()).toBe(
+            `<contact><parentcustomerid typename="account">1</parentcustomerid></contact>`,
+        );
+        expect(entityMock.getIsDirty()).toBe(false);
+    });
+
     it("should get an id of 0", () => {
         expect(entityMock.getId()).toBe(id);
     });

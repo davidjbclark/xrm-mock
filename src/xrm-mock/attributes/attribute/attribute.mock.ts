@@ -8,7 +8,7 @@ export type AttributeReturnType = boolean | Date | number | Xrm.LookupValue[] | 
 // Keep snapshots outside the public attribute shape, including mutable Date and lookup values.
 const savedValues = new WeakMap<Xrm.Attributes.Attribute, {
     value: AttributeReturnType;
-    dirtyOverride?: boolean;
+    override?: { value: AttributeReturnType; dirty: boolean };
 }>();
 
 function copyValue(value: AttributeReturnType): AttributeReturnType {
@@ -33,13 +33,19 @@ function sameValue(left: AttributeReturnType, right: AttributeReturnType): boole
     return isEmpty(left) && isEmpty(right);
 }
 
+export function shouldSubmit(attribute: Xrm.Attributes.Attribute): boolean {
+    const mode = attribute.getSubmitMode();
+    return mode === "always" || (mode === "dirty" && attribute.getIsDirty());
+}
+
 export function saveAttribute(attribute: Xrm.Attributes.Attribute): void {
     if (!(attribute instanceof AttributeMock)) return;
-    if (attribute.getSubmitMode() === "never") {
+    if (shouldSubmit(attribute)) {
+        savedValues.set(attribute, { value: copyValue(attribute.value) });
+    } else if (attribute.getSubmitMode() === "never" || savedValues.get(attribute).override) {
+        // Discard unsent edits without replacing untouched Date and lookup objects.
         refreshAttribute(attribute);
-        return;
     }
-    savedValues.set(attribute, { value: copyValue(attribute.value) });
 }
 
 export function refreshAttribute(attribute: Xrm.Attributes.Attribute, values?: Record<string, AttributeReturnType>): boolean {
@@ -60,6 +66,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
     implements Xrm.Attributes.Attribute {
     public attributeType: Xrm.Attributes.AttributeType;
     public controls: ItemCollectionMock<TControl>;
+    public isDirty: boolean;
     public name: string;
     public requiredLevel: Xrm.Attributes.RequirementLevel;
     public submitMode: Xrm.SubmitMode;
@@ -72,7 +79,21 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
         this.format = components.format;
         this.name = components.name;
         this.value = components.value;
-        savedValues.set(this, { value: copyValue(this.value), dirtyOverride: components.isDirty || undefined });
+        savedValues.set(this, { value: copyValue(this.value) });
+        // Keep isDirty enumerable for callers that copy mocks, and detect mutable edits on read.
+        Object.defineProperty(this, "isDirty", {
+            configurable: true,
+            enumerable: true,
+            get: (): boolean => {
+                const saved = savedValues.get(this);
+                if (saved.override && !sameValue(this.value, saved.override.value)) saved.override = undefined;
+                return saved.override?.dirty ?? !sameValue(this.value, saved.value);
+            },
+            set: (dirty: boolean): void => {
+                savedValues.get(this).override = { value: copyValue(this.value), dirty };
+            },
+        });
+        if (components.isDirty) this.isDirty = true;
         this.requiredLevel = components.requiredLevel || "none";
         this.submitMode = components.submitMode || "dirty";
         this.controls = components.controls || new ItemCollectionMock<TControl>();
@@ -103,16 +124,6 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
 
     public getFormat(): Xrm.Attributes.AttributeFormat {
         return this.format;
-    }
-
-    // Compare on read because callers can edit a Date or a lookup returned by getValue().
-    public get isDirty(): boolean {
-        const saved = savedValues.get(this);
-        return saved.dirtyOverride ?? !sameValue(this.value, saved.value);
-    }
-
-    public set isDirty(dirty: boolean) {
-        savedValues.get(this).dirtyOverride = dirty;
     }
 
     public getIsDirty(): boolean {
@@ -158,7 +169,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
 
     public setValue(value: TValue): void {
         this.value = value;
-        savedValues.get(this).dirtyOverride = undefined;
+        savedValues.get(this).override = undefined;
     }
 
     public isValid(): boolean {

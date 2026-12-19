@@ -12,6 +12,7 @@ var __assign = (this && this.__assign) || function () {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AttributeMock = void 0;
+exports.shouldSubmit = shouldSubmit;
 exports.saveAttribute = saveAttribute;
 exports.refreshAttribute = refreshAttribute;
 var xrm_mock_generator_1 = require("../../../xrm-mock-generator/xrm-mock-generator");
@@ -42,14 +43,20 @@ function sameValue(left, right) {
     }
     return isEmpty(left) && isEmpty(right);
 }
+function shouldSubmit(attribute) {
+    var mode = attribute.getSubmitMode();
+    return mode === "always" || (mode === "dirty" && attribute.getIsDirty());
+}
 function saveAttribute(attribute) {
     if (!(attribute instanceof AttributeMock))
         return;
-    if (attribute.getSubmitMode() === "never") {
-        refreshAttribute(attribute);
-        return;
+    if (shouldSubmit(attribute)) {
+        savedValues.set(attribute, { value: copyValue(attribute.value) });
     }
-    savedValues.set(attribute, { value: copyValue(attribute.value) });
+    else if (attribute.getSubmitMode() === "never" || savedValues.get(attribute).override) {
+        // Discard unsent edits without replacing untouched Date and lookup objects.
+        refreshAttribute(attribute);
+    }
 }
 function refreshAttribute(attribute, values) {
     if (!(attribute instanceof AttributeMock))
@@ -66,11 +73,29 @@ function refreshAttribute(attribute, values) {
 }
 var AttributeMock = /** @class */ (function () {
     function AttributeMock(components) {
+        var _this = this;
         this.attributeType = components.attributeType || "string";
         this.format = components.format;
         this.name = components.name;
         this.value = components.value;
-        savedValues.set(this, { value: copyValue(this.value), dirtyOverride: components.isDirty || undefined });
+        savedValues.set(this, { value: copyValue(this.value) });
+        // Keep isDirty enumerable for callers that copy mocks, and detect mutable edits on read.
+        Object.defineProperty(this, "isDirty", {
+            configurable: true,
+            enumerable: true,
+            get: function () {
+                var _a, _b;
+                var saved = savedValues.get(_this);
+                if (saved.override && !sameValue(_this.value, saved.override.value))
+                    saved.override = undefined;
+                return (_b = (_a = saved.override) === null || _a === void 0 ? void 0 : _a.dirty) !== null && _b !== void 0 ? _b : !sameValue(_this.value, saved.value);
+            },
+            set: function (dirty) {
+                savedValues.get(_this).override = { value: copyValue(_this.value), dirty: dirty };
+            },
+        });
+        if (components.isDirty)
+            this.isDirty = true;
         this.requiredLevel = components.requiredLevel || "none";
         this.submitMode = components.submitMode || "dirty";
         this.controls = components.controls || new itemcollection_mock_1.ItemCollectionMock();
@@ -95,19 +120,6 @@ var AttributeMock = /** @class */ (function () {
     AttributeMock.prototype.getFormat = function () {
         return this.format;
     };
-    Object.defineProperty(AttributeMock.prototype, "isDirty", {
-        // Compare on read because callers can edit a Date or a lookup returned by getValue().
-        get: function () {
-            var _a;
-            var saved = savedValues.get(this);
-            return (_a = saved.dirtyOverride) !== null && _a !== void 0 ? _a : !sameValue(this.value, saved.value);
-        },
-        set: function (dirty) {
-            savedValues.get(this).dirtyOverride = dirty;
-        },
-        enumerable: false,
-        configurable: true
-    });
     AttributeMock.prototype.getIsDirty = function () {
         return this.isDirty;
     };
@@ -142,7 +154,7 @@ var AttributeMock = /** @class */ (function () {
     };
     AttributeMock.prototype.setValue = function (value) {
         this.value = value;
-        savedValues.get(this).dirtyOverride = undefined;
+        savedValues.get(this).override = undefined;
     };
     AttributeMock.prototype.isValid = function () {
         throw new Error("isValid not implemented");

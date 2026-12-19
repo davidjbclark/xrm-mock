@@ -2,11 +2,13 @@
 import { ItemCollectionMock } from "../../collection/itemcollection/itemcollection.mock";
 import { StandardControlMock } from "../../controls/standardcontrol/standardcontrol.mock";
 export type AttributeReturnType = boolean | Date | number | Xrm.LookupValue[] | string | null;
+export declare function shouldSubmit(attribute: Xrm.Attributes.Attribute): boolean;
 export declare function saveAttribute(attribute: Xrm.Attributes.Attribute): void;
 export declare function refreshAttribute(attribute: Xrm.Attributes.Attribute, values?: Record<string, AttributeReturnType>): boolean;
 export declare class AttributeMock<TControl extends StandardControlMock<TControl, TAttribute, TValue>, TAttribute extends AttributeMock<TControl, TAttribute, TValue>, TValue extends AttributeReturnType> implements Xrm.Attributes.Attribute {
     attributeType: Xrm.Attributes.AttributeType;
     controls: ItemCollectionMock<TControl>;
+    isDirty: boolean;
     name: string;
     requiredLevel: Xrm.Attributes.RequirementLevel;
     submitMode: Xrm.SubmitMode;
@@ -18,8 +20,6 @@ export declare class AttributeMock<TControl extends StandardControlMock<TControl
     fireOnChange(): void;
     getAttributeType(): Xrm.Attributes.AttributeType;
     getFormat(): Xrm.Attributes.AttributeFormat;
-    get isDirty(): boolean;
-    set isDirty(dirty: boolean);
     getIsDirty(): boolean;
     getName(): string;
     getParent(): Xrm.Entity;

@@ -45,6 +45,26 @@ describe("formContext.data.entity.getDataXml", () => {
         expect(draft.getValue()).toBe("Original");
     });
 
+    it("commits only the values selected for submission when dirty flags are overridden", async () => {
+        const data = XrmMockGenerator.getData();
+        const name = XrmMockGenerator.Attribute.createString("name", "Original");
+        const phone = XrmMockGenerator.Attribute.createString("phone", "123");
+        name.setValue("Unsent");
+        name.isDirty = false;
+        phone.setSubmitMode("always");
+        phone.setValue("456");
+        phone.isDirty = false;
+        expect(entity.getDataXml()).toBe("<account><phone>456</phone></account>");
+
+        await data.save();
+        expect(name.getValue()).toBe("Original");
+        expect(data.getIsDirty()).toBe(false);
+        await data.refresh(false);
+        expect(name.getValue()).toBe("Original");
+        expect(phone.getValue()).toBe("456");
+        expect(data.getIsDirty()).toBe(false);
+    });
+
     it("serializes dates, lookup references and party lists without losing values", () => {
         const contact = { id: "1", entityType: "contact" };
         const account = { id: "2", entityType: "account" };

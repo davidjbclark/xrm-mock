@@ -64,13 +64,14 @@ function lookupXml(name, item) {
     return "<".concat(name, " typename=\"").concat(escapeXml(item.entityType), "\">").concat(escapeXml(item.id), "</").concat(name, ">");
 }
 function attributeXml(attribute) {
+    var _a;
     var name = attribute.getName();
     if (attribute.getAttributeType() === "lookup") {
         var lookup = attribute;
         var items = lookup.getValue();
         if (!(items === null || items === void 0 ? void 0 : items.length))
             return "<".concat(name, " />");
-        if (items.length === 1 && !lookup.getIsPartyList())
+        if (items.length === 1 && !((_a = lookup.getIsPartyList) === null || _a === void 0 ? void 0 : _a.call(lookup)))
             return lookupXml(name, items[0]);
         var parties = items.map(function (item) { return "<activityparty>".concat(lookupXml("partyid", item), "</activityparty>"); });
         return "<".concat(name, ">").concat(parties.join(""), "</").concat(name, ">");
@@ -108,10 +109,7 @@ var EntityMock = /** @class */ (function () {
         return this.entityName;
     };
     EntityMock.prototype.getDataXml = function () {
-        var fields = this.attributes.get(function (attribute) {
-            var mode = attribute.getSubmitMode();
-            return mode === "always" || (mode === "dirty" && attribute.getIsDirty());
-        });
+        var fields = this.attributes.get(attribute_mock_1.shouldSubmit);
         return "<".concat(this.entityName, ">").concat(fields.map(attributeXml).join(""), "</").concat(this.entityName, ">");
     };
     EntityMock.prototype.getEntityReference = function () {
