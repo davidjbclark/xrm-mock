@@ -60,6 +60,16 @@ const options = new OpenWebresourceOptionsMock(true, 400, 600);
 xrm.Navigation.openWebResource("new_example.html", options);
 
 async function checkAsyncHandlers() {
+    const formMock = XrmMockGenerator.getFormContext();
+    let loaded = false;
+    formMock.ui.addOnLoad(async (event: Xrm.Events.LoadEventContext) => {
+        await Promise.resolve();
+        loaded = event.getFormContext() === form && event.getEventArgs().getDataLoadState() === 1;
+    });
+    const loading: Promise<void> = formMock.fireOnLoad();
+    await loading;
+    if (!loaded) throw new Error("Expected form OnLoad to finish");
+
     const api = XrmMockGenerator.WebApi;
     api.retrieveRecord("contact", "1").resolves({ firstname: "Alex" });
     mock.Navigation.responses.openConfirmDialog.resolvesOnce({ confirmed: false });

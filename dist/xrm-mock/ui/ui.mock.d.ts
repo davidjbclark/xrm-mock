@@ -1,8 +1,9 @@
 /// <reference types="xrm" />
 import { FormSelectorMock } from "../controls/formselector/formselector.mock";
-type LoadedHandler = Xrm.Events.LoadEventHandler | Xrm.Events.LoadEventHandlerAsync;
+type LoadHandler = Xrm.Events.LoadEventHandler | Xrm.Events.LoadEventHandlerAsync;
 export declare class UiMock implements Xrm.Ui {
-    loadedHandlers: LoadedHandler[];
+    onLoadHandlers: LoadHandler[];
+    loadedHandlers: LoadHandler[];
     process: Xrm.Controls.ProcessControl;
     controls: Xrm.Collection.ItemCollection<Xrm.Controls.Control>;
     footerSection: Xrm.Controls.FooterSection;
@@ -25,10 +26,10 @@ export declare class UiMock implements Xrm.Ui {
     getViewPortWidth(): number;
     refreshRibbon(): void;
     setFormEntityName(arg: string): void;
-    addLoaded(handler: LoadedHandler): void;
-    removeLoaded(handler: LoadedHandler): void;
-    addOnLoad(handler: Xrm.Events.ContextSensitiveHandler): void;
-    removeOnLoad(handler: Xrm.Events.ContextSensitiveHandler): void;
+    addLoaded(handler: LoadHandler): void;
+    removeLoaded(handler: LoadHandler): void;
+    addOnLoad(handler: LoadHandler): void;
+    removeOnLoad(handler: LoadHandler): void;
     private _getFormNotificationExists;
 }
 export interface IUiComponents {

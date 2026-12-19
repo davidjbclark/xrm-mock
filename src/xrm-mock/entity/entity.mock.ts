@@ -1,4 +1,5 @@
 import { XrmMockGenerator } from "../../xrm-mock-generator";
+import { withHandlerTimeout } from "../async/handlertimeout";
 import { isAttributeValid, saveAttribute, shouldSubmit } from "../attributes/attribute/attribute.mock";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
 import type { DataMock } from "../data/data.mock";
@@ -34,13 +35,6 @@ function attributeXml(attribute: Xrm.Attributes.Attribute): string {
     if (value == null) return `<${name} />`;
     const text = value instanceof Date ? value.toISOString() : String(value);
     return `<${name}>${escapeXml(text)}</${name}>`;
-}
-
-function withSaveTimeout(handler: PromiseLike<void>): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error("OnSave handler timed out after 10 seconds")), 10000);
-        Promise.resolve(handler).then(resolve, reject).finally(() => clearTimeout(timer));
-    });
 }
 
 export class EntityMock implements Xrm.Entity {
@@ -164,7 +158,7 @@ export class EntityMock implements Xrm.Entity {
                 const result = handler(context);
                 if (result && typeof result.then === "function") {
                     const promise = args.asyncTimeoutDisabled || context.asyncTimeoutDisabled
-                        ? Promise.resolve(result) : withSaveTimeout(result);
+                        ? Promise.resolve(result) : withHandlerTimeout("OnSave", result);
                     pending.push(promise.catch(onError));
                 }
             } catch (error) {

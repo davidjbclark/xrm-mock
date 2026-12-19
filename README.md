@@ -48,11 +48,13 @@ beforeEach(() => {
   XrmMockGenerator.initialise();
 });
 
-it("requires a phone number until the credit hold is lifted", () => {
+it("requires a phone number until the credit hold is lifted", async () => {
+  const form = XrmMockGenerator.getFormContext();
   const creditHold = XrmMockGenerator.Attribute.createBoolean("creditonhold", true);
   const phone = XrmMockGenerator.Attribute.createString("telephone1");
 
-  onLoad(XrmMockGenerator.getEventContext());
+  form.ui.addOnLoad(onLoad);
+  await form.fireOnLoad();
   expect(phone.getRequiredLevel()).toBe("required");
 
   creditHold.setValue(false);
@@ -64,7 +66,10 @@ it("requires a phone number until the credit hold is lifted", () => {
 The example uses Jest globals. With Vitest, add `import { beforeEach, expect, it } from "vitest";` to the test.
 
 - Call `initialise()` before each test to replace the global `Xrm` and start with a fresh form. Tests that share that global should run sequentially.
-- Pass `getEventContext()` to a form handler. For a command that receives the form as its primary control, pass `XrmMockGenerator.getFormContext()` directly.
+- Seed the form and register handlers before calling `await form.fireOnLoad()`. This mock helper runs form OnLoad, initial data OnLoad and Loaded in that order. A form handler can register data or Loaded handlers during the same load.
+- Form and data OnLoad handlers see `getEventArgs().getDataLoadState()` return `InitialLoad` (1). UI events report the UI as their source and data events report the entity. [Saves and refreshes](#test-async-saves-and-refreshes) raise only the corresponding data load event.
+- The helper waits for promises returned in each phase. A thrown error or rejection rejects the load and skips later phases. Each [form OnLoad](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onload) handler has a ten-second timeout. Call `event.getEventArgs().disableAsyncTimeout()` before awaiting to opt out for that handler.
+- To call a handler directly, pass `XrmMockGenerator.getEventContext()`. For a command that receives the form as its primary control, pass `XrmMockGenerator.getFormContext()` directly.
 - Setting a value does not fire the change event. Call `fireOnChange()` to run registered handlers.
 
 ## Set up a form

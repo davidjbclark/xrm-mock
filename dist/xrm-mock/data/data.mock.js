@@ -155,12 +155,35 @@ var DataMock = /** @class */ (function () {
     DataMock.prototype.createEvent = function () {
         return new eventcontext_mock_1.EventContextMock(__assign(__assign({}, this.eventContext), { sharedVariables: __assign({}, this.eventContext.sharedVariables) }));
     };
+    DataMock.prototype.fireInitialLoad = function () {
+        return __awaiter(this, arguments, void 0, function (formContext) {
+            var event;
+            var _this = this;
+            if (formContext === void 0) { formContext = this.eventContext.formContext; }
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        event = this.createEvent();
+                        event.formContext = formContext;
+                        // Capture synchronous throws as rejections so earlier promises still reach Promise.all.
+                        return [4 /*yield*/, Promise.all(this.loadEventHandlers.slice().map(function (handler, depth) { return __awaiter(_this, void 0, void 0, function () { return __generator(this, function (_a) {
+                                return [2 /*return*/, handler(this.createLoadEvent(event, depth, 1 /* XrmEnum.FormDataLoadState.InitialLoad */))];
+                            }); }); }))];
+                    case 1:
+                        // Capture synchronous throws as rejections so earlier promises still reach Promise.all.
+                        _a.sent();
+                        return [2 /*return*/];
+                }
+            });
+        });
+    };
     DataMock.prototype.fireOnLoad = function (state) {
         var _this = this;
         var event = this.createEvent();
-        this.loadEventHandlers.slice().forEach(function (handler, depth) {
-            handler(new eventcontextwitheventargs_mock_1.EventContextWithEventArgsMock(__assign(__assign({}, event), { depth: depth, eventSource: _this.entity, eventArgs: { getDataLoadState: function () { return state; } } })));
-        });
+        this.loadEventHandlers.slice().forEach(function (handler, depth) { return handler(_this.createLoadEvent(event, depth, state)); });
+    };
+    DataMock.prototype.createLoadEvent = function (event, depth, state) {
+        return new eventcontextwitheventargs_mock_1.EventContextWithEventArgsMock(__assign(__assign({}, event), { depth: depth, eventSource: this.entity, eventArgs: { getDataLoadState: function () { return state; } } }));
     };
     DataMock.prototype.isValid = function () {
         return this.entity.isValid() && this.attributes.get().every(attribute_mock_1.isAttributeValid);
