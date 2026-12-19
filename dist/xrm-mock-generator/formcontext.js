@@ -6,7 +6,7 @@ var FormContext = /** @class */ (function () {
     function FormContext() {
     }
     FormContext.createFormContext = function (entity, ui, process) {
-        return new XrmMock.FormContextMock(new XrmMock.DataMock(new XrmMock.EntityMock(entity), process), ui || ui_1.default.createUi());
+        return new XrmMock.FormContextMock(new XrmMock.DataMock(new XrmMock.EntityMock(entity), process), ui_1.default.createUi(ui));
     };
     return FormContext;
 }());

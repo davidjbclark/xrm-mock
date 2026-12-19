@@ -3,6 +3,7 @@ export class FormItemMock implements Xrm.Controls.FormItem {
   public label: string;
   public formType: XrmEnum.FormType;
   public currentItem: boolean;
+  private visible = true;
 
   constructor(components: IFormItemComponents) {
      this.id = components.id;
@@ -24,11 +25,12 @@ export class FormItemMock implements Xrm.Controls.FormItem {
   }
 
   public getVisible(): boolean {
-    throw new Error("getVisible not implemented.");
+    return this.visible;
   }
 
   public setVisible(value: boolean): boolean {
-    throw new Error("setVisible not implemented.");
+    this.visible = value;
+    return this.visible;
   }
 }
 

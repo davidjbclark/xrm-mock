@@ -2,13 +2,13 @@ import * as XrmMock from "../xrm-mock/index";
 import Form from "./form";
 
 export default class Ui {
-  public static createUi(): XrmMock.UiMock {
-    const ui = new XrmMock.UiMock({
-      controls: new XrmMock.ItemCollectionMock([]),
-      formSelector: new XrmMock.FormSelectorMock(new XrmMock.ItemCollectionMock([Form.createBlankForm()])),
-      tabs: new XrmMock.ItemCollectionMock([]),
+  public static createUi(components: XrmMock.IUiComponents = {}): XrmMock.UiMock {
+    if (components instanceof XrmMock.UiMock) return components;
+    return new XrmMock.UiMock({
+      ...components,
+      formSelector: components.formSelector ??
+        new XrmMock.FormSelectorMock(new XrmMock.ItemCollectionMock([Form.createBlankForm()])),
     });
-    return ui;
   }
 
   public static createLabelElement(label: string): XrmMock.UiLabelElementMock {

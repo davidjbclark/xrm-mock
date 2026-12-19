@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.FormItemMock = void 0;
 var FormItemMock = /** @class */ (function () {
     function FormItemMock(components) {
+        this.visible = true;
         this.id = components.id;
         this.label = components.label;
         this.formType = components.formType;
@@ -18,10 +19,11 @@ var FormItemMock = /** @class */ (function () {
         throw new Error("Form navigation not implemented.");
     };
     FormItemMock.prototype.getVisible = function () {
-        throw new Error("getVisible not implemented.");
+        return this.visible;
     };
     FormItemMock.prototype.setVisible = function (value) {
-        throw new Error("setVisible not implemented.");
+        this.visible = value;
+        return this.visible;
     };
     return FormItemMock;
 }());
