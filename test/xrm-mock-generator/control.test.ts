@@ -1,4 +1,4 @@
-import { StringControlMock } from "../../src/xrm-mock";
+import { OptionSetControlMock, StringControlMock } from "../../src/xrm-mock";
 import { XrmMockGenerator } from "../../src/xrm-mock-generator/index";
 
 describe("XrmMockGenerator.Control", () => {
@@ -91,6 +91,57 @@ describe("XrmMockGenerator.Control", () => {
 
       expect(removed).not.toHaveBeenCalled();
       expect(retained).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("removeOption", () => {
+    const small = { value: 1, text: "Small" };
+    const medium = { value: 2, text: "Medium" };
+    const large = { value: 3, text: "Large" };
+
+    it("keeps both lists and the selection when the value is unknown", () => {
+      const field = XrmMockGenerator.Attribute.createOptionSet("size", 1, [small, medium]);
+      const control = XrmMockGenerator.getFormContext().getControl<OptionSetControlMock>("size");
+
+      control.removeOption(99);
+
+      expect(control.getOptions()).toEqual([small, medium]);
+      expect(field.getOptions()).toEqual([small, medium]);
+      expect(field.getValue()).toBe(1);
+      expect(field.getSelectedOption()).toEqual(small);
+    });
+
+    it("removes a matching option from both lists only once", () => {
+      const field = XrmMockGenerator.Attribute.createOptionSet("size", 1, [small, medium, large]);
+      const control = XrmMockGenerator.getFormContext().getControl<OptionSetControlMock>("size");
+
+      control.removeOption(2);
+      expect(control.getOptions()).toEqual([small, large]);
+      expect(field.getOptions()).toEqual([small, large]);
+
+      control.removeOption(2);
+      expect(control.getOptions()).toEqual([small, large]);
+      expect(field.getOptions()).toEqual([small, large]);
+      expect(field.getValue()).toBe(1);
+      expect(field.getSelectedOption()).toEqual(small);
+    });
+
+    it.each([
+      { value: 2, controlOptions: [small], attributeOptions: [small, large] },
+      { value: 3, controlOptions: [medium, small], attributeOptions: [small] },
+    ])("removes $value only from the list that contains it", ({ value, controlOptions, attributeOptions }) => {
+      const field = XrmMockGenerator.Attribute.createOptionSet(
+        { name: "size", value: 1, options: [small, large] },
+        { options: [medium, small] },
+      );
+      const control = XrmMockGenerator.getFormContext().getControl<OptionSetControlMock>("size");
+
+      control.removeOption(value);
+
+      expect(control.getOptions()).toEqual(controlOptions);
+      expect(field.getOptions()).toEqual(attributeOptions);
+      expect(field.getValue()).toBe(1);
+      expect(field.getSelectedOption()).toEqual(small);
     });
   });
 

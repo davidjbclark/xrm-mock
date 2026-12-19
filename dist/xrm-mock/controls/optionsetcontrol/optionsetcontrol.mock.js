@@ -41,28 +41,14 @@ var OptionSetControlMock = /** @class */ (function (_super) {
         }
     };
     OptionSetControlMock.prototype.removeOption = function (value) {
-        var option;
-        for (var _i = 0, _a = this.options; _i < _a.length; _i++) {
-            var item = _a[_i];
-            if (item.value === value) {
-                option = item;
-                break;
-            }
-        }
-        var index = this.options.indexOf(option);
-        this.options.splice(index, 1);
-        // check if attribute is linked and update the removal accordingly
-        if (this.attribute && this.attribute.options) {
-            var attrOption = void 0;
-            for (var _b = 0, _c = this.attribute.options; _b < _c.length; _b++) {
-                var item2 = _c[_b];
-                if (item2.value === value) {
-                    attrOption = item2;
-                    break;
-                }
-            }
-            var attrIndex = this.attribute.options.indexOf(attrOption);
-            this.attribute.options.splice(attrIndex, 1);
+        var _a;
+        for (var _i = 0, _b = [this.options, (_a = this.attribute) === null || _a === void 0 ? void 0 : _a.options]; _i < _b.length; _i++) {
+            var options = _b[_i];
+            if (!options)
+                continue;
+            var index = options.findIndex(function (option) { return option.value === value; });
+            if (index >= 0)
+                options.splice(index, 1);
         }
     };
     OptionSetControlMock.prototype.getOptions = function () {

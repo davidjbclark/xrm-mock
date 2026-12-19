@@ -37,28 +37,10 @@ export class OptionSetControlMock extends StandardControlMock<OptionSetControlMo
     }
 
     public removeOption(value: number): void {
-        let option: OptionSetValueMock;
-        for (const item of this.options) {
-            if (item.value === value) {
-                option = item;
-                break;
-            }
-        }
-        const index = this.options.indexOf(option);
-        this.options.splice(index, 1);
-
-        // check if attribute is linked and update the removal accordingly
-        if (this.attribute && this.attribute.options) {
-            let attrOption: OptionSetValueMock;
-            for (const item2 of this.attribute.options) {
-                if (item2.value === value) {
-                    attrOption = item2;
-                    break;
-                }
-            }
-
-            const attrIndex = this.attribute.options.indexOf(attrOption);
-            this.attribute.options.splice(attrIndex, 1);
+        for (const options of [this.options, this.attribute?.options]) {
+            if (!options) continue;
+            const index = options.findIndex(option => option.value === value);
+            if (index >= 0) options.splice(index, 1);
         }
     }
 
