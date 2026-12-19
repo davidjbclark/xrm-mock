@@ -59,6 +59,32 @@ var saveeventargumentsasync_mock_1 = require("../events/saveeventargumentsasync.
 var saveeventcontextasync_mock_1 = require("../events/saveeventcontextasync.mock");
 // A legacy save validates the owning form, even though entity.isValid() checks only table columns.
 exports.entityData = new WeakMap();
+function escapeXml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+function lookupXml(name, item) {
+    return "<".concat(name, " typename=\"").concat(escapeXml(item.entityType), "\">").concat(escapeXml(item.id), "</").concat(name, ">");
+}
+function attributeXml(attribute) {
+    var _a;
+    var name = attribute.getName();
+    if (attribute.getAttributeType() === "lookup") {
+        var lookup = attribute;
+        var items = lookup.getValue();
+        if (!(items === null || items === void 0 ? void 0 : items.length))
+            return "<".concat(name, " />");
+        if (items.length === 1 && !((_a = lookup.getIsPartyList) === null || _a === void 0 ? void 0 : _a.call(lookup)))
+            return lookupXml(name, items[0]);
+        var parties = items.map(function (item) { return "<activityparty>".concat(lookupXml("partyid", item), "</activityparty>"); });
+        return "<".concat(name, ">").concat(parties.join(""), "</").concat(name, ">");
+    }
+    var value = attribute.getValue();
+    if (value == null)
+        return "<".concat(name, " />");
+    var text = value instanceof Date ? value.toISOString() : String(value);
+    return "<".concat(name, ">").concat(escapeXml(text), "</").concat(name, ">");
+}
 var EntityMock = /** @class */ (function () {
     function EntityMock(components) {
         var _a;
@@ -80,7 +106,8 @@ var EntityMock = /** @class */ (function () {
         return this.entityName;
     };
     EntityMock.prototype.getDataXml = function () {
-        throw new Error(("getDataXml not implemented"));
+        var fields = this.attributes.get(attribute_mock_1.shouldSubmit);
+        return "<".concat(this.entityName, ">").concat(fields.map(attributeXml).join(""), "</").concat(this.entityName, ">");
     };
     EntityMock.prototype.getEntityReference = function () {
         return {
@@ -133,6 +160,7 @@ var EntityMock = /** @class */ (function () {
         if (context.getEventArgs().isDefaultPrevented() || !data.isValid()) {
             return;
         }
+        this.attributes.forEach(attribute_mock_1.saveAttribute);
         this.firePostSave(context, true);
     };
     /** The modern data.save path waits for handlers before attempting the server operation. */

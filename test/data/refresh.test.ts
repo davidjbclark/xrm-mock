@@ -93,6 +93,62 @@ describe("formContext.data.refresh", () => {
         expect(data.refreshCalls).toEqual([false, false, false]);
     });
 
+    it("raises OnChange once for a changed server value before the refresh OnLoad", async () => {
+        const form = XrmMockGenerator.getFormContext();
+        const onChange = jest.fn((context: Xrm.Events.EventContext) => {
+            events.push("change " + name.getValue());
+            expect(context.getEventSource()).toBe(name);
+            expect(context.getFormContext()).toBe(form);
+        });
+        name.addOnChange(onChange);
+        data.responses.refresh.resolvesOnce({ name: "Server" }).resolvesOnce({ name: "Server" });
+        await form.data.refresh(false);
+        expect(events).toEqual(["change Server", "load 3"]);
+        expect(name.getIsDirty()).toBe(false);
+        await form.data.refresh(false);
+        expect(events).toEqual(["change Server", "load 3", "load 3"]);
+
+        name.setValue("Local");
+        expect(onChange).toHaveBeenCalledTimes(1);
+        name.fireOnChange();
+        expect(onChange).toHaveBeenCalledTimes(2);
+        name.setValue("Server");
+        expect(data.getIsDirty()).toBe(false);
+    });
+
+    it("commits a response matching a local edit without raising OnChange", async () => {
+        const onChange = jest.fn();
+        name.addOnChange(onChange);
+        name.setValue("Local");
+        data.responses.refresh.resolvesOnce({ name: "Local" });
+        await data.refresh(false);
+        expect(onChange).not.toHaveBeenCalled();
+        expect(data.getIsDirty()).toBe(false);
+        name.setValue("Initial");
+        expect(name.getIsDirty()).toBe(true);
+    });
+
+    it("applies the full response before handlers run and preserves their edits", async () => {
+        const date = XrmMockGenerator.Attribute.createDate("birthday", new Date(0));
+        const lookup = { id: "1", entityType: "account", name: "Contoso" };
+        const parent = XrmMockGenerator.Attribute.createLookup("parent", lookup);
+        const unchanged = jest.fn();
+        date.addOnChange(unchanged);
+        parent.addOnChange(unchanged);
+        name.addOnChange(() => {
+            expect(data.getIsDirty()).toBe(false);
+            date.setValue(new Date(1000));
+        });
+        name.setValue("Local");
+        data.responses.refresh.resolvesOnce({ name: null, birthday: new Date(0), parent: [{ ...lookup }] });
+        await data.refresh(true);
+        expect(events).toEqual(["save", "post", "load 3"]);
+        expect(unchanged).not.toHaveBeenCalled();
+        expect(name.getValue()).toBeNull();
+        expect(date.getValue()).toEqual(new Date(1000));
+        expect(data.getIsDirty()).toBe(true);
+    });
+
     it("keeps a copy of saved date values", async () => {
         const date = XrmMockGenerator.Attribute.createDate("date", new Date(2020, 0, 1));
         date.getValue().setFullYear(2024);
