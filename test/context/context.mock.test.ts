@@ -1,11 +1,12 @@
 import { ClientContextMock } from "../../src/xrm-mock/clientcontext/clientcontext.mock";
-import { ContextMock } from "../../src/xrm-mock/globalcontext/context.mock";
+import { ContextMock, IContextComponents } from "../../src/xrm-mock/globalcontext/context.mock";
 
 describe("Xrm.Context Mock", () => {
     let clientUrl: string;
     let userId: string;
     let userRoles: Array<string>;
     let version: string;
+    let components: IContextComponents;
     let context: ContextMock;
 
     beforeEach(() => {
@@ -13,13 +14,14 @@ describe("Xrm.Context Mock", () => {
         userId = "{B05EC7CE-5D51-DF11-97E0-00155DB232D0}";
         userRoles = ["cf4cc7ce-5d51-df11-97e0-00155db232d0"];
         version = "8.2.1.185";
-        context = new ContextMock({
+        components = {
             clientContext: new ClientContextMock("Web", "Online"),
             clientUrl, currentTheme: "default", isAutoSaveEnabled: false, orgLcid: 1031,
             orgUniqueName: "Contoso", timeZoneOffset: 0,
             userId, userLcid: 1031, userName: "Joe Bloggs", userRoles,
             version,
-        });
+        };
+        context = new ContextMock(components);
     });
 
     it("should exist", () => {
@@ -28,6 +30,22 @@ describe("Xrm.Context Mock", () => {
 
     it("should get the client Url", () => {
         expect(context.getClientUrl()).toBe(clientUrl);
+    });
+
+    it("should return only the web resource URLs configured for this context", () => {
+        const configured = new ContextMock({
+            ...components,
+            webResourceUrl: {
+                "example.js": "/WebResources/example.js",
+                "logo.png": "/WebResources/logo.png",
+            },
+        });
+
+        expect(configured.getWebResourceUrl("example.js")).toBe("/WebResources/example.js");
+        expect(configured.getWebResourceUrl("logo.png")).toBe("/WebResources/logo.png");
+        expect(configured.getWebResourceUrl("missing.js")).toBeUndefined();
+        expect(configured.getWebResourceUrl("constructor")).toBeUndefined();
+        expect(context.getWebResourceUrl("example.js")).toBeUndefined();
     });
 
     it("should get the current theme", () => {
