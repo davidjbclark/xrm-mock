@@ -95,7 +95,11 @@ var ContextMock = /** @class */ (function () {
         return this.onPremise;
     };
     ContextMock.prototype.getWebResourceUrl = function (webResourceName) {
-        return this.getWebResourceUrl[webResourceName];
+        var urls = this.webResourceUrl;
+        if (urls == null || !Object.prototype.hasOwnProperty.call(urls, webResourceName)) {
+            return undefined;
+        }
+        return urls[webResourceName];
     };
     return ContextMock;
 }());

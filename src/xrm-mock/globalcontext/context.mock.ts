@@ -133,7 +133,11 @@ export class ContextMock implements Xrm.GlobalContext {
     }
 
     public getWebResourceUrl(webResourceName: string): string {
-        return this.getWebResourceUrl[webResourceName];
+        const urls = this.webResourceUrl;
+        if (urls == null || !Object.prototype.hasOwnProperty.call(urls, webResourceName)) {
+            return undefined;
+        }
+        return urls[webResourceName];
     }
 }
 
