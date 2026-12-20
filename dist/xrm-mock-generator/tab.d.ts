@@ -1,6 +1,8 @@
 /// <reference types="xrm" />
 import * as XrmMock from "../xrm-mock/index";
 export default class Tab {
+    private readonly form?;
+    constructor(form?: Xrm.FormContext);
     /**
      * Creates a tab mock added to the XRM tabs collection.
      * The tab will be set as parent in the given sections.

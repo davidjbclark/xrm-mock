@@ -1,3 +1,12 @@
+const itemBindings = new WeakMap<object, (item: unknown) => void>();
+
+// Bind both seeded items and later additions. A second view of the collection keeps its first owner.
+export function bindItems<T>(collection: Xrm.Collection.ItemCollection<T>, bind: (item: T) => void): void {
+    if (itemBindings.has(collection)) return;
+    collection.forEach(bind);
+    itemBindings.set(collection, bind);
+}
+
 export class ItemCollectionMock<T> implements Xrm.Collection.ItemCollection<T> {
     public itemCollection: T[];
 
@@ -42,5 +51,6 @@ export class ItemCollectionMock<T> implements Xrm.Collection.ItemCollection<T> {
 
     public push(item: T): void {
         this.itemCollection.push(item);
+        itemBindings.get(this)?.(item);
     }
 }

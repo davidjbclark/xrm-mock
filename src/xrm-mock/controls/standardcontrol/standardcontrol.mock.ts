@@ -1,8 +1,7 @@
 import { AttributeMock, AttributeReturnType } from "../../attributes/attribute/attribute.mock";
 import { ControlMock, IAttControlComponents, IControlComponents } from "../control/control.mock";
-import type { DataMock } from "../../data/data.mock";
 import { EventContextMock } from "../../events/eventcontext/eventcontext.mock";
-import { controlForms } from "../../formcontext/formcontext.mock";
+import { createEvent } from "../../formcontext/formcontext.mock";
 import { removeHandler } from "../../../xrm-mock-generator/helpers/array.helper";
 import { UiFocusableMock } from "../uifocusable/uifocusable.mock";
 import { UiStandardElementMock } from "../uistandardelement/uistandardelement.mock";
@@ -136,17 +135,9 @@ export class StandardControlMock<TControl extends StandardControlMock<TControl, 
         if (!this.outChangedEventHandlers.length) {
             return;
         }
-        const formContext = controlForms.get(this);
-        const parentContext = (formContext?.data as DataMock)?.eventContext;
-        const sharedVariables = { ...parentContext?.sharedVariables };
+        const event = createEvent(this);
         this.outChangedEventHandlers.slice().forEach((handler, depth) => {
-            handler.call(this, new EventContextMock({
-                context: parentContext?.context,
-                depth,
-                eventSource: this,
-                formContext,
-                sharedVariables,
-            }));
+            handler.call(this, new EventContextMock({ ...event, depth }));
         });
     }
 

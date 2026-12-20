@@ -1,4 +1,5 @@
 /// <reference types="xrm" />
+export declare function bindItems<T>(collection: Xrm.Collection.ItemCollection<T>, bind: (item: T) => void): void;
 export declare class ItemCollectionMock<T> implements Xrm.Collection.ItemCollection<T> {
     itemCollection: T[];
     constructor(itemCollection?: T[]);

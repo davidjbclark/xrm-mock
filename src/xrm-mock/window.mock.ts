@@ -1,4 +1,3 @@
-import { XrmMockGenerator } from "../xrm-mock-generator/xrm-mock-generator";
 import { XrmStaticMock } from "./xrmstatic.mock";
 
 export class WindowMock {
@@ -9,6 +8,6 @@ export class WindowMock {
     }
 
     public GetGlobalContext(): Xrm.GlobalContext {
-        return XrmMockGenerator.context;
+        return this.Xrm.Utility?.getGlobalContext() ?? this.Xrm.Page?.context;
     }
 }

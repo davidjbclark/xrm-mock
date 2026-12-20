@@ -1,6 +1,9 @@
+/// <reference types="xrm" />
 import * as XrmMock from "../xrm-mock/index";
 export type CreateMethods = "createBoolean" | "createDate" | "createLookup" | "createNumber" | "createOptionSet" | "createString";
 export default class Control {
+    private readonly form?;
+    constructor(form?: Xrm.FormContext);
     createBoolean(components: XrmMock.IBooleanControlComponents): XrmMock.BooleanControlMock;
     createBoolean(attribute: XrmMock.BooleanAttributeMock, name?: string, visible?: boolean, disabled?: boolean, label?: string): XrmMock.BooleanControlMock;
     createDate(components: XrmMock.IDateControlComponents): XrmMock.DateControlMock;

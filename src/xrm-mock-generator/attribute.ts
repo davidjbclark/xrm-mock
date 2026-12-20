@@ -1,3 +1,4 @@
+import { defaultForm } from "../xrm-mock/formcontext/formcontext.mock";
 import * as XrmMock from "../xrm-mock/index";
 import Control, { CreateMethods as ControlCreateMethods } from "./control";
 
@@ -10,7 +11,7 @@ export type StringControlComponent = XrmMock.IAttStringControlComponents | XrmMo
 
 export default class Attribute {
 
-  private Control = new Control();
+  constructor(private readonly form?: Xrm.FormContext, private readonly control = new Control(form)) {}
 
   public createBoolean(attComponents: XrmMock.IBooleanAttributeComponents, controlComponents?: BooleanControlComponent): XrmMock.BooleanAttributeMock;
   public createBoolean(name: string, value?: boolean): XrmMock.BooleanAttributeMock;
@@ -171,7 +172,8 @@ export default class Attribute {
   }
 
   private addAttribute(attribute: Xrm.Attributes.Attribute): void {
-    (Xrm.Page.data.entity as XrmMock.EntityMock).attributes.push(attribute);
+    const form = this.form ?? defaultForm();
+    (form.data.entity as XrmMock.EntityMock).attributes.push(attribute);
   }
 
   /**
@@ -188,7 +190,7 @@ export default class Attribute {
         c.attribute = attribute;
         this.defaultName(c, attribute);
 
-        (this.Control[controlCreateFunction] as any)(c);
+        (this.control[controlCreateFunction] as any)(c);
       });
       return attribute;
   }

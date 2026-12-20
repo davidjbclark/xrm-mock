@@ -32,20 +32,27 @@ var XrmMockGenerator = /** @class */ (function () {
     }
     XrmMockGenerator.initialise = function (components) {
         components = components || {};
-        this.context = components.context || context_1.default.createContext();
-        this.formContext = formcontext_1.default.createFormContext(components.entity, components.ui, components.process);
-        this.eventContext = eventcontext_1.default.createEventContext(components.entity, this.context, this.formContext, components.ui, components.process);
-        this.getData().eventContext = this.eventContext;
-        this.WebApi = new webapi_1.default();
+        var context = components.context || context_1.default.createContext();
+        var form = formcontext_1.default.createFormContext(components.entity, components.ui, components.process);
+        var event = form.data.eventContext;
+        event.context = context;
+        var webApi = new webapi_1.default();
         var xrm = new XrmMock.XrmStaticMock({
             app: app_1.default.createApp(),
             device: device_1.default.createDevice(),
             mobile: mobile_1.default.createMobile(),
             navigation: navigation_1.default.createNavigation(),
-            page: new XrmMock.PageMock(this.context, this.formContext),
-            utility: utility_1.default.createUtility(),
-            webApi: webapi_1.default.createApi(this.context.client, this.WebApi),
+            page: new XrmMock.PageMock(context, form),
+            utility: utility_1.default.createUtility(context),
+            webApi: webapi_1.default.createApi(context.client, webApi),
         });
+        this.context = context;
+        this.formContext = form;
+        this.eventContext = event;
+        this.Control = new control_1.default(form);
+        this.Attribute = new attribute_1.default(form, this.Control);
+        this.Tab = new tab_1.default(form);
+        this.WebApi = webApi;
         if (typeof global === "undefined") {
             window.Xrm = xrm;
         }

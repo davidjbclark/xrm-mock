@@ -3,7 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 var formcontext_mock_1 = require("../xrm-mock/formcontext/formcontext.mock");
 var XrmMock = require("../xrm-mock/index");
 var Control = /** @class */ (function () {
-    function Control() {
+    function Control(form) {
+        this.form = form;
     }
     Control.prototype.createBoolean = function (attributeOrComponents, name, visible, disabled, label) {
         if (visible === void 0) { visible = true; }
@@ -51,8 +52,9 @@ var Control = /** @class */ (function () {
         return this.addControl(new XrmMock.StringControlMock(components));
     };
     Control.prototype.addControl = function (control) {
-        Xrm.Page.ui.controls.push(control);
-        formcontext_mock_1.controlForms.set(control, Xrm.Page.data.eventContext.formContext);
+        var _a;
+        var form = (_a = this.form) !== null && _a !== void 0 ? _a : (0, formcontext_mock_1.defaultForm)();
+        form.ui.controls.push(control);
         return control;
     };
     Control.prototype.createStandardComponent = function (attributeOrComponents, name, visible, disabled, label) {

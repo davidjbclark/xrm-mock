@@ -1,5 +1,6 @@
 /// <reference types="xrm" />
 import * as XrmMock from "../xrm-mock/index";
+import Control from "./control";
 export type BooleanControlComponent = XrmMock.IAttBooleanControlComponents | XrmMock.IAttBooleanControlComponents[];
 export type DateControlComponent = XrmMock.IAttDateControlComponents | XrmMock.IAttDateControlComponents[];
 export type LookupControlComponent = XrmMock.IAttLookupControlComponents | XrmMock.IAttLookupControlComponents[];
@@ -7,7 +8,9 @@ export type NumberControlComponent = XrmMock.IAttNumberControlComponents | XrmMo
 export type OptionSetControlComponent = XrmMock.IAttOptionSetControlComponents | XrmMock.IAttOptionSetControlComponents[];
 export type StringControlComponent = XrmMock.IAttStringControlComponents | XrmMock.IAttStringControlComponents[];
 export default class Attribute {
-    private Control;
+    private readonly form?;
+    private readonly control;
+    constructor(form?: Xrm.FormContext, control?: Control);
     createBoolean(attComponents: XrmMock.IBooleanAttributeComponents, controlComponents?: BooleanControlComponent): XrmMock.BooleanAttributeMock;
     createBoolean(name: string, value?: boolean): XrmMock.BooleanAttributeMock;
     createDate(attComponents: XrmMock.IDateAttributeComponents, controlComponents?: DateControlComponent): XrmMock.DateAttributeMock;

@@ -1,11 +1,35 @@
 import { withHandlerTimeout } from "../async/handlertimeout";
+import { bindItems } from "../collection/itemcollection/itemcollection.mock";
 import type { DataMock } from "../data/data.mock";
-import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
+import { EventContextMock, IEventContextComponents } from "../events/eventcontext/eventcontext.mock";
 import { EventContextWithEventArgsMock } from "../events/eventcontextwitheventargs.mock";
 import type { UiMock } from "../ui/ui.mock";
 
-// A control can outlive the active Xrm.Page. Keep its owner off the public control shape.
-export const controlForms = new WeakMap<Xrm.Controls.Control, Xrm.FormContext>();
+type EventSource = EventContextMock["eventSource"];
+const sourceForms = new WeakMap<EventSource, Xrm.FormContext>();
+
+// Only generators retained before initialisation and directly constructed mocks need the default.
+export function defaultForm(): Xrm.FormContext {
+  return typeof Xrm === "undefined" ? undefined : (Xrm.Page?.data as DataMock)?.eventContext?.formContext;
+}
+
+export function captureForm(source: EventSource): void {
+  const form = defaultForm();
+  if (form) sourceForms.set(source, form);
+}
+
+// Handlers within one dispatch share a map. Writes never reach the form's event context.
+export function createEvent(source: EventSource, owner?: EventContextMock): IEventContextComponents {
+  const formContext = owner ? owner.formContext : sourceForms.get(source);
+  const parent = owner ?? (formContext?.data as DataMock)?.eventContext;
+  return {
+    context: parent?.context,
+    depth: (parent?.depth ?? 0) + 1,
+    eventSource: source,
+    formContext,
+    sharedVariables: { ...parent?.sharedVariables },
+  };
+}
 
 export class FormContextMock implements Xrm.FormContext {
   public data: Xrm.Data;
@@ -16,7 +40,15 @@ export class FormContextMock implements Xrm.FormContext {
     this.ui = ui;
     const event = (data as DataMock).eventContext;
     if (event instanceof EventContextMock && !event.formContext) event.formContext = this;
-    ui.controls.forEach(control => controlForms.set(control, this));
+    const bind = (source: EventSource) => sourceForms.set(source, this);
+    const bindAttribute = (attribute: Xrm.Attributes.Attribute) => {
+      bind(attribute);
+      bindItems(attribute.controls, bind);
+    };
+    bind(data.entity);
+    bindItems(data.entity.attributes, bindAttribute);
+    bindItems(data.attributes, bindAttribute);
+    bindItems(ui.controls, bind);
   }
 
   /** Run the initial load of a seeded form, including data OnLoad and Loaded. */

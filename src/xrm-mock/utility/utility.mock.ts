@@ -1,6 +1,11 @@
-import { XrmMockGenerator } from "../../xrm-mock-generator/xrm-mock-generator";
+const contexts = new WeakMap<UtilityMock, Xrm.GlobalContext>();
 
 export class UtilityMock implements Xrm.Utility {
+    constructor(context?: Xrm.GlobalContext) {
+        // Direct construction captures the current page once, just like a generated utility.
+        contexts.set(this, context ?? (typeof Xrm !== "undefined" ? Xrm.Page?.context : undefined));
+    }
+
     public alertDialog(message: string, onCloseCallback: () => void): void {
         alert(message);
         onCloseCallback();
@@ -45,7 +50,7 @@ export class UtilityMock implements Xrm.Utility {
     }
 
     public getGlobalContext(): Xrm.GlobalContext {
-        return XrmMockGenerator.context;
+        return contexts.get(this);
     }
 
     public getResourceString(webResourceName: string, key: string): string {

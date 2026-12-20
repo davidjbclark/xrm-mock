@@ -1,4 +1,3 @@
-import { XrmMockGenerator } from "../../xrm-mock-generator";
 import { withHandlerTimeout } from "../async/handlertimeout";
 import { isAttributeValid, saveAttribute, shouldSubmit } from "../attributes/attribute/attribute.mock";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
@@ -8,6 +7,7 @@ import { PostSaveEventArgumentsMock } from "../events/postsaveeventarguments.moc
 import { PostSaveEventContextMock } from "../events/postsaveeventcontext.mock";
 import { SaveEventArgumentsAsyncMock } from "../events/saveeventargumentsasync.mock";
 import { SaveEventContextAsyncMock } from "../events/saveeventcontextasync.mock";
+import { captureForm, createEvent } from "../formcontext/formcontext.mock";
 
 // A legacy save validates the owning form, even though entity.isValid() checks only table columns.
 export const entityData = new WeakMap<EntityMock, DataMock>();
@@ -46,6 +46,7 @@ export class EntityMock implements Xrm.Entity {
     public saveEventHandlers: (Xrm.Events.SaveEventHandler | Xrm.Events.SaveEventHandlerAsync)[];
 
     constructor(components?: IEntityComponents) {
+        captureForm(this);
         components = components ?? {};
         this.id = components.id || "{deadbeef-dead-beef-dead-beefdeadbeaf}";
         this.entityName = components.entityName || "contact";
@@ -183,7 +184,7 @@ export class EntityMock implements Xrm.Entity {
     }
 
     private getSaveContext(saveMode: Xrm.EntitySaveMode): SaveEventContextAsyncMock {
-        const eventContext = entityData.get(this)?.eventContext ?? XrmMockGenerator.getEventContext() ?? new EventContextMock({});
+        const eventContext = entityData.get(this)?.eventContext;
         let mode: XrmEnum.SaveMode;
         switch (saveMode) {
             case "saveandclose":
@@ -200,12 +201,9 @@ export class EntityMock implements Xrm.Entity {
         }
 
         return new SaveEventContextAsyncMock({
-            context: eventContext.context,
+            ...createEvent(this, eventContext),
             depth: 0,
             saveMode: mode,
-            eventSource: eventContext.eventSource,
-            formContext: eventContext.formContext,
-            sharedVariables: eventContext.sharedVariables
         });
     }
 

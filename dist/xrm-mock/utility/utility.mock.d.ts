@@ -1,5 +1,6 @@
 /// <reference types="xrm" />
 export declare class UtilityMock implements Xrm.Utility {
+    constructor(context?: Xrm.GlobalContext);
     alertDialog(message: string, onCloseCallback: () => void): void;
     confirmDialog(message: string, yesCloseCallback: () => void, noCloseCallback: () => void): void;
     isActivityType(entityType: string): boolean;
