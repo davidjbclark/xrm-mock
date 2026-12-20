@@ -1,5 +1,9 @@
 /// <reference types="xrm" />
-export declare const controlForms: WeakMap<Xrm.Controls.Control, Xrm.FormContext>;
+import { EventContextMock, IEventContextComponents } from "../events/eventcontext/eventcontext.mock";
+type EventSource = EventContextMock["eventSource"];
+export declare function defaultForm(): Xrm.FormContext;
+export declare function captureForm(source: EventSource): void;
+export declare function createEvent(source: EventSource, owner?: EventContextMock): IEventContextComponents;
 export declare class FormContextMock implements Xrm.FormContext {
     data: Xrm.Data;
     ui: Xrm.Ui;
@@ -12,3 +16,4 @@ export declare class FormContextMock implements Xrm.FormContext {
     getControl<T extends Xrm.Controls.Control>(controlNameOrIndex: string | number): T;
     getControl<T extends Xrm.Controls.Control>(delegateFunction?: Xrm.Collection.MatchingDelegate<T>): T[];
 }
+export {};

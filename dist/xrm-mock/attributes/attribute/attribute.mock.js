@@ -17,9 +17,9 @@ exports.getValidationMessage = getValidationMessage;
 exports.shouldSubmit = shouldSubmit;
 exports.saveAttribute = saveAttribute;
 exports.refreshAttribute = refreshAttribute;
-var xrm_mock_generator_1 = require("../../../xrm-mock-generator/xrm-mock-generator");
 var itemcollection_mock_1 = require("../../collection/itemcollection/itemcollection.mock");
 var eventcontext_mock_1 = require("../../events/eventcontext/eventcontext.mock");
+var formcontext_mock_1 = require("../../formcontext/formcontext.mock");
 // Keep snapshots outside the public attribute shape, including mutable Date and lookup values.
 var savedValues = new WeakMap();
 // An entry marks the column invalid even when setIsValid(false) omits the message.
@@ -92,6 +92,7 @@ function refreshAttribute(attribute, values) {
 var AttributeMock = /** @class */ (function () {
     function AttributeMock(components) {
         var _this = this;
+        (0, formcontext_mock_1.captureForm)(this);
         this.attributeType = components.attributeType || "string";
         this.format = components.format;
         this.name = components.name;
@@ -124,8 +125,7 @@ var AttributeMock = /** @class */ (function () {
     };
     AttributeMock.prototype.fireOnChange = function () {
         if (this.eventHandlers.length) {
-            var globalContext = xrm_mock_generator_1.XrmMockGenerator.getEventContext();
-            var context = new eventcontext_mock_1.EventContextMock(__assign(__assign({}, globalContext), { depth: globalContext.depth ? globalContext.depth + 1 : 1, eventSource: this }));
+            var context = new eventcontext_mock_1.EventContextMock((0, formcontext_mock_1.createEvent)(this));
             for (var _i = 0, _a = this.eventHandlers; _i < _a.length; _i++) {
                 var handler = _a[_i];
                 handler.call(this, context);

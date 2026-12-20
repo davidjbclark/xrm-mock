@@ -48,15 +48,14 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EntityMock = exports.entityData = void 0;
-var xrm_mock_generator_1 = require("../../xrm-mock-generator");
 var handlertimeout_1 = require("../async/handlertimeout");
 var attribute_mock_1 = require("../attributes/attribute/attribute.mock");
 var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection.mock");
-var eventcontext_mock_1 = require("../events/eventcontext/eventcontext.mock");
 var postsaveeventarguments_mock_1 = require("../events/postsaveeventarguments.mock");
 var postsaveeventcontext_mock_1 = require("../events/postsaveeventcontext.mock");
 var saveeventargumentsasync_mock_1 = require("../events/saveeventargumentsasync.mock");
 var saveeventcontextasync_mock_1 = require("../events/saveeventcontextasync.mock");
+var formcontext_mock_1 = require("../formcontext/formcontext.mock");
 // A legacy save validates the owning form, even though entity.isValid() checks only table columns.
 exports.entityData = new WeakMap();
 function escapeXml(text) {
@@ -88,6 +87,7 @@ function attributeXml(attribute) {
 var EntityMock = /** @class */ (function () {
     function EntityMock(components) {
         var _a;
+        (0, formcontext_mock_1.captureForm)(this);
         components = components !== null && components !== void 0 ? components : {};
         this.id = components.id || "{deadbeef-dead-beef-dead-beefdeadbeaf}";
         this.entityName = components.entityName || "contact";
@@ -219,8 +219,8 @@ var EntityMock = /** @class */ (function () {
         });
     };
     EntityMock.prototype.getSaveContext = function (saveMode) {
-        var _a, _b, _c;
-        var eventContext = (_c = (_b = (_a = exports.entityData.get(this)) === null || _a === void 0 ? void 0 : _a.eventContext) !== null && _b !== void 0 ? _b : xrm_mock_generator_1.XrmMockGenerator.getEventContext()) !== null && _c !== void 0 ? _c : new eventcontext_mock_1.EventContextMock({});
+        var _a;
+        var eventContext = (_a = exports.entityData.get(this)) === null || _a === void 0 ? void 0 : _a.eventContext;
         var mode;
         switch (saveMode) {
             case "saveandclose":
@@ -235,14 +235,7 @@ var EntityMock = /** @class */ (function () {
                     : 1 /* XrmEnum.SaveMode.Save */;
                 break;
         }
-        return new saveeventcontextasync_mock_1.SaveEventContextAsyncMock({
-            context: eventContext.context,
-            depth: 0,
-            saveMode: mode,
-            eventSource: eventContext.eventSource,
-            formContext: eventContext.formContext,
-            sharedVariables: eventContext.sharedVariables
-        });
+        return new saveeventcontextasync_mock_1.SaveEventContextAsyncMock(__assign(__assign({}, (0, formcontext_mock_1.createEvent)(this, eventContext)), { depth: 0, saveMode: mode }));
     };
     EntityMock.prototype.firePostSave = function (event, success, error) {
         if (!this.postSaveEventHandlers.length)

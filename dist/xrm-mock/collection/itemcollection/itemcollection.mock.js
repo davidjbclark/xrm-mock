@@ -1,6 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ItemCollectionMock = void 0;
+exports.bindItems = bindItems;
+var itemBindings = new WeakMap();
+// Bind both seeded items and later additions. A second view of the collection keeps its first owner.
+function bindItems(collection, bind) {
+    if (itemBindings.has(collection))
+        return;
+    collection.forEach(bind);
+    itemBindings.set(collection, bind);
+}
 var ItemCollectionMock = /** @class */ (function () {
     function ItemCollectionMock(itemCollection) {
         this.itemCollection = itemCollection || [];
@@ -38,7 +47,9 @@ var ItemCollectionMock = /** @class */ (function () {
         return this.itemCollection.length;
     };
     ItemCollectionMock.prototype.push = function (item) {
+        var _a;
         this.itemCollection.push(item);
+        (_a = itemBindings.get(this)) === null || _a === void 0 ? void 0 : _a(item);
     };
     return ItemCollectionMock;
 }());

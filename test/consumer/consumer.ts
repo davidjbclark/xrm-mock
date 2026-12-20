@@ -1,5 +1,5 @@
 // Compiled against dist locally and the packed npm module in CI.
-import { OpenWebresourceOptionsMock, StageMock, StepMock, XrmMockGenerator } from "xrm-mock";
+import { OpenWebresourceOptionsMock, StageMock, StepMock, UtilityMock, XrmMockGenerator } from "xrm-mock";
 import { LookupAttributeMock } from "xrm-mock/dist/xrm-mock/attributes/lookupattribute/lookupattribute.mock";
 
 const mock = XrmMockGenerator.initialise();
@@ -88,6 +88,15 @@ async function checkAsyncHandlers() {
     XrmMockGenerator.getData().responses.refresh.resolvesOnce({ firstname: "Sam" });
     await form.data.refresh(false);
     if (name.getValue() !== "Sam") throw new Error("Expected the refreshed name");
+
+    const original = mock.Utility.getGlobalContext();
+    const utility: Xrm.Utility = new UtilityMock();
+    const next = XrmMockGenerator.initialise();
+    const retained = attributes.createString("retained");
+    if (utility.getGlobalContext() !== original || mock.Utility.getGlobalContext() !== original
+        || mock.Page.getAttribute("retained") !== retained || next.Page.getAttribute("retained") !== null) {
+        throw new Error("Expected retained mocks to stay on the original form");
+    }
 }
 
 void checkAsyncHandlers();

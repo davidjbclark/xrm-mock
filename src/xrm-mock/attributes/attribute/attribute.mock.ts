@@ -1,7 +1,7 @@
-import { XrmMockGenerator } from "../../../xrm-mock-generator/xrm-mock-generator";
 import { ItemCollectionMock } from "../../collection/itemcollection/itemcollection.mock";
 import { StandardControlMock } from "../../controls/standardcontrol/standardcontrol.mock";
 import { EventContextMock } from "../../events/eventcontext/eventcontext.mock";
+import { captureForm, createEvent } from "../../formcontext/formcontext.mock";
 
 export type AttributeReturnType = boolean | Date | number | Xrm.LookupValue[] | string | null;
 
@@ -90,6 +90,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
     public eventHandlers: Xrm.Events.ContextSensitiveHandler[];
 
     public constructor(components: IAttributeComponents<TControl, TAttribute, TValue>) {
+        captureForm(this);
         this.attributeType = components.attributeType || "string";
         this.format = components.format;
         this.name = components.name;
@@ -121,12 +122,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
 
     public fireOnChange(): void {
         if (this.eventHandlers.length) {
-            const globalContext = XrmMockGenerator.getEventContext();
-            const context = new EventContextMock({
-                ...globalContext,
-                depth: globalContext.depth ? globalContext.depth + 1 : 1,
-                eventSource: this,
-            });
+            const context = new EventContextMock(createEvent(this));
             for (const handler of this.eventHandlers) {
                 handler.call(this, context);
             }

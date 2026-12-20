@@ -1,9 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UtilityMock = void 0;
-var xrm_mock_generator_1 = require("../../xrm-mock-generator/xrm-mock-generator");
+var contexts = new WeakMap();
 var UtilityMock = /** @class */ (function () {
-    function UtilityMock() {
+    function UtilityMock(context) {
+        var _a;
+        // Direct construction captures the current page once, just like a generated utility.
+        contexts.set(this, context !== null && context !== void 0 ? context : (typeof Xrm !== "undefined" ? (_a = Xrm.Page) === null || _a === void 0 ? void 0 : _a.context : undefined));
     }
     UtilityMock.prototype.alertDialog = function (message, onCloseCallback) {
         alert(message);
@@ -39,7 +42,7 @@ var UtilityMock = /** @class */ (function () {
         throw new Error("Method not implemented.");
     };
     UtilityMock.prototype.getGlobalContext = function () {
-        return xrm_mock_generator_1.XrmMockGenerator.context;
+        return contexts.get(this);
     };
     UtilityMock.prototype.getResourceString = function (webResourceName, key) {
         throw new Error("Method not implemented.");

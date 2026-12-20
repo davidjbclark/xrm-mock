@@ -132,21 +132,12 @@ var StandardControlMock = /** @class */ (function (_super) {
     };
     StandardControlMock.prototype.fireOnOutputChange = function () {
         var _this = this;
-        var _a;
         if (!this.outChangedEventHandlers.length) {
             return;
         }
-        var formContext = formcontext_mock_1.controlForms.get(this);
-        var parentContext = (_a = formContext === null || formContext === void 0 ? void 0 : formContext.data) === null || _a === void 0 ? void 0 : _a.eventContext;
-        var sharedVariables = __assign({}, parentContext === null || parentContext === void 0 ? void 0 : parentContext.sharedVariables);
+        var event = (0, formcontext_mock_1.createEvent)(this);
         this.outChangedEventHandlers.slice().forEach(function (handler, depth) {
-            handler.call(_this, new eventcontext_mock_1.EventContextMock({
-                context: parentContext === null || parentContext === void 0 ? void 0 : parentContext.context,
-                depth: depth,
-                eventSource: _this,
-                formContext: formContext,
-                sharedVariables: sharedVariables,
-            }));
+            handler.call(_this, new eventcontext_mock_1.EventContextMock(__assign(__assign({}, event), { depth: depth })));
         });
     };
     StandardControlMock.prototype.removeOnOutputChange = function (handler) {

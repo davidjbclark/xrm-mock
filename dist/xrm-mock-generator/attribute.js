@@ -1,10 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+var formcontext_mock_1 = require("../xrm-mock/formcontext/formcontext.mock");
 var XrmMock = require("../xrm-mock/index");
 var control_1 = require("./control");
 var Attribute = /** @class */ (function () {
-    function Attribute() {
-        this.Control = new control_1.default();
+    function Attribute(form, control) {
+        if (control === void 0) { control = new control_1.default(form); }
+        this.form = form;
+        this.control = control;
     }
     Attribute.prototype.createBoolean = function (nameOrComponents, valueOrControlComponents) {
         if (typeof (nameOrComponents) === "string") {
@@ -120,7 +123,9 @@ var Attribute = /** @class */ (function () {
         return attribute;
     };
     Attribute.prototype.addAttribute = function (attribute) {
-        Xrm.Page.data.entity.attributes.push(attribute);
+        var _a;
+        var form = (_a = this.form) !== null && _a !== void 0 ? _a : (0, formcontext_mock_1.defaultForm)();
+        form.data.entity.attributes.push(attribute);
     };
     /**
      * Creates the given attribute, as well as the controls for the attribute defined by the components
@@ -134,7 +139,7 @@ var Attribute = /** @class */ (function () {
         controls.forEach(function (c) {
             c.attribute = attribute;
             _this.defaultName(c, attribute);
-            _this.Control[controlCreateFunction](c);
+            _this.control[controlCreateFunction](c);
         });
         return attribute;
     };

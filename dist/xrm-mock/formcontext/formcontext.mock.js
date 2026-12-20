@@ -47,12 +47,38 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.FormContextMock = exports.controlForms = void 0;
+exports.FormContextMock = void 0;
+exports.defaultForm = defaultForm;
+exports.captureForm = captureForm;
+exports.createEvent = createEvent;
 var handlertimeout_1 = require("../async/handlertimeout");
+var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection.mock");
 var eventcontext_mock_1 = require("../events/eventcontext/eventcontext.mock");
 var eventcontextwitheventargs_mock_1 = require("../events/eventcontextwitheventargs.mock");
-// A control can outlive the active Xrm.Page. Keep its owner off the public control shape.
-exports.controlForms = new WeakMap();
+var sourceForms = new WeakMap();
+// Only generators retained before initialisation and directly constructed mocks need the default.
+function defaultForm() {
+    var _a, _b, _c;
+    return typeof Xrm === "undefined" ? undefined : (_c = (_b = (_a = Xrm.Page) === null || _a === void 0 ? void 0 : _a.data) === null || _b === void 0 ? void 0 : _b.eventContext) === null || _c === void 0 ? void 0 : _c.formContext;
+}
+function captureForm(source) {
+    var form = defaultForm();
+    if (form)
+        sourceForms.set(source, form);
+}
+// Handlers within one dispatch share a map. Writes never reach the form's event context.
+function createEvent(source, owner) {
+    var _a, _b;
+    var formContext = owner ? owner.formContext : sourceForms.get(source);
+    var parent = owner !== null && owner !== void 0 ? owner : (_a = formContext === null || formContext === void 0 ? void 0 : formContext.data) === null || _a === void 0 ? void 0 : _a.eventContext;
+    return {
+        context: parent === null || parent === void 0 ? void 0 : parent.context,
+        depth: ((_b = parent === null || parent === void 0 ? void 0 : parent.depth) !== null && _b !== void 0 ? _b : 0) + 1,
+        eventSource: source,
+        formContext: formContext,
+        sharedVariables: __assign({}, parent === null || parent === void 0 ? void 0 : parent.sharedVariables),
+    };
+}
 var FormContextMock = /** @class */ (function () {
     function FormContextMock(data, ui) {
         var _this = this;
@@ -61,7 +87,15 @@ var FormContextMock = /** @class */ (function () {
         var event = data.eventContext;
         if (event instanceof eventcontext_mock_1.EventContextMock && !event.formContext)
             event.formContext = this;
-        ui.controls.forEach(function (control) { return exports.controlForms.set(control, _this); });
+        var bind = function (source) { return sourceForms.set(source, _this); };
+        var bindAttribute = function (attribute) {
+            bind(attribute);
+            (0, itemcollection_mock_1.bindItems)(attribute.controls, bind);
+        };
+        bind(data.entity);
+        (0, itemcollection_mock_1.bindItems)(data.entity.attributes, bindAttribute);
+        (0, itemcollection_mock_1.bindItems)(data.attributes, bindAttribute);
+        (0, itemcollection_mock_1.bindItems)(ui.controls, bind);
     }
     /** Run the initial load of a seeded form, including data OnLoad and Loaded. */
     FormContextMock.prototype.fireOnLoad = function () {

@@ -1,4 +1,5 @@
+/// <reference types="xrm" />
 import { UtilityMock } from "../xrm-mock/utility/utility.mock";
 export default class Utility {
-    static createUtility(): UtilityMock;
+    static createUtility(context?: Xrm.GlobalContext): UtilityMock;
 }

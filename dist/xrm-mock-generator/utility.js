@@ -4,9 +4,8 @@ var utility_mock_1 = require("../xrm-mock/utility/utility.mock");
 var Utility = /** @class */ (function () {
     function Utility() {
     }
-    Utility.createUtility = function () {
-        var utility = new utility_mock_1.UtilityMock();
-        return utility;
+    Utility.createUtility = function (context) {
+        return new utility_mock_1.UtilityMock(context);
     };
     return Utility;
 }());
