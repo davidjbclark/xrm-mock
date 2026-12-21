@@ -13,8 +13,15 @@ and live resource loading are outside this change. No open questions remain.
 4. Refreshing a parent grid records the reference. Starting a new form leaves
    the original utility intact and starts with fresh fixtures and history.
 
-- [ ] T1 Exercise lookup outcomes and call order through `Xrm.Utility` (AC1).
-- [ ] T2 Read configured values and check missing resources and keys (AC2).
-- [ ] T3 Check updates and cleanup after failure (AC3).
-- [ ] T4 Check record references and isolation between forms (AC4).
-- [ ] T5 Use the published types from the strict consumer (AC1–4).
+- [x] T1 Exercise lookup outcomes and call order through `Xrm.Utility` (AC1).
+- [x] T2 Read configured values and check missing resources and keys (AC2).
+- [x] T3 Check updates and cleanup after failure (AC3).
+- [x] T4 Check record references and isolation between forms (AC4).
+- [x] T5 Use the published types from the strict consumer (AC1–4).
+
+The [utility tests](../test/xrm-mock-generator/utility.test.ts) initially hit
+`Method not implemented.` in each of the seven methods. A further test caught
+an explicitly supplied context picking up a different form's record. All 11
+tests now pass. The [strict consumer](../test/consumer/consumer.ts) initially
+reported seven missing properties (TS2339 and TS2551). It now compiles and
+runs against the packed module. The full build passed all 477 tests.
