@@ -1,6 +1,16 @@
 /// <reference types="xrm" />
+import { MockResponse } from "../async/mockresponse";
 export declare class UtilityMock implements Xrm.Utility {
-    constructor(context?: Xrm.GlobalContext);
+    readonly responses: {
+        lookupObjects: MockResponse<Xrm.LookupValue[]>;
+    };
+    readonly lookupObjectsCalls: Xrm.LookupOptions[];
+    readonly refreshParentGridCalls: Xrm.LookupValue[];
+    progressIndicatorMessage: string | null;
+    pageContext: ReturnType<Xrm.Utility["getPageContext"]>;
+    learningPathAttributeName: string;
+    resourceStrings: Record<string, Record<string, string>>;
+    constructor(context?: Xrm.GlobalContext, entity?: Xrm.Entity);
     alertDialog(message: string, onCloseCallback: () => void): void;
     confirmDialog(message: string, yesCloseCallback: () => void, noCloseCallback: () => void): void;
     isActivityType(entityType: string): boolean;
@@ -17,5 +27,5 @@ export declare class UtilityMock implements Xrm.Utility {
     refreshParentGrid(lookupOptions: Xrm.LookupValue): void;
     showProgressIndicator(message: string): void;
     getLearningPathAttributeName(): string;
-    getPageContext(): any;
+    getPageContext(): ReturnType<Xrm.Utility["getPageContext"]>;
 }

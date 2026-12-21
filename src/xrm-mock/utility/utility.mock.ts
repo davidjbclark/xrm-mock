@@ -1,9 +1,29 @@
+import { MockResponse } from "../async/mockresponse";
+import { XrmPromiseMock } from "../async/xrmpromise/xrmpromise.mock";
+
 const contexts = new WeakMap<UtilityMock, Xrm.GlobalContext>();
 
 export class UtilityMock implements Xrm.Utility {
-    constructor(context?: Xrm.GlobalContext) {
-        // Direct construction captures the current page once, just like a generated utility.
-        contexts.set(this, context ?? (typeof Xrm !== "undefined" ? Xrm.Page?.context : undefined));
+    public readonly responses = { lookupObjects: new MockResponse<Xrm.LookupValue[]>() };
+    public readonly lookupObjectsCalls: Xrm.LookupOptions[] = [];
+    public readonly refreshParentGridCalls: Xrm.LookupValue[] = [];
+    public progressIndicatorMessage: string | null = null;
+    public pageContext: ReturnType<Xrm.Utility["getPageContext"]>;
+    public learningPathAttributeName = "";
+    public resourceStrings: Record<string, Record<string, string>> = {};
+
+    constructor(context?: Xrm.GlobalContext, entity?: Xrm.Entity) {
+        // Only use the current page when the caller hasn't supplied a context.
+        const page = context == null && typeof Xrm !== "undefined" ? Xrm.Page : undefined;
+        contexts.set(this, context ?? page?.context);
+        const record = entity ?? page?.data?.entity;
+        this.pageContext = {
+            input: {
+                pageType: "entityrecord",
+                entityName: record?.getEntityName() ?? "contact",
+                entityId: record?.getId(),
+            },
+        };
     }
 
     public alertDialog(message: string, onCloseCallback: () => void): void {
@@ -38,7 +58,7 @@ export class UtilityMock implements Xrm.Utility {
     }
 
     public closeProgressIndicator(): void {
-        throw new Error("Method not implemented.");
+        this.progressIndicatorMessage = null;
     }
 
     public getAllowedStatusTransitions(entityName: string, stateCode: number): Xrm.Async.PromiseLike<any> {
@@ -54,7 +74,11 @@ export class UtilityMock implements Xrm.Utility {
     }
 
     public getResourceString(webResourceName: string, key: string): string {
-        throw new Error("Method not implemented.");
+        if (!Object.prototype.hasOwnProperty.call(this.resourceStrings, webResourceName)) {
+            throw new Error(`${webResourceName} does not exist.`);
+        }
+        const strings = this.resourceStrings[webResourceName];
+        return Object.prototype.hasOwnProperty.call(strings, key) ? strings[key] : null;
     }
 
     public invokeProcessAction(name: string, parameters: Xrm.Collection.Dictionary<any>): Xrm.Async.PromiseLike<any> {
@@ -62,22 +86,26 @@ export class UtilityMock implements Xrm.Utility {
     }
 
     public lookupObjects(lookupOptions: Xrm.LookupOptions): Xrm.Async.PromiseLike<Xrm.LookupValue[]> {
-        throw new Error("Method not implemented.");
+        const outcome = this.responses.lookupObjects.take();
+        return XrmPromiseMock.delay(() => {
+            this.lookupObjectsCalls.push(lookupOptions);
+            return outcome ? outcome() : [];
+        });
     }
 
     public refreshParentGrid(lookupOptions: Xrm.LookupValue): void {
-        throw new Error("Method not implemented.");
+        this.refreshParentGridCalls.push(lookupOptions);
     }
 
     public showProgressIndicator(message: string): void {
-        throw new Error("Method not implemented.");
+        this.progressIndicatorMessage = message;
     }
 
     public getLearningPathAttributeName(): string {
-        throw new Error("Method not implemented.");
+        return this.learningPathAttributeName;
     }
 
-    public getPageContext(): any {
-        throw new Error("Method not implemented.");
+    public getPageContext(): ReturnType<Xrm.Utility["getPageContext"]> {
+        return this.pageContext;
     }
 }

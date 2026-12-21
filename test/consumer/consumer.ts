@@ -76,6 +76,21 @@ async function checkAsyncHandlers() {
     const confirmation = await xrm.Navigation.openConfirmDialog({ text: "Continue?" });
     if (confirmation.confirmed) throw new Error("Expected cancellation");
 
+    const contact: Xrm.LookupValue = { entityType: "contact", id: "1", name: "Alex" };
+    mock.Utility.pageContext = { input: { pageType: "entitylist", entityName: "contact" } };
+    mock.Utility.learningPathAttributeName = "data-help";
+    mock.Utility.resourceStrings.contacts = { loading: "Finding contacts" };
+    mock.Utility.responses.lookupObjects.resolvesOnce([contact]);
+    xrm.Utility.showProgressIndicator(xrm.Utility.getResourceString("contacts", "loading"));
+    const selected = await xrm.Utility.lookupObjects({ entityTypes: ["contact"] });
+    xrm.Utility.refreshParentGrid(selected[0]);
+    if (mock.Utility.lookupObjectsCalls[0].entityTypes[0] !== "contact"
+        || mock.Utility.refreshParentGridCalls[0] !== contact || mock.Utility.progressIndicatorMessage !== "Finding contacts"
+        || xrm.Utility.getPageContext().input.pageType !== "entitylist" || xrm.Utility.getLearningPathAttributeName() !== "data-help") {
+        throw new Error("Unexpected utility result or call history");
+    }
+    xrm.Utility.closeProgressIndicator();
+
     form.data.entity.addOnSave(async (event: Xrm.Events.SaveEventContext) => {
         const result = await xrm.WebApi.retrieveRecord("contact", "1", "?$select=firstname");
         event.getFormContext().getAttribute<Xrm.Attributes.StringAttribute>("firstname")?.setValue(result.firstname);

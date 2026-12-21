@@ -141,6 +141,38 @@ it("keeps the form open when the user cancels", async () => {
 
 For all response helpers in this guide, `resolvesOnce(value)` and `rejectsOnce(error)` queue outcomes in order. After the queue empties, `resolves(value)` or `rejects(error)` supplies the persistent outcome. Call `reset()` on a response to clear it. Calling `initialise()` starts a fresh form with new responses and call histories.
 
+## Choose lookup results and check progress
+
+Use `Utility.responses.lookupObjects` for the standalone lookup dialog. Supply an array of records for a selection or `[]` for cancellation. An unconfigured lookup also resolves with `[]`. Both successful and failed lookups record their options when the promise settles.
+
+```ts
+import { XrmMockGenerator } from "xrm-mock";
+
+it("refreshes the selected contact's grid and closes progress", async () => {
+  const { Utility } = XrmMockGenerator.initialise();
+  const contact = { entityType: "contact", id: "1", name: "Alex" };
+  Utility.responses.lookupObjects.resolvesOnce([contact]);
+  Utility.resourceStrings.contacts = { loading: "Loading contact" };
+
+  const [selected] = await Xrm.Utility.lookupObjects({ entityTypes: ["contact"] });
+  if (selected) {
+    Xrm.Utility.showProgressIndicator(Xrm.Utility.getResourceString("contacts", "loading"));
+    try {
+      expect(Utility.progressIndicatorMessage).toBe("Loading contact");
+      Xrm.Utility.refreshParentGrid(selected);
+    } finally {
+      Xrm.Utility.closeProgressIndicator();
+    }
+  }
+
+  expect(Utility.lookupObjectsCalls[0].entityTypes).toEqual(["contact"]);
+  expect(Utility.refreshParentGridCalls).toEqual([contact]);
+  expect(Utility.progressIndicatorMessage).toBeNull();
+});
+```
+
+Set `Utility.pageContext` to override the form's record page and `Utility.learningPathAttributeName` to supply the guided help attribute. Store translations by resource name and key in `Utility.resourceStrings`. A missing key returns `null`. An unknown resource throws.
+
 ## Stub Web API requests
 
 Configure `XrmMockGenerator.WebApi` after initialisation. Use the recorded arguments to check the query your handler sent.

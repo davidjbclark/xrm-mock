@@ -51,7 +51,7 @@ export class XrmMockGenerator {
       mobile: Mobile.createMobile(),
       navigation: Navigation.createNavigation(),
       page: new XrmMock.PageMock(context, form),
-      utility: Utility.createUtility(context),
+      utility: Utility.createUtility(context, form.data.entity),
       webApi: WebApi.createApi(context.client, webApi),
     });
 
