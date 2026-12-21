@@ -13,8 +13,8 @@ export class UtilityMock implements Xrm.Utility {
     public resourceStrings: Record<string, Record<string, string>> = {};
 
     constructor(context?: Xrm.GlobalContext, entity?: Xrm.Entity) {
-        // Direct construction captures the current page once, just like a generated utility.
-        const page = typeof Xrm !== "undefined" ? Xrm.Page : undefined;
+        // Only use the current page when the caller hasn't supplied a context.
+        const page = context == null && typeof Xrm !== "undefined" ? Xrm.Page : undefined;
         contexts.set(this, context ?? page?.context);
         const record = entity ?? page?.data?.entity;
         this.pageContext = {

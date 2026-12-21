@@ -61,6 +61,20 @@ describe("Xrm.Utility", () => {
         expect(Xrm.Utility.getLearningPathAttributeName()).toBe("data-help");
     });
 
+    it("never pairs a supplied global context with another form's record", () => {
+        const original = utility.getGlobalContext();
+        XrmMockGenerator.initialise({ entity: { entityName: "account", id: "42" } });
+        const detached = new UtilityMock(original);
+        const current = new UtilityMock();
+        XrmMockGenerator.initialise();
+
+        expect(detached.getGlobalContext()).toBe(original);
+        expect(detached.getPageContext().input).not.toHaveProperty("entityId", "42");
+        expect(current.getPageContext().input).toEqual({
+            pageType: "entityrecord", entityName: "account", entityId: "42",
+        });
+    });
+
     it("keeps the same key distinct across web resources and preserves empty strings", () => {
         utility.resourceStrings = {
             accounts: { title: "Accounts", subtitle: "" },

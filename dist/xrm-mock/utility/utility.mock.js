@@ -13,8 +13,8 @@ var UtilityMock = /** @class */ (function () {
         this.progressIndicatorMessage = null;
         this.learningPathAttributeName = "";
         this.resourceStrings = {};
-        // Direct construction captures the current page once, just like a generated utility.
-        var page = typeof Xrm !== "undefined" ? Xrm.Page : undefined;
+        // Only use the current page when the caller hasn't supplied a context.
+        var page = context == null && typeof Xrm !== "undefined" ? Xrm.Page : undefined;
         contexts.set(this, context !== null && context !== void 0 ? context : page === null || page === void 0 ? void 0 : page.context);
         var record = entity !== null && entity !== void 0 ? entity : (_a = page === null || page === void 0 ? void 0 : page.data) === null || _a === void 0 ? void 0 : _a.entity;
         this.pageContext = {
