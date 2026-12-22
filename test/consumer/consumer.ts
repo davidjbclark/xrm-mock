@@ -20,7 +20,12 @@ const approved: Xrm.Attributes.BooleanAttribute = attributes.createBoolean("appr
 const birthdate: Xrm.Attributes.DateAttribute = attributes.createDate("birthdate");
 const credit: Xrm.Attributes.NumberAttribute = attributes.createNumber({ name: "creditlimit", attributeType: "money" });
 const lookup: Xrm.Attributes.LookupAttribute = new LookupAttributeMock({ name: "primarycontactid" });
-const choice: Xrm.Attributes.OptionSetAttribute = attributes.createOptionSet("partytype", 1, [{ text: "Family", value: 1 }]);
+const choiceMock = attributes.createOptionSet("partytype", 1, [{ text: "Family", value: 1 }]);
+const choice: Xrm.Attributes.OptionSetAttribute = choiceMock;
+const choiceControl: Xrm.Controls.OptionSetControl = choiceMock.controls.get(0);
+choiceMock.setValue(null);
+if (choiceControl.getAttribute().getText() !== null) throw new Error("Expected a cleared choice");
+choiceMock.setValue(1);
 
 const code = attributes.createString("code", "A");
 code.setIsValid(false, "Unknown code");
