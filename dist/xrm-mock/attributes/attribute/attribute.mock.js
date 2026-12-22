@@ -14,21 +14,25 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AttributeMock = void 0;
 exports.isAttributeValid = isAttributeValid;
 exports.getValidationMessage = getValidationMessage;
+exports.isEmpty = isEmpty;
 exports.shouldSubmit = shouldSubmit;
 exports.saveAttribute = saveAttribute;
 exports.refreshAttribute = refreshAttribute;
 var itemcollection_mock_1 = require("../../collection/itemcollection/itemcollection.mock");
 var eventcontext_mock_1 = require("../../events/eventcontext/eventcontext.mock");
 var formcontext_mock_1 = require("../../formcontext/formcontext.mock");
-// Keep snapshots outside the public attribute shape, including mutable Date and lookup values.
+// Keep snapshots outside the public attribute shape, including mutable dates, lookups and choices.
 var savedValues = new WeakMap();
 // An entry marks the column invalid even when setIsValid(false) omits the message.
 var validationMessages = new WeakMap();
+function isSelection(value) {
+    return typeof value[0] === "number";
+}
 function copyValue(value) {
     if (value instanceof Date)
         return new Date(value.getTime());
     if (Array.isArray(value))
-        return value.map(function (item) { return (__assign({}, item)); });
+        return isSelection(value) ? value.slice() : value.map(function (item) { return (__assign({}, item)); });
     return value;
 }
 // Some versions of @types/xrm omit isValid on the base attribute interface.
@@ -56,6 +60,8 @@ function sameValue(left, right) {
     if (Array.isArray(left) && Array.isArray(right)) {
         return left.length === right.length && left.every(function (item, index) {
             var other = right[index];
+            if (typeof item === "number" || typeof other === "number")
+                return item === other;
             return item.id === other.id && item.entityType === other.entityType && item.name === other.name;
         });
     }
@@ -186,7 +192,7 @@ var AttributeMock = /** @class */ (function () {
         if (this.requiredLevel !== "required")
             return true;
         var value = this.getValue();
-        if (value != null && value !== "")
+        if (!isEmpty(value) && value !== "")
             return true;
         return controls.length > 0 && controls.every(function (control) { return !control.getVisible() || control.getDisabled(); });
     };

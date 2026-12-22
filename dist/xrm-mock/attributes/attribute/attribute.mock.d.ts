@@ -1,11 +1,12 @@
 /// <reference types="xrm" />
 import { ItemCollectionMock } from "../../collection/itemcollection/itemcollection.mock";
 import { StandardControlMock } from "../../controls/standardcontrol/standardcontrol.mock";
-export type AttributeReturnType = boolean | Date | number | Xrm.LookupValue[] | string | null;
+export type AttributeReturnType = boolean | Date | number | number[] | Xrm.LookupValue[] | string | null;
 export declare function isAttributeValid(attribute: Xrm.Attributes.Attribute & {
     isValid?(): boolean;
 }): boolean;
 export declare function getValidationMessage(attributes: Xrm.Collection.ItemCollection<Xrm.Attributes.Attribute>): string | undefined;
+export declare function isEmpty(value: unknown): boolean;
 export declare function shouldSubmit(attribute: Xrm.Attributes.Attribute): boolean;
 export declare function saveAttribute(attribute: Xrm.Attributes.Attribute): void;
 export declare function refreshAttribute(attribute: Xrm.Attributes.Attribute, values?: Record<string, AttributeReturnType>): boolean;

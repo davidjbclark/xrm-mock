@@ -62,7 +62,8 @@ var OptionSetAttributeMock = /** @class */ (function (_super) {
         return this.selectedOption;
     };
     OptionSetAttributeMock.prototype.getText = function () {
-        return this.selectedOption.text;
+        var _a, _b;
+        return (_b = (_a = this.selectedOption) === null || _a === void 0 ? void 0 : _a.text) !== null && _b !== void 0 ? _b : null;
     };
     OptionSetAttributeMock.prototype.setValue = function (value) {
         _super.prototype.setValue.call(this, value);

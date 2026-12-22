@@ -3,9 +3,9 @@ import { StandardControlMock } from "../../controls/standardcontrol/standardcont
 import { EventContextMock } from "../../events/eventcontext/eventcontext.mock";
 import { captureForm, createEvent } from "../../formcontext/formcontext.mock";
 
-export type AttributeReturnType = boolean | Date | number | Xrm.LookupValue[] | string | null;
+export type AttributeReturnType = boolean | Date | number | number[] | Xrm.LookupValue[] | string | null;
 
-// Keep snapshots outside the public attribute shape, including mutable Date and lookup values.
+// Keep snapshots outside the public attribute shape, including mutable dates, lookups and choices.
 const savedValues = new WeakMap<Xrm.Attributes.Attribute, {
     value: AttributeReturnType;
     override?: { value: AttributeReturnType; dirty: boolean };
@@ -13,9 +13,13 @@ const savedValues = new WeakMap<Xrm.Attributes.Attribute, {
 // An entry marks the column invalid even when setIsValid(false) omits the message.
 const validationMessages = new WeakMap<Xrm.Attributes.Attribute, string | undefined>();
 
+function isSelection(value: number[] | Xrm.LookupValue[]): value is number[] {
+    return typeof value[0] === "number";
+}
+
 function copyValue(value: AttributeReturnType): AttributeReturnType {
     if (value instanceof Date) return new Date(value.getTime());
-    if (Array.isArray(value)) return value.map(item => ({ ...item }));
+    if (Array.isArray(value)) return isSelection(value) ? value.slice() : value.map(item => ({ ...item }));
     return value;
 }
 
@@ -32,7 +36,7 @@ export function getValidationMessage(attributes: Xrm.Collection.ItemCollection<X
     return undefined;
 }
 
-function isEmpty(value: AttributeReturnType): boolean {
+export function isEmpty(value: unknown): boolean {
     return value == null || (Array.isArray(value) && value.length === 0);
 }
 
@@ -42,6 +46,7 @@ function sameValue(left: AttributeReturnType, right: AttributeReturnType): boole
     if (Array.isArray(left) && Array.isArray(right)) {
         return left.length === right.length && left.every((item, index) => {
             const other = right[index];
+            if (typeof item === "number" || typeof other === "number") return item === other;
             return item.id === other.id && item.entityType === other.entityType && item.name === other.name;
         });
     }
@@ -192,7 +197,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
         if (this.requiredLevel !== "required") return true;
 
         const value = this.getValue();
-        if (value != null && value !== "") return true;
+        if (!isEmpty(value) && value !== "") return true;
         return controls.length > 0 && controls.every(control => !control.getVisible() || control.getDisabled());
     }
 

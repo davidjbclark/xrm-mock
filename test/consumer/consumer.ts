@@ -20,7 +20,25 @@ const approved: Xrm.Attributes.BooleanAttribute = attributes.createBoolean("appr
 const birthdate: Xrm.Attributes.DateAttribute = attributes.createDate("birthdate");
 const credit: Xrm.Attributes.NumberAttribute = attributes.createNumber({ name: "creditlimit", attributeType: "money" });
 const lookup: Xrm.Attributes.LookupAttribute = new LookupAttributeMock({ name: "primarycontactid" });
-const choice: Xrm.Attributes.OptionSetAttribute = attributes.createOptionSet("partytype", 1, [{ text: "Family", value: 1 }]);
+const choiceMock = attributes.createOptionSet("partytype", 1, [{ text: "Family", value: 1 }]);
+const choice: Xrm.Attributes.OptionSetAttribute = choiceMock;
+const choiceControl: Xrm.Controls.OptionSetControl = choiceMock.controls.get(0);
+const emptyChoice = attributes.createOptionSet("status", null, [{ text: "Open", value: 0 }]);
+if (emptyChoice.getText() !== null) throw new Error("Expected an initially empty choice");
+choiceMock.setValue(null);
+if (choiceControl.getAttribute().getText() !== null) throw new Error("Expected a cleared choice");
+choiceMock.setValue(1);
+const channels = attributes.createMultiSelectOptionSet("channels", [1, 0], [
+    { text: "Email", value: 0 }, { text: "Phone", value: 1 },
+]);
+const choices: Xrm.Attributes.MultiSelectOptionSetAttribute = channels;
+const choicesControl: Xrm.Controls.MultiSelectOptionSetControl = channels.controls.get(0);
+const secondControl: Xrm.Controls.MultiSelectOptionSetControl =
+    XrmMockGenerator.Control.createMultiSelectOptionSet(channels, "header_channels");
+const selected: Xrm.OptionSetValue[] = choicesControl.getAttribute().getSelectedOption();
+if (selected[1].value !== 0 || secondControl.getAttribute() !== choices || choices.getInitialValue()?.[0] !== 1) {
+    throw new Error("Expected both controls to share the selected choices");
+}
 
 const code = attributes.createString("code", "A");
 code.setIsValid(false, "Unknown code");

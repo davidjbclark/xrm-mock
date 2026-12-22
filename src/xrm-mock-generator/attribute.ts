@@ -5,6 +5,7 @@ import Control, { CreateMethods as ControlCreateMethods } from "./control";
 export type BooleanControlComponent = XrmMock.IAttBooleanControlComponents | XrmMock.IAttBooleanControlComponents[];
 export type DateControlComponent = XrmMock.IAttDateControlComponents | XrmMock.IAttDateControlComponents[];
 export type LookupControlComponent = XrmMock.IAttLookupControlComponents | XrmMock.IAttLookupControlComponents[];
+export type MultiSelectOptionSetControlComponent = XrmMock.IAttMultiSelectOptionSetControlComponents | XrmMock.IAttMultiSelectOptionSetControlComponents[];
 export type NumberControlComponent = XrmMock.IAttNumberControlComponents | XrmMock.IAttNumberControlComponents[];
 export type OptionSetControlComponent = XrmMock.IAttOptionSetControlComponents | XrmMock.IAttOptionSetControlComponents[];
 export type StringControlComponent = XrmMock.IAttStringControlComponents | XrmMock.IAttStringControlComponents[];
@@ -64,6 +65,22 @@ export default class Attribute {
     }
   }
 
+  public createMultiSelectOptionSet(attComponents: XrmMock.IMultiSelectOptionSetAttributeComponents,
+                                    controlComponents?: MultiSelectOptionSetControlComponent): XrmMock.MultiSelectOptionSetAttributeMock;
+  public createMultiSelectOptionSet(name: string, value?: number[] | null, options?: Xrm.OptionSetValue[]): XrmMock.MultiSelectOptionSetAttributeMock;
+  public createMultiSelectOptionSet(nameOrComponents: string | XrmMock.IMultiSelectOptionSetAttributeComponents,
+                                    valueOrControls?: number[] | null | MultiSelectOptionSetControlComponent,
+                                    options?: Xrm.OptionSetValue[]): XrmMock.MultiSelectOptionSetAttributeMock {
+    if (typeof nameOrComponents === "string") {
+      const components = { name: nameOrComponents, value: valueOrControls as number[] | null, options };
+      return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(components), [{ name: nameOrComponents }],
+                                     "createMultiSelectOptionSet");
+    }
+    return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(nameOrComponents),
+                                   this.arrayify(valueOrControls as MultiSelectOptionSetControlComponent),
+                                   "createMultiSelectOptionSet");
+  }
+
   public createNumber(attComponents: XrmMock.INumberAttributeComponents, controlComponents?: NumberControlComponent): XrmMock.NumberAttributeMock;
   public createNumber(name: string, value?: number): XrmMock.NumberAttributeMock;
   public createNumber(nameOrComponents: string | XrmMock.INumberAttributeComponents,
@@ -80,12 +97,12 @@ export default class Attribute {
   }
 
   public createOptionSet(attComponents: XrmMock.IOptionSetAttributeComponents, controlComponents?: OptionSetControlComponent): XrmMock.OptionSetAttributeMock;
-  public createOptionSet(name: string, value?: string | number, options?: Xrm.OptionSetValue[]): XrmMock.OptionSetAttributeMock;
+  public createOptionSet(name: string, value?: string | number | null, options?: Xrm.OptionSetValue[]): XrmMock.OptionSetAttributeMock;
   public createOptionSet(nameOrComponents: string | XrmMock.IOptionSetAttributeComponents,
-                         valueOrControlComponents?: string | number | OptionSetControlComponent,
+                         valueOrControlComponents?: string | number | null | OptionSetControlComponent,
                          options?: Xrm.OptionSetValue[]): XrmMock.OptionSetAttributeMock {
     return typeof(nameOrComponents) === "string"
-      ? this.createOptionSetFromParameters(nameOrComponents, valueOrControlComponents as string | number, options)
+      ? this.createOptionSetFromParameters(nameOrComponents, valueOrControlComponents as string | number | null, options)
       : this.createOptionSetFromComponents(nameOrComponents,
           this.arrayify(valueOrControlComponents as OptionSetControlComponent));
   }
@@ -107,7 +124,7 @@ export default class Attribute {
   }
 
   private createOptionSetFromParameters(name: string,
-                                        value: string | number,
+                                        value: string | number | null,
                                         options: Xrm.OptionSetValue[]): XrmMock.OptionSetAttributeMock {
     let num: number;
     if (value !== null
