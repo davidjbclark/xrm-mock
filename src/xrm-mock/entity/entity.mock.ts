@@ -1,5 +1,5 @@
 import { withHandlerTimeout } from "../async/handlertimeout";
-import { isAttributeValid, saveAttribute, shouldSubmit } from "../attributes/attribute/attribute.mock";
+import { isAttributeValid, isEmpty, saveAttribute, shouldSubmit } from "../attributes/attribute/attribute.mock";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
 import type { DataMock } from "../data/data.mock";
 import { EventContextMock } from "../events/eventcontext/eventcontext.mock";
@@ -32,7 +32,7 @@ function attributeXml(attribute: Xrm.Attributes.Attribute): string {
         return `<${name}>${parties.join("")}</${name}>`;
     }
     const value = attribute.getValue();
-    if (value == null) return `<${name} />`;
+    if (isEmpty(value)) return `<${name} />`;
     const text = value instanceof Date ? value.toISOString() : String(value);
     return `<${name}>${escapeXml(text)}</${name}>`;
 }

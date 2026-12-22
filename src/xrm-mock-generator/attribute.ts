@@ -97,12 +97,12 @@ export default class Attribute {
   }
 
   public createOptionSet(attComponents: XrmMock.IOptionSetAttributeComponents, controlComponents?: OptionSetControlComponent): XrmMock.OptionSetAttributeMock;
-  public createOptionSet(name: string, value?: string | number, options?: Xrm.OptionSetValue[]): XrmMock.OptionSetAttributeMock;
+  public createOptionSet(name: string, value?: string | number | null, options?: Xrm.OptionSetValue[]): XrmMock.OptionSetAttributeMock;
   public createOptionSet(nameOrComponents: string | XrmMock.IOptionSetAttributeComponents,
-                         valueOrControlComponents?: string | number | OptionSetControlComponent,
+                         valueOrControlComponents?: string | number | null | OptionSetControlComponent,
                          options?: Xrm.OptionSetValue[]): XrmMock.OptionSetAttributeMock {
     return typeof(nameOrComponents) === "string"
-      ? this.createOptionSetFromParameters(nameOrComponents, valueOrControlComponents as string | number, options)
+      ? this.createOptionSetFromParameters(nameOrComponents, valueOrControlComponents as string | number | null, options)
       : this.createOptionSetFromComponents(nameOrComponents,
           this.arrayify(valueOrControlComponents as OptionSetControlComponent));
   }
@@ -124,7 +124,7 @@ export default class Attribute {
   }
 
   private createOptionSetFromParameters(name: string,
-                                        value: string | number,
+                                        value: string | number | null,
                                         options: Xrm.OptionSetValue[]): XrmMock.OptionSetAttributeMock {
     let num: number;
     if (value !== null

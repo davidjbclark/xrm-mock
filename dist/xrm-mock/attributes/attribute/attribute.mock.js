@@ -14,6 +14,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AttributeMock = void 0;
 exports.isAttributeValid = isAttributeValid;
 exports.getValidationMessage = getValidationMessage;
+exports.isEmpty = isEmpty;
 exports.shouldSubmit = shouldSubmit;
 exports.saveAttribute = saveAttribute;
 exports.refreshAttribute = refreshAttribute;
@@ -191,7 +192,7 @@ var AttributeMock = /** @class */ (function () {
         if (this.requiredLevel !== "required")
             return true;
         var value = this.getValue();
-        if (value != null && value !== "")
+        if (!isEmpty(value) && value !== "")
             return true;
         return controls.length > 0 && controls.every(function (control) { return !control.getVisible() || control.getDisabled(); });
     };

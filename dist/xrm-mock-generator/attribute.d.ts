@@ -23,7 +23,7 @@ export default class Attribute {
     createNumber(attComponents: XrmMock.INumberAttributeComponents, controlComponents?: NumberControlComponent): XrmMock.NumberAttributeMock;
     createNumber(name: string, value?: number): XrmMock.NumberAttributeMock;
     createOptionSet(attComponents: XrmMock.IOptionSetAttributeComponents, controlComponents?: OptionSetControlComponent): XrmMock.OptionSetAttributeMock;
-    createOptionSet(name: string, value?: string | number, options?: Xrm.OptionSetValue[]): XrmMock.OptionSetAttributeMock;
+    createOptionSet(name: string, value?: string | number | null, options?: Xrm.OptionSetValue[]): XrmMock.OptionSetAttributeMock;
     createString(attComponents: XrmMock.IStringAttributeComponents, controlComponents?: StringControlComponent): XrmMock.StringAttributeMock;
     createString(name: string, value?: string): XrmMock.StringAttributeMock;
     private createOptionSetFromParameters;

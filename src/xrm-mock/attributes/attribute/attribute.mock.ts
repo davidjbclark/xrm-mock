@@ -36,7 +36,7 @@ export function getValidationMessage(attributes: Xrm.Collection.ItemCollection<X
     return undefined;
 }
 
-function isEmpty(value: AttributeReturnType): boolean {
+export function isEmpty(value: unknown): boolean {
     return value == null || (Array.isArray(value) && value.length === 0);
 }
 
@@ -197,7 +197,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
         if (this.requiredLevel !== "required") return true;
 
         const value = this.getValue();
-        if (value != null && value !== "") return true;
+        if (!isEmpty(value) && value !== "") return true;
         return controls.length > 0 && controls.every(control => !control.getVisible() || control.getDisabled());
     }
 

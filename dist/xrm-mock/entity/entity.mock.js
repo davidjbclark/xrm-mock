@@ -79,7 +79,7 @@ function attributeXml(attribute) {
         return "<".concat(name, ">").concat(parties.join(""), "</").concat(name, ">");
     }
     var value = attribute.getValue();
-    if (value == null)
+    if ((0, attribute_mock_1.isEmpty)(value))
         return "<".concat(name, " />");
     var text = value instanceof Date ? value.toISOString() : String(value);
     return "<".concat(name, ">").concat(escapeXml(text), "</").concat(name, ">");
