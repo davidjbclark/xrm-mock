@@ -95,11 +95,22 @@ Attribute.createOptionSet("preferredcontactmethodcode", 2, [
   { text: "Email", value: 2 },
   { text: "Phone", value: 3 },
 ]);
+const channels = Attribute.createMultiSelectOptionSet("new_channels", [2, 0], [
+  { text: "Post", value: 0 },
+  { text: "Email", value: 2 },
+  { text: "Phone", value: 3 },
+]);
+channels.getText(); // ["Email", "Post"]
+channels.setValue([3]);
+channels.getSelectedOption(); // [{ text: "Phone", value: 3 }]
+channels.getInitialValue(); // [2, 0]
 
 const form = XrmMockGenerator.getFormContext();
 const control = form.getControl<Xrm.Controls.StandardControl>("name");
 control.setDisabled(true);
 ```
+
+Use `setValue(null)` to clear a single choice or `setValue([])` to clear a multi-select column. With no selection, [getText()](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/gettext) returns `null` at runtime even though the Xrm typings omit it. A multi-select column returns selected options in value order and keeps its initial values across saves and refreshes.
 
 For additional options or multiple controls on the same column, pass component objects. See [adding attributes](https://github.com/davidjbclark/xrm-mock/wiki/Adding-Attributes).
 

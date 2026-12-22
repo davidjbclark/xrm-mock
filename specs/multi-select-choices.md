@@ -14,6 +14,14 @@ No open questions remain.
    selection and earlier results stay independent of subsequent changes.
 4. A strict package consumer can use both generators with Xrm types.
 
-- [ ] T1 Reproduce and fix empty single-choice text (AC1).
-- [ ] T2 Generate a multi-select attribute and control (AC2, AC4).
-- [ ] T3 Check saved, refreshed and empty selections (AC3).
+- [x] T1 The [choice tests](../test/xrm-mock-generator/choices.test.ts) reproduced
+  a TypeError reading text before selection and after clearing zero. Both pass (AC1).
+- [x] T2 The generators lacked both multi-select methods. Control binding,
+  selection order and unknown-value removal pass. The [strict consumer](../test/consumer/consumer.ts)
+  now accepts both generators and null single-choice inputs (AC2, AC4).
+- [x] T3 A same-length edit stayed clean and refresh returned empty objects.
+  Numeric selections now survive save and refresh. Clearing a required field
+  initially allowed a save. It now blocks submission until a value is selected.
+  Cleared fields use the same empty XML element as other columns (AC3).
+
+All seven choice tests and the full build passed (484 tests in 76 suites).
