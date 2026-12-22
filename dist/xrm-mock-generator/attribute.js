@@ -43,6 +43,13 @@ var Attribute = /** @class */ (function () {
             return this.associateAttribute(new XrmMock.LookupAttributeMock(nameOrComponents), this.arrayify(valueOrControlComponents), "createLookup");
         }
     };
+    Attribute.prototype.createMultiSelectOptionSet = function (nameOrComponents, valueOrControls, options) {
+        if (typeof nameOrComponents === "string") {
+            var components = { name: nameOrComponents, value: valueOrControls, options: options };
+            return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(components), [{ name: nameOrComponents }], "createMultiSelectOptionSet");
+        }
+        return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(nameOrComponents), this.arrayify(valueOrControls), "createMultiSelectOptionSet");
+    };
     Attribute.prototype.createNumber = function (nameOrComponents, valueOrControlComponents) {
         if (typeof (nameOrComponents) === "string") {
             var components = { name: nameOrComponents, value: valueOrControlComponents };

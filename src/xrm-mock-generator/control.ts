@@ -1,7 +1,8 @@
 import { defaultForm } from "../xrm-mock/formcontext/formcontext.mock";
 import * as XrmMock from "../xrm-mock/index";
 
-export type CreateMethods = "createBoolean" | "createDate" |  "createLookup" | "createNumber" | "createOptionSet" |  "createString";
+export type CreateMethods = "createBoolean" | "createDate" | "createLookup" | "createMultiSelectOptionSet" |
+    "createNumber" | "createOptionSet" | "createString";
 
 export default class Control {
 
@@ -73,6 +74,16 @@ export default class Control {
       this.createStandardComponent(attributeOrComponents, name, visible, disabled, label) as XrmMock.ILookupControlComponents;
 
     return this.addControl(new XrmMock.LookupControlMock(components));
+  }
+
+  public createMultiSelectOptionSet(components: XrmMock.IMultiSelectOptionSetControlComponents): XrmMock.MultiSelectOptionSetControlMock;
+  public createMultiSelectOptionSet(attribute: XrmMock.MultiSelectOptionSetAttributeMock, name?: string,
+                                    visible?: boolean, disabled?: boolean, label?: string): XrmMock.MultiSelectOptionSetControlMock;
+  public createMultiSelectOptionSet(attributeOrComponents: XrmMock.MultiSelectOptionSetAttributeMock | XrmMock.IMultiSelectOptionSetControlComponents,
+                                    name?: string, visible: boolean = true, disabled: boolean = false,
+                                    label?: string): XrmMock.MultiSelectOptionSetControlMock {
+    const components = this.createStandardComponent(attributeOrComponents, name, visible, disabled, label) as XrmMock.IMultiSelectOptionSetControlComponents;
+    return this.addControl(new XrmMock.MultiSelectOptionSetControlMock(components));
   }
 
   public createNumber(components: XrmMock.INumberControlComponents): XrmMock.NumberControlMock;

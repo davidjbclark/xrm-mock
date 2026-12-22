@@ -5,6 +5,7 @@ import Control, { CreateMethods as ControlCreateMethods } from "./control";
 export type BooleanControlComponent = XrmMock.IAttBooleanControlComponents | XrmMock.IAttBooleanControlComponents[];
 export type DateControlComponent = XrmMock.IAttDateControlComponents | XrmMock.IAttDateControlComponents[];
 export type LookupControlComponent = XrmMock.IAttLookupControlComponents | XrmMock.IAttLookupControlComponents[];
+export type MultiSelectOptionSetControlComponent = XrmMock.IAttMultiSelectOptionSetControlComponents | XrmMock.IAttMultiSelectOptionSetControlComponents[];
 export type NumberControlComponent = XrmMock.IAttNumberControlComponents | XrmMock.IAttNumberControlComponents[];
 export type OptionSetControlComponent = XrmMock.IAttOptionSetControlComponents | XrmMock.IAttOptionSetControlComponents[];
 export type StringControlComponent = XrmMock.IAttStringControlComponents | XrmMock.IAttStringControlComponents[];
@@ -62,6 +63,22 @@ export default class Attribute {
                                      this.arrayify(valueOrControlComponents as LookupControlComponent),
                                     "createLookup");
     }
+  }
+
+  public createMultiSelectOptionSet(attComponents: XrmMock.IMultiSelectOptionSetAttributeComponents,
+                                    controlComponents?: MultiSelectOptionSetControlComponent): XrmMock.MultiSelectOptionSetAttributeMock;
+  public createMultiSelectOptionSet(name: string, value?: number[] | null, options?: Xrm.OptionSetValue[]): XrmMock.MultiSelectOptionSetAttributeMock;
+  public createMultiSelectOptionSet(nameOrComponents: string | XrmMock.IMultiSelectOptionSetAttributeComponents,
+                                    valueOrControls?: number[] | null | MultiSelectOptionSetControlComponent,
+                                    options?: Xrm.OptionSetValue[]): XrmMock.MultiSelectOptionSetAttributeMock {
+    if (typeof nameOrComponents === "string") {
+      const components = { name: nameOrComponents, value: valueOrControls as number[] | null, options };
+      return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(components), [{ name: nameOrComponents }],
+                                     "createMultiSelectOptionSet");
+    }
+    return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(nameOrComponents),
+                                   this.arrayify(valueOrControls as MultiSelectOptionSetControlComponent),
+                                   "createMultiSelectOptionSet");
   }
 
   public createNumber(attComponents: XrmMock.INumberAttributeComponents, controlComponents?: NumberControlComponent): XrmMock.NumberAttributeMock;

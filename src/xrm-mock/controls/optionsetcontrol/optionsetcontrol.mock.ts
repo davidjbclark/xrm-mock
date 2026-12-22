@@ -1,3 +1,4 @@
+import { AttributeMock } from "../../attributes/attribute/attribute.mock";
 import { OptionSetAttributeMock } from "../../attributes/optionsetattribute/optionsetattribute.mock";
 import { OptionSetValueMock } from "../../optionsetvalue/optionsetvalue.mock";
 import {
@@ -6,20 +7,12 @@ import {
     StandardControlMock
 } from "../standardcontrol/standardcontrol.mock";
 
-export class OptionSetControlMock extends StandardControlMock<OptionSetControlMock, OptionSetAttributeMock, number>
-    implements Xrm.Controls.OptionSetControl {
-
-    private static defaultComponents(components: IOptionSetControlComponents): IOptionSetControlComponents {
-        components.controlType = "optionset";
-        return components;
-    }
-
+export abstract class ChoiceControlMock<
+    TControl extends StandardControlMock<TControl, TAttribute, TValue>,
+    TAttribute extends AttributeMock<TControl, TAttribute, TValue> & { options: Xrm.OptionSetValue[] },
+    TValue extends number | number[] | null>
+    extends StandardControlMock<TControl, TAttribute, TValue> {
     public options: OptionSetValueMock[];
-
-    constructor(components: IOptionSetControlComponents) {
-        super(OptionSetControlMock.defaultComponents(components));
-        this.options = components.options || [];
-    }
 
     public addOption(option: Xrm.OptionSetValue, index?: number): void {
         index = index || index === 0
@@ -46,6 +39,14 @@ export class OptionSetControlMock extends StandardControlMock<OptionSetControlMo
 
     public getOptions(): Xrm.OptionSetValue[] {
         return this.options;
+    }
+}
+
+export class OptionSetControlMock extends ChoiceControlMock<OptionSetControlMock, OptionSetAttributeMock, number>
+    implements Xrm.Controls.OptionSetControl {
+    constructor(components: IOptionSetControlComponents) {
+        super({ ...components, controlType: "optionset" });
+        this.options = components.options || [];
     }
 }
 

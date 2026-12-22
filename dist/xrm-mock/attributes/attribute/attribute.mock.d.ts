@@ -1,7 +1,7 @@
 /// <reference types="xrm" />
 import { ItemCollectionMock } from "../../collection/itemcollection/itemcollection.mock";
 import { StandardControlMock } from "../../controls/standardcontrol/standardcontrol.mock";
-export type AttributeReturnType = boolean | Date | number | Xrm.LookupValue[] | string | null;
+export type AttributeReturnType = boolean | Date | number | number[] | Xrm.LookupValue[] | string | null;
 export declare function isAttributeValid(attribute: Xrm.Attributes.Attribute & {
     isValid?(): boolean;
 }): boolean;

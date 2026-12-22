@@ -51,6 +51,8 @@ export { ILookupAttributeComponents, LookupAttributeMock } from "./attributes/lo
 export { IAttLookupControlComponents, ILookupControlComponents, ILookupFilter, ILookupView, LookupControlMock } from "./controls/lookupcontrol/lookupcontrol.mock";
 export { ILookupOptionsComponents, LookupOptionsMock } from "./lookupoptions/lookupoptions.mock";
 export { LookupValueMock } from "./lookupvalue/lookupvalue.mock";
+export { IMultiSelectOptionSetAttributeComponents, MultiSelectOptionSetAttributeMock } from "./attributes/multiselectoptionsetattribute/multiselectoptionsetattribute.mock";
+export { IAttMultiSelectOptionSetControlComponents, IMultiSelectOptionSetControlComponents, MultiSelectOptionSetControlMock } from "./controls/multiselectoptionsetcontrol/multiselectoptionsetcontrol.mock";
 export { NavigationMock } from "./controls/navigation/navigation.mock";
 export { NavigationItemMock } from "./controls/navigationitem/navigationitem.mock";
 export { NavigationStaticMock } from "./navigation/navigation.mock";
