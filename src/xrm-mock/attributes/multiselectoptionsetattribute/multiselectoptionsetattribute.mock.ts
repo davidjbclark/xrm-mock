@@ -1,3 +1,4 @@
+import { ItemCollectionMock } from "../../collection/itemcollection/itemcollection.mock";
 import { MultiSelectOptionSetControlMock } from "../../controls/multiselectoptionsetcontrol/multiselectoptionsetcontrol.mock";
 import { OptionSetValueMock } from "../../optionsetvalue/optionsetvalue.mock";
 import { AttributeMock, IAttributeComponents } from "../attribute/attribute.mock";
@@ -5,6 +6,8 @@ import { AttributeMock, IAttributeComponents } from "../attribute/attribute.mock
 export class MultiSelectOptionSetAttributeMock
     extends AttributeMock<MultiSelectOptionSetControlMock, MultiSelectOptionSetAttributeMock, number[] | null>
     implements Xrm.Attributes.MultiSelectOptionSetAttribute {
+    // Older Xrm typings use OptionSetControl here. Keep mock lookups typed as multi-select.
+    public declare controls: ItemCollectionMock<MultiSelectOptionSetControlMock> & Xrm.Attributes.MultiSelectOptionSetAttribute["controls"];
     public initialValue: number[] | null;
     public options: OptionSetValueMock[];
 

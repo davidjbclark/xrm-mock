@@ -18,7 +18,10 @@ No open questions remain.
   a TypeError reading text before selection and after clearing zero. Both pass (AC1).
 - [x] T2 The generators lacked both multi-select methods. Control binding,
   selection order and unknown-value removal pass. The [strict consumer](../test/consumer/consumer.ts)
-  now accepts both generators and null single-choice inputs (AC2, AC4).
+  now accepts both generators and null single-choice inputs. The packed
+  consumer exposed a single-choice control collection in `@types/xrm` 9.0.85.
+  The mock keeps its typed lookups while satisfying that older declaration.
+  The same consumer now passes with TypeScript 4.9.5 and 5.9.3 (AC2, AC4).
 - [x] T3 A same-length edit stayed clean and refresh returned empty objects.
   Numeric selections now survive save and refresh. Clearing a required field
   initially allowed a save. It now blocks submission until a value is selected.
