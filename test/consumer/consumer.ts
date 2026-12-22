@@ -26,6 +26,17 @@ const choiceControl: Xrm.Controls.OptionSetControl = choiceMock.controls.get(0);
 choiceMock.setValue(null);
 if (choiceControl.getAttribute().getText() !== null) throw new Error("Expected a cleared choice");
 choiceMock.setValue(1);
+const channels = attributes.createMultiSelectOptionSet("channels", [1, 0], [
+    { text: "Email", value: 0 }, { text: "Phone", value: 1 },
+]);
+const choices: Xrm.Attributes.MultiSelectOptionSetAttribute = channels;
+const choicesControl: Xrm.Controls.MultiSelectOptionSetControl = channels.controls.get(0);
+const secondControl: Xrm.Controls.MultiSelectOptionSetControl =
+    XrmMockGenerator.Control.createMultiSelectOptionSet(channels, "header_channels");
+const selected: Xrm.OptionSetValue[] = choicesControl.getAttribute().getSelectedOption();
+if (selected[1].value !== 0 || secondControl.getAttribute() !== choices || choices.getInitialValue()?.[0] !== 1) {
+    throw new Error("Expected both controls to share the selected choices");
+}
 
 const code = attributes.createString("code", "A");
 code.setIsValid(false, "Unknown code");
