@@ -14,7 +14,7 @@ export declare class OptionSetAttributeMock extends EnumAttributeMock<OptionSetC
     getOptions(): Xrm.OptionSetValue[];
     getSelectedOption(): Xrm.OptionSetValue;
     getText(): string;
-    setValue(value: number): void;
+    setValue(value: number | null): void;
 }
 export interface IOptionSetAttributeComponents extends IEnumAttributeComponents<OptionSetControlMock, OptionSetAttributeMock, number> {
     format?: Xrm.Attributes.OptionSetAttributeFormat;

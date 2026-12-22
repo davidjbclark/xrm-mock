@@ -56,10 +56,10 @@ export class OptionSetAttributeMock extends EnumAttributeMock<OptionSetControlMo
     }
 
     public getText(): string {
-        return this.selectedOption.text;
+        return this.selectedOption?.text ?? null;
     }
 
-    public setValue(value: number): void {
+    public setValue(value: number | null): void {
         super.setValue(value);
         this.selectedOption = this.getOption(value);
     }
