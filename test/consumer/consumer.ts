@@ -23,6 +23,8 @@ const lookup: Xrm.Attributes.LookupAttribute = new LookupAttributeMock({ name: "
 const choiceMock = attributes.createOptionSet("partytype", 1, [{ text: "Family", value: 1 }]);
 const choice: Xrm.Attributes.OptionSetAttribute = choiceMock;
 const choiceControl: Xrm.Controls.OptionSetControl = choiceMock.controls.get(0);
+const emptyChoice = attributes.createOptionSet("status", null, [{ text: "Open", value: 0 }]);
+if (emptyChoice.getText() !== null) throw new Error("Expected an initially empty choice");
 choiceMock.setValue(null);
 if (choiceControl.getAttribute().getText() !== null) throw new Error("Expected a cleared choice");
 choiceMock.setValue(1);

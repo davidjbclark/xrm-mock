@@ -103,4 +103,28 @@ describe("Choice columns", () => {
         expect(choices.getIsDirty()).toBe(false);
         expect(onChange).toHaveBeenCalledTimes(1);
     });
+
+    it("rejects an empty required selection and saves zero through either bound control", async () => {
+        const data = XrmMockGenerator.getData();
+        const choices = XrmMockGenerator.Attribute.createMultiSelectOptionSet(
+            { name: "channels", options, value: [1], requiredLevel: "required" },
+            [{ name: "channels" }, { name: "header_channels" }],
+        );
+        const header = choices.controls.get("header_channels");
+        header.getAttribute().setValue([]);
+        await expect(data.save()).rejects.toThrow(/invalid/i);
+        expect(choices.getIsDirty()).toBe(true);
+        choices.controls.get("channels").getAttribute().setValue([0]);
+        await data.save();
+        expect(header.getAttribute().getText()).toEqual(["Email"]);
+        expect(data.getIsDirty()).toBe(false);
+    });
+
+    it("submits an empty element for a cleared selection and retains pending edits", () => {
+        const data = XrmMockGenerator.getData();
+        const choices = XrmMockGenerator.Attribute.createMultiSelectOptionSet("channels", [0, 1]);
+        choices.setValue([]);
+        expect(data.entity.getDataXml()).toContain("<channels />");
+        expect(choices.getIsDirty()).toBe(true);
+    });
 });
