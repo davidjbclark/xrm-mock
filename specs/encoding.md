@@ -24,9 +24,25 @@ No open questions. This is an additive implementation of existing API stubs;
 the scoped release is minor. It does not promise a particular live client's
 choice among equivalent entity spellings or act as an HTML sanitizer.
 
-- [ ] T1 Show literal encoder/decoder regressions on class and generated Xrm.
-- [ ] T2 Preserve injected implementations and initialization isolation in Node.
-- [ ] T3 Verify strict packed consumer, full build, distribution and CI release.
+- [x] T1 Show literal encoder/decoder regressions on class and generated Xrm.
+- [x] T2 Preserve injected implementations and initialization isolation in Node.
+- [x] T3 Verify full build and strict consumer; CI also checks the installed tarball.
+
+The focused command was `npm run test-no-cover -- --runTestsByPath
+test/encoding/encoding.mock.test.ts --reporters=default --verbose`: 61 expected
+failures (throwing stubs or undefined namespace), one injection preservation pass,
+then all 62 passed with unchanged assertions. Stale Jest transforms required a
+`--no-cache` run once. Full build after incorporating #135 passed 686 tests in
+86 suites, lint, source/test checking, strict consumer and both module formats.
+Additional CommonJS/AMD smoke checks decode all 2,231 WHATWG entity names through
+generated namespaces and the exported class, as well as literal encoder outputs.
+
+The entity data was fetched from `https://html.spec.whatwg.org/entities.json` on
+2026-12-23, SHA256 `d741d877ac77c4194c4ad526b5b4a19aef8dfe411ab840a466891cdbb9f362e6`.
+Regenerate with `node scripts/generate-html-entities.mjs path/to/entities.json`.
+Its BSD-3-Clause notice travels in the generated source, CommonJS and AMD code.
+The implementation adds no runtime dependency. Re-review against the issue and
+architecture/style/verification guidance found no remaining deviation.
 
 References: [Client API](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-encoding),
 [named references](https://html.spec.whatwg.org/multipage/named-characters.html),

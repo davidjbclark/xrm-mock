@@ -1,7 +1,7 @@
 {
   "name": "xrm-mock",
   "description": "Test client-side scripts for Dynamics 365 and Power Apps model-driven apps with a mock Xrm Client API.",
-  "version": "3.26.0",
+  "version": "3.27.0",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "directories": {
