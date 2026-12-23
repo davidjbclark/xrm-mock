@@ -2,7 +2,7 @@
 import { MockResponse } from "../async/mockresponse";
 interface Results {
     createRecord: Xrm.CreateResponse;
-    deleteRecord: string;
+    deleteRecord: string | Xrm.LookupValue;
     retrieveRecord: Record<string, any>;
     retrieveMultipleRecords: {
         entities: any[];
@@ -25,7 +25,7 @@ export declare class WebApiResponses {
     readonly calls: WebApiCall[];
     private readonly rules;
     readonly createRecord: (entityLogicalName?: string, record?: any) => MockResponse<Xrm.CreateResponse>;
-    readonly deleteRecord: (entityLogicalName?: string, id?: string) => MockResponse<string>;
+    readonly deleteRecord: (entityLogicalName?: string, id?: string) => MockResponse<string | Xrm.LookupValue>;
     readonly retrieveRecord: (entityLogicalName?: string, id?: string, options?: string) => MockResponse<Record<string, any>>;
     readonly retrieveMultipleRecords: (entityLogicalName?: string, options?: string, maxPageSize?: number) => MockResponse<{
         entities: any[];

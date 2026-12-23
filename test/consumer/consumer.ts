@@ -1,7 +1,7 @@
 // Compiled against dist locally and the packed npm module in CI.
 import {
     ExecuteResponseMock, ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock,
-    StringAttributeMock, StringControlMock, UtilityMock,
+    StringAttributeMock, StringControlMock, UtilityMock, WebApiOfflineMock,
     XrmMockGenerator,
 } from "xrm-mock";
 import { LookupAttributeMock } from "xrm-mock/dist/xrm-mock/attributes/lookupattribute/lookupattribute.mock";
@@ -193,6 +193,10 @@ async function checkAsyncHandlers() {
     }
     const legacyDelete: string = await xrm.WebApi.deleteRecord("account", "deleted");
     if (legacyDelete !== "legacy") throw new Error("Expected a legacy string delete fixture");
+    (mock.WebApi.offline as WebApiOfflineMock).offlineEntities.push("account");
+    if (!xrm.WebApi.isAvailableOffline("account") || xrm.WebApi.isAvailableOffline("contact")) {
+        throw new Error("Expected the root offline alias to use the configured profile");
+    }
     api.reset();
     api.retrieveRecord("contact", "1").resolves({ firstname: "Alex" });
     mock.Navigation.responses.openConfirmDialog.resolvesOnce({ confirmed: false });

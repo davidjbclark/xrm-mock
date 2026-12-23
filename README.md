@@ -223,6 +223,32 @@ it("returns the account name on the second read", async () => {
 - Supply the leading arguments you care about. The most specific matching rule wins. JSON payloads match by value. For a custom action, pass the original request object or use `api.execute()` to match any request.
 - Unmatched requests are recorded and throw synchronously. `api.reset()` clears all Web API rules and calls. Existing Jest, Vitest and Sinon stubs still work.
 
+Seed action response bodies with `ExecuteResponseMock`. It uses the runtime's native Fetch `Response` (available in Node 18+ and modern browsers), without a browser or a runtime package dependency.
+
+```ts
+import { ExecuteResponseMock, XrmMockGenerator } from "xrm-mock";
+
+XrmMockGenerator.initialise();
+const api = XrmMockGenerator.WebApi;
+api.execute().resolvesOnce(new ExecuteResponseMock({ body: '{"name":"Contoso"}' }));
+const response = await Xrm.WebApi.online.execute({});
+const account = await response.json();
+```
+
+`body` accepts native `BodyInit` values, including text, bytes, blobs, forms and readable streams. `json()`, `text()`, `arrayBuffer()`, `bytes()`, `blob()` and `formData()` share native body consumption. Clone before reading if two readers need the body. Malformed or empty JSON rejects; an absent body reads as empty text without becoming consumed. Set a matching content type for encoded forms. `bytes()` also works on runtimes whose native `Response` lacks that method. Response metadata can be seeded independently. A persistent `.resolves(response)` returns that same response each time, so use distinct one-off responses when callers consume multiple bodies. Caller-supplied partial responses still pass through unchanged.
+
+Delete fixtures accept a record reference (`{ entityType, id, name }`) or an existing string fixture. Supported `@types/xrm` versions still declare the result as `string`; widen the result at the call boundary when seeding the documented reference:
+
+```ts
+api.deleteRecord("account", "account-id").resolvesOnce({
+  entityType: "account", id: "account-id", name: "Contoso",
+});
+const deleted = await Xrm.WebApi.deleteRecord("account", "account-id") as string | Xrm.LookupValue;
+if (typeof deleted !== "string") console.log(deleted.name);
+```
+
+The root `isAvailableOffline()` alias uses the same profile as `offline.isAvailableOffline()`, independent of client state. Configure that profile using `WebApiOfflineMock.offlineEntities`. These additive helpers and corrected stub methods are released as a minor version; existing string delete fixtures and Xrm interface signatures remain compatible.
+
 ## Test async saves and refreshes
 
 Use `form.data.save()` to wait for [async OnSave handlers](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave). Access the same data through `XrmMockGenerator.getData()` for mock-specific setup and call history.
