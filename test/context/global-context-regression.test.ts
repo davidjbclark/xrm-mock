@@ -3,6 +3,11 @@ import { XrmMockGenerator } from "../../src";
 describe("Global context regressions", () => {
     beforeEach(() => { XrmMockGenerator.initialise(); });
 
+    it("returns null for missing settings including inherited object names", () => {
+        expect(XrmMockGenerator.context.getCurrentAppSetting("missing")).toBeNull();
+        expect(XrmMockGenerator.context.getCurrentAppSetting("constructor")).toBeNull();
+    });
+
     it("prefixes the organisation before the resource path", () => {
         XrmMockGenerator.context.orgUniqueName = "Contoso";
         expect(Xrm.Utility.getGlobalContext().prependOrgName("/test")).toBe("/Contoso/test");

@@ -1,5 +1,16 @@
 /// <reference types="xrm" />
+import { MockResponse } from "../async/mockresponse";
+import { IOrganizationSettingsComponents } from "../organizationsettings/organizationsettings.mock";
+type OrganizationSettings = Xrm.OrganizationSettings & Pick<IOrganizationSettingsComponents, "isTrialOrganization" | "organizationExpiryDate" | "fullNameConventionCode">;
 export declare class ContextMock implements Xrm.GlobalContext {
+    readonly responses: {
+        saveSettingValue: MockResponse<void>;
+    };
+    readonly saveSettingValueCalls: {
+        settingName: string;
+        value: string | number | boolean;
+        options?: ISaveSettingOptions;
+    }[];
     advancedConfigSetting: {
         [index in "MaxChildIncidentNumber" | "MaxIncidentMergeNumber"]: number;
     };
@@ -16,7 +27,7 @@ export declare class ContextMock implements Xrm.GlobalContext {
     onPremise: boolean;
     orgLcid: number;
     orgUniqueName: string;
-    organizationSettings: Xrm.OrganizationSettings;
+    organizationSettings: OrganizationSettings;
     queryStringParameters: {
         [index: string]: any;
     };
@@ -32,6 +43,7 @@ export declare class ContextMock implements Xrm.GlobalContext {
     };
     constructor(components: IContextComponents);
     getCurrentAppSetting(settingName: string): string | number | boolean;
+    saveSettingValue(settingName: string, value: string | number | boolean, options?: ISaveSettingOptions): Xrm.Async.PromiseLike<void>;
     getClientUrl(): string;
     getCurrentTheme(): Xrm.Theme;
     getIsAutoSaveEnabled(): boolean;
@@ -53,6 +65,7 @@ export declare class ContextMock implements Xrm.GlobalContext {
     getCurrentAppProperties(): Xrm.Async.PromiseLike<Xrm.AppProperties>;
     getCurrentAppUrl(): string;
     isOnPremise(): boolean;
+    isOnPremises(): boolean;
     getWebResourceUrl(webResourceName: string): string;
 }
 export interface IContextComponents {
@@ -70,7 +83,7 @@ export interface IContextComponents {
     currentTheme?: Xrm.Theme;
     isAutoSaveEnabled?: boolean;
     onPremise?: boolean;
-    organizationSettings?: Xrm.OrganizationSettings;
+    organizationSettings?: OrganizationSettings;
     orgLcid?: number;
     orgUniqueName?: string;
     queryStringParameters?: {
@@ -87,3 +100,8 @@ export interface IContextComponents {
         [index: string]: string;
     };
 }
+export interface ISaveSettingOptions {
+    overrideScope?: 1 | 2;
+    solutionUniqueName?: string;
+}
+export {};
