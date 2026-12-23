@@ -26,7 +26,7 @@ export class StageSelectedEventContextMock implements Xrm.Events.StageSelectedEv
   }
 
   public setSharedVariable<T>(key: string, value: T): void {
-    return this.setSharedVariable(key, value);
+    this.eventContext.setSharedVariable(key, value);
   }
 
   public getEventArgs(): Xrm.Events.StageChangeEventArguments {

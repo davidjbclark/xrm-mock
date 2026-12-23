@@ -21,7 +21,7 @@ var StageChangeEventContextMock = /** @class */ (function () {
         return this.eventContext.getSharedVariable(key);
     };
     StageChangeEventContextMock.prototype.setSharedVariable = function (key, value) {
-        return this.setSharedVariable(key, value);
+        this.eventContext.setSharedVariable(key, value);
     };
     StageChangeEventContextMock.prototype.getEventArgs = function () {
         throw new Error("Not implemented.");
