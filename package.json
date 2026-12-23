@@ -24,6 +24,7 @@
     "build": "npm run tsc && npm run buildOne && npm run lint && npm run test:check && npm run test:types && npm test",
     "buildOne": "tsc --outFile ./build/index.js --module amd",
     "lint": "eslint src test scripts",
+    "check:dist": "node scripts/check-dist.mjs",
     "test": "jest --coverage --maxWorkers=4",
     "test-no-cover": "jest --maxWorkers=4",
     "test:types": "tsc -p test/consumer",

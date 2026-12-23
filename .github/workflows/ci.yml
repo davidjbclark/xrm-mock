@@ -30,8 +30,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Check tracked distribution
-        run: git diff --exit-code -- dist
+      - name: Check the complete generated distribution
+        run: npm run check:dist
       - name: Test the npm package in an isolated consumer
         id: package
         run: |
@@ -43,6 +43,7 @@ jobs:
           npm install --ignore-scripts "$GITHUB_WORKSPACE/$package" typescript@${{ matrix.typescript }} @types/xrm@${{ matrix.xrm }}
           ./node_modules/.bin/tsc --strict --target es2020 --module node16 consumer.ts
           node consumer.js
+          node "$GITHUB_WORKSPACE/scripts/check-package.mjs" node_modules/xrm-mock
       - name: Keep the tested Node 24 package for release
         if: >-
           matrix.node == 24 && github.event_name == 'push' &&

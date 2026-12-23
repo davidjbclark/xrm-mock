@@ -1,1 +1,1 @@
-{"version":3,"file":"index.js","sourceRoot":"","sources":["../../src/xrm-mock-generator/index.ts"],"names":[],"mappings":";;;AAAA,2DAAiF;AAAxE,sHAAA,gBAAgB,OAAA"}
+{"version":3,"file":"index.js","sourceRoot":"","sources":["../../src/xrm-mock-generator/index.ts"],"names":[],"mappings":";;;AAAA,2DAAiF;AAAxE,sHAAA,gBAAgB,OAAA","sourcesContent":["export { XrmMockGenerator, IXrmGeneratorComponents } from \"./xrm-mock-generator\";\n"]}
