@@ -12,10 +12,10 @@ export { IAttBooleanControlComponents, IBooleanControlComponents, BooleanControl
 export { ICalendarComponents, CalendarMock } from "./calendar/calendar.mock";
 export { CaptureFileResponseMock } from "./device/capturefileresponse/capturefileresponse.mock";
 export { ICaptureImageOptionsComponents, CaptureImageOptionsMock } from "./device/captureimageoptions/captureimageoptions.mock";
-export { ClientContextMock } from "./clientcontext/clientcontext.mock";
+export { ClientContextMock, IClientContextComponents } from "./clientcontext/clientcontext.mock";
 export { ConfirmResultMock } from "./navigation/confirmresult/confirmresult.mock";
 export { IConfirmStringsComponents, ConfirmStringsMock } from "./navigation/confirmstrings/confirmstrings.mock";
-export { ContextMock, IContextComponents } from "./globalcontext/context.mock";
+export { ContextMock, IContextComponents, ISaveSettingOptions } from "./globalcontext/context.mock";
 export { ControlMock, IAttControlComponents, IControlComponents } from "./controls/control/control.mock";
 export { ControlNotificationActionMock } from "./controls/controlnotificationaction/controlnotificationaction.mock";
 export { DataMock } from "./data/data.mock";

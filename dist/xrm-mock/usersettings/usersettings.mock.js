@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserSettingsMock = void 0;
 var UserSettingsMock = /** @class */ (function () {
     function UserSettingsMock(components) {
-        var _a;
+        var _a, _b;
         this.dateFormattingInfo = components.dateFormattingInfo;
         this.defaultDashboardId = components.defaultDashboardId;
         this.isGuidedHelpEnabled = components.isGuidedHelpEnabled;
@@ -18,6 +18,7 @@ var UserSettingsMock = /** @class */ (function () {
         this.userName = components.userName;
         this.roles = components.roles;
         this.transactionCurrency = components.transactionCurrency;
+        this.timeZoneOffset = (_b = components.timeZoneOffset) !== null && _b !== void 0 ? _b : 0;
     }
     UserSettingsMock.prototype.getSecurityRolePrivilegesInfo = function (successCallback, errorCallback) {
         return Promise.resolve(this.securityRolePrivilegesInfo).then(function (info) {
@@ -29,7 +30,7 @@ var UserSettingsMock = /** @class */ (function () {
         });
     };
     UserSettingsMock.prototype.getTimeZoneOffsetMinutes = function () {
-        throw new Error("Not implemented");
+        return this.timeZoneOffset;
     };
     return UserSettingsMock;
 }());

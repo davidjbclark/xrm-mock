@@ -1,5 +1,6 @@
 // Compiled against dist locally and the packed npm module in CI.
 import {
+    ClientContextMock, ContextMock, OrganizationSettingsMock, UserSettingsMock, WindowMock,
     ExecuteResponseMock, ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock,
     StringAttributeMock, StringControlMock, UtilityMock, WebApiOfflineMock,
     XrmMockGenerator,
@@ -11,6 +12,35 @@ import AttributeGenerator from "xrm-mock/dist/xrm-mock-generator/attribute";
 import ControlGenerator from "xrm-mock/dist/xrm-mock-generator/control";
 
 const mock = XrmMockGenerator.initialise();
+const globalClient = new ClientContextMock("Mobile", "Offline", { formFactor: 3, networkAvailable: true });
+const globalUser = new UserSettingsMock({
+    isGuidedHelpEnabled: false, isHighContrastEnabled: false, isRTL: false,
+    userId: "user", userName: "Test", timeZoneOffset: -330,
+});
+const globalOrganization = new OrganizationSettingsMock({
+    isTrialOrganization: true, organizationExpiryDate: new Date("2027-01-01T00:00:00Z"), fullNameConventionCode: 0,
+});
+const globalContext = new ContextMock({
+    clientContext: globalClient, userSettings: globalUser, organizationSettings: globalOrganization,
+    onPremise: true, orgUniqueName: "Contoso",
+});
+const onPremises: boolean = globalContext.isOnPremises();
+const trial: boolean = globalOrganization.isTrialOrganization;
+const expiry: Date | null = globalOrganization.organizationExpiryDate;
+const nameConvention: number = globalOrganization.fullNameConventionCode;
+const saved: Xrm.Async.PromiseLike<void> = globalContext.saveSettingValue("setting", false, { overrideScope: 2 });
+globalContext.responses.saveSettingValue.resolvesOnce(undefined);
+const resourceWindow = new WindowMock(mock);
+const GetGlobalContext = () => resourceWindow.GetGlobalContext();
+if (!onPremises || !trial || !expiry || nameConvention !== 0
+    || globalClient.getFormFactor() !== 3 || !globalClient.isOffline() || !globalClient.isNetworkAvailable()
+    || globalUser.getTimeZoneOffsetMinutes() !== -330 || globalContext.prependOrgName("/test") !== "/Contoso/test"
+    || GetGlobalContext() !== mock.Utility.getGlobalContext()) throw new Error("Expected configured global context fixtures");
+void saved.then(() => {
+    if (globalContext.getCurrentAppSetting("setting") !== false || globalContext.saveSettingValueCalls.length !== 1) {
+        throw new Error("Expected an observable setting save");
+    }
+});
 const xrm: Xrm.XrmStatic = mock;
 const context: Xrm.Events.EventContext = XrmMockGenerator.getEventContext();
 const form: Xrm.FormContext = XrmMockGenerator.getFormContext();

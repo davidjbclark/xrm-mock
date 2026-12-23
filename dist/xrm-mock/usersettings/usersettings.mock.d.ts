@@ -20,6 +20,7 @@ export declare class UserSettingsMock implements Xrm.UserSettings {
     userName: string;
     roles: Xrm.Collection.ItemCollection<Xrm.LookupValue>;
     transactionCurrency: Xrm.LookupValue;
+    timeZoneOffset: number;
     constructor(components: IUserSettingsComponents);
     getSecurityRolePrivilegesInfo(successCallback?: (result: SecurityRolePrivilegesInfo) => void, errorCallback?: (error: Xrm.ErrorResponse) => void): Promise<SecurityRolePrivilegesInfo>;
     getTimeZoneOffsetMinutes(): number;
@@ -39,5 +40,6 @@ export interface IUserSettingsComponents {
     userName: string;
     roles?: Xrm.Collection.ItemCollection<Xrm.LookupValue>;
     transactionCurrency?: Xrm.LookupValue;
+    timeZoneOffset?: number;
 }
 export {};

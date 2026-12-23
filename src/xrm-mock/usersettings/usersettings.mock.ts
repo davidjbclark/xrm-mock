@@ -20,6 +20,7 @@ export class UserSettingsMock implements Xrm.UserSettings {
   public userName: string;
   public roles: Xrm.Collection.ItemCollection<Xrm.LookupValue>;
   public transactionCurrency: Xrm.LookupValue;
+  public timeZoneOffset: number;
 
   constructor(components: IUserSettingsComponents) {
     this.dateFormattingInfo = components.dateFormattingInfo;
@@ -36,6 +37,7 @@ export class UserSettingsMock implements Xrm.UserSettings {
     this.userName = components.userName;
     this.roles = components.roles;
     this.transactionCurrency = components.transactionCurrency;
+    this.timeZoneOffset = components.timeZoneOffset ?? 0;
   }
 
   public getSecurityRolePrivilegesInfo(
@@ -52,7 +54,7 @@ export class UserSettingsMock implements Xrm.UserSettings {
   }
 
   public getTimeZoneOffsetMinutes(): number {
-    throw new Error("Not implemented");
+    return this.timeZoneOffset;
   }
 }
 
@@ -71,4 +73,5 @@ export interface IUserSettingsComponents {
   userName: string;
   roles?: Xrm.Collection.ItemCollection<Xrm.LookupValue>;
   transactionCurrency?: Xrm.LookupValue;
+  timeZoneOffset?: number;
 }
