@@ -33,7 +33,7 @@ export declare class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManage
     removeOnStageChange(handler: Xrm.Events.StageChangeEventHandler): void;
     removeOnStageSelected(handler: Xrm.Events.StageSelectedEventHandler): void;
     moveNext(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
+    movePrevious(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
     private changeStage;
     private dispatch;
-    movePrevious(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
 }

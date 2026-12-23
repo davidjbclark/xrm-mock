@@ -96,22 +96,7 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     }
 
     public setActiveStage(stageId: string, callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void {
-        const activeProcess = this.getActiveProcess();
-        const stages = activeProcess.getStages();
-        let setStatus = "";
-
-        stages.forEach((s: StageMock): void => {
-            if (s.getId() === stageId) {
-                s._setStatus("active");
-                setStatus = "active";
-            } else {
-                s._setStatus("inactive");
-            }
-        });
-
-        if (callbackFunction) {
-            callbackFunction(setStatus);
-        }
+        this.changeStage(stageId, callbackFunction);
     }
 
     public getActivePath(): Xrm.Collection.ItemCollection<Xrm.ProcessFlow.Stage> {
@@ -152,34 +137,43 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     }
 
     public moveNext(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void {
-        const stages = this.getActiveProcess()?.getStages()?.get() ?? [];
-        const index = stages.findIndex(stage => stage.getStatus() === "active");
-        if (index < 0) {
-            callbackFunction?.("invalid");
-            return;
-        }
-        const current = stages[index];
-        const next = stages[index + 1];
-        if (!next) {
-            callbackFunction?.("end");
-            return;
-        }
-        if (!(current instanceof StageMock && next instanceof StageMock)) {
-            callbackFunction?.("invalid");
-            return;
-        }
-        this.changeStage(current, next, "Next", callbackFunction);
+        this.changeStage(1, callbackFunction);
     }
 
-    private changeStage(current: StageMock, destination: StageMock, direction: Xrm.ProcessFlow.StageChangeDirection,
-                        callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void {
+    public movePrevious(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void {
+        this.changeStage(-1, callbackFunction);
+    }
+
+    private changeStage(target: string | 1 | -1, callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void {
+        const stages = this.getActiveProcess()?.getStages()?.get() ?? [];
+        const index = stages.findIndex(stage => stage.getStatus() === "active");
+        const current = stages[index];
+        if ((index < 0 && typeof target === "number") || (this.selectedStage && current !== this.selectedStage)) {
+            callbackFunction?.("invalid");
+            return;
+        }
+        const next = typeof target === "string" ? stages.findIndex(stage => stage.getId() === target) : index + target;
+        const destination = stages[next];
+        if (!destination && typeof target === "number") {
+            callbackFunction?.(target === 1 ? "end" : "beginning");
+            return;
+        }
+        if (!(destination instanceof StageMock) || (current && !(current instanceof StageMock))) {
+            callbackFunction?.("invalid");
+            return;
+        }
+        if (current === destination) {
+            callbackFunction?.("success");
+            return;
+        }
+        const direction = next > index ? "Next" : "Previous";
         const before = new StageChangeEventArgumentsMock(destination, direction);
         this.dispatch(this.preStageChangeHandlers, event => new StageChangeEventContextMock(new EventContextMock(event), before));
         if (before.isDefaultPrevented()) {
             callbackFunction?.("preventDefault");
             return;
         }
-        current._setStatus("inactive");
+        if (current instanceof StageMock) current._setStatus("inactive");
         destination._setStatus("active");
         this.selectedStage = destination;
         const after = new StageChangeEventArgumentsMock(destination, direction);
@@ -191,9 +185,5 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
             createContext: (event: IEventContextComponents) => T): void {
         const event = createEvent(this);
         handlers.slice().forEach((handler, depth) => handler(createContext({ ...event, depth })));
-    }
-
-    public movePrevious(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void {
-        throw new Error("move previous not implemented");
     }
 }

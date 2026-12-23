@@ -89,21 +89,7 @@ var ProcessManagerMock = /** @class */ (function () {
         return (_b = (_a = this.getActiveProcess()) === null || _a === void 0 ? void 0 : _a.getStages()) === null || _b === void 0 ? void 0 : _b.get().find(function (stage) { return stage.getStatus() === "active"; });
     };
     ProcessManagerMock.prototype.setActiveStage = function (stageId, callbackFunction) {
-        var activeProcess = this.getActiveProcess();
-        var stages = activeProcess.getStages();
-        var setStatus = "";
-        stages.forEach(function (s) {
-            if (s.getId() === stageId) {
-                s._setStatus("active");
-                setStatus = "active";
-            }
-            else {
-                s._setStatus("inactive");
-            }
-        });
-        if (callbackFunction) {
-            callbackFunction(setStatus);
-        }
+        this.changeStage(stageId, callbackFunction);
     };
     ProcessManagerMock.prototype.getActivePath = function () {
         throw new Error("get active path not implemented");
@@ -138,33 +124,43 @@ var ProcessManagerMock = /** @class */ (function () {
         (0, array_helper_1.removeHandler)(this.stageSelectedHandlers, handler);
     };
     ProcessManagerMock.prototype.moveNext = function (callbackFunction) {
+        this.changeStage(1, callbackFunction);
+    };
+    ProcessManagerMock.prototype.movePrevious = function (callbackFunction) {
+        this.changeStage(-1, callbackFunction);
+    };
+    ProcessManagerMock.prototype.changeStage = function (target, callbackFunction) {
         var _a, _b, _c;
         var stages = (_c = (_b = (_a = this.getActiveProcess()) === null || _a === void 0 ? void 0 : _a.getStages()) === null || _b === void 0 ? void 0 : _b.get()) !== null && _c !== void 0 ? _c : [];
         var index = stages.findIndex(function (stage) { return stage.getStatus() === "active"; });
-        if (index < 0) {
-            callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction("invalid");
-            return;
-        }
         var current = stages[index];
-        var next = stages[index + 1];
-        if (!next) {
-            callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction("end");
-            return;
-        }
-        if (!(current instanceof stage_mock_1.StageMock && next instanceof stage_mock_1.StageMock)) {
+        if ((index < 0 && typeof target === "number") || (this.selectedStage && current !== this.selectedStage)) {
             callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction("invalid");
             return;
         }
-        this.changeStage(current, next, "Next", callbackFunction);
-    };
-    ProcessManagerMock.prototype.changeStage = function (current, destination, direction, callbackFunction) {
+        var next = typeof target === "string" ? stages.findIndex(function (stage) { return stage.getId() === target; }) : index + target;
+        var destination = stages[next];
+        if (!destination && typeof target === "number") {
+            callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction(target === 1 ? "end" : "beginning");
+            return;
+        }
+        if (!(destination instanceof stage_mock_1.StageMock) || (current && !(current instanceof stage_mock_1.StageMock))) {
+            callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction("invalid");
+            return;
+        }
+        if (current === destination) {
+            callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction("success");
+            return;
+        }
+        var direction = next > index ? "Next" : "Previous";
         var before = new stagechangeeventarguments_mock_1.StageChangeEventArgumentsMock(destination, direction);
         this.dispatch(this.preStageChangeHandlers, function (event) { return new stagechangeeventcontext_mock_1.StageChangeEventContextMock(new eventcontext_mock_1.EventContextMock(event), before); });
         if (before.isDefaultPrevented()) {
             callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction("preventDefault");
             return;
         }
-        current._setStatus("inactive");
+        if (current instanceof stage_mock_1.StageMock)
+            current._setStatus("inactive");
         destination._setStatus("active");
         this.selectedStage = destination;
         var after = new stagechangeeventarguments_mock_1.StageChangeEventArgumentsMock(destination, direction);
@@ -174,9 +170,6 @@ var ProcessManagerMock = /** @class */ (function () {
     ProcessManagerMock.prototype.dispatch = function (handlers, createContext) {
         var event = (0, formcontext_mock_1.createEvent)(this);
         handlers.slice().forEach(function (handler, depth) { return handler(createContext(__assign(__assign({}, event), { depth: depth }))); });
-    };
-    ProcessManagerMock.prototype.movePrevious = function (callbackFunction) {
-        throw new Error("move previous not implemented");
     };
     return ProcessManagerMock;
 }());

@@ -137,4 +137,65 @@ describe("Process events", () => {
         expect(changed).toHaveBeenCalledTimes(1);
         expect(manager.getActiveStage()).toBe(last);
     });
+
+    it.each(["movePrevious", "setActiveStage"])("honours a veto and reports Previous for %s", method => {
+        manager.moveNext();
+        const events: string[] = [];
+        let cancel = true;
+        manager.addOnPreStageChange(event => {
+            const args = event.getEventArgs();
+            expect(args.getStage()).toBe(first);
+            expect(manager.getActiveStage()).toBe(last);
+            events.push("before " + args.getDirection());
+            if (cancel) args.preventDefault();
+        });
+        manager.addOnStageChange(event => {
+            const args = event.getEventArgs();
+            expect(args.getStage()).toBe(first);
+            expect(manager.getActiveStage()).toBe(first);
+            events.push("after " + args.getDirection());
+        });
+        const goBack = (callback?: Xrm.ProcessFlow.ProcessCallbackDelegate) => {
+            if (method === "movePrevious") manager.movePrevious(callback);
+            else manager.setActiveStage("1", callback);
+        };
+
+        goBack(result => events.push(result));
+        expect(manager.getSelectedStage()).toBe(last);
+        expect(manager.getActiveStage()).toBe(last);
+        expect(events).toEqual(["before Previous", "preventDefault"]);
+
+        cancel = false;
+        goBack(result => events.push(result));
+        expect(manager.getSelectedStage()).toBe(first);
+        expect(events).toEqual(["before Previous", "preventDefault", "before Previous", "after Previous", "success"]);
+    });
+
+    it("skips stage events at the beginning, on the current stage and for an unknown destination", () => {
+        const handler = jest.fn();
+        const callback = jest.fn();
+        manager.addOnPreStageChange(handler);
+        manager.addOnStageChange(handler);
+        manager.setActiveStage("1");
+        manager.setActiveStage("missing", callback);
+        expect(callback).toHaveBeenCalledWith("invalid");
+        expect(manager.getActiveStage()).toBe(first);
+        manager.movePrevious(callback);
+        expect(callback).toHaveBeenCalledWith("beginning");
+        expect(handler).not.toHaveBeenCalled();
+    });
+
+    it("does not dispatch a change while another stage is selected", () => {
+        manager.selectStage("2");
+        const handler = jest.fn();
+        manager.addOnPreStageChange(handler);
+        manager.addOnStageChange(handler);
+        const outcomes: string[] = [];
+        manager.moveNext(result => outcomes.push(result));
+        manager.setActiveStage("2", result => outcomes.push(result));
+        expect(outcomes).toEqual(["invalid", "invalid"]);
+        expect(manager.getActiveStage()).toBe(first);
+        expect(manager.getSelectedStage()).toBe(last);
+        expect(handler).not.toHaveBeenCalled();
+    });
 });
