@@ -137,7 +137,8 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
         if (!stage) return;
         this.selectedStage = stage;
         const args = new StageSelectedEventArgumentsMock(stage);
-        this.dispatch(this.stageSelectedHandlers, event => new StageSelectedEventContextMock(new EventContextMock(event), args));
+        this.dispatch(this.stageSelectedHandlers, event =>
+            new StageSelectedEventContextMock(new EventContextMock(event), args));
     }
 
     public addOnStageChange(handler: Xrm.Events.StageChangeEventHandler): void {
@@ -187,18 +188,22 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
             return;
         }
         const direction = next > index ? "Next" : "Previous";
-        const before = new StageChangeEventArgumentsMock(destination, direction);
-        this.dispatch(this.preStageChangeHandlers, event => new StageChangeEventContextMock(new EventContextMock(event), before));
-        if (before.isDefaultPrevented()) {
+        if (!this.fireStageChange(this.preStageChangeHandlers, destination, direction)) {
             callbackFunction?.("preventDefault");
             return;
         }
         if (current instanceof StageMock) current._setStatus("inactive");
         destination._setStatus("active");
         this.selectedStage = destination;
-        const after = new StageChangeEventArgumentsMock(destination, direction);
-        this.dispatch(this.stageChangeHandlers, event => new StageChangeEventContextMock(new EventContextMock(event), after));
+        this.fireStageChange(this.stageChangeHandlers, destination, direction);
         callbackFunction?.("success");
+    }
+
+    private fireStageChange(handlers: Xrm.Events.StageChangeEventHandler[], stage: Xrm.ProcessFlow.Stage,
+                            direction: Xrm.ProcessFlow.StageChangeDirection): boolean {
+        const args = new StageChangeEventArgumentsMock(stage, direction);
+        this.dispatch(handlers, event => new StageChangeEventContextMock(new EventContextMock(event), args));
+        return !args.isDefaultPrevented();
     }
 
     private fireStatusChange(handlers: Xrm.Events.ProcessStatusChangeHandler[], status: Xrm.ProcessFlow.ProcessStatus): boolean {
@@ -214,7 +219,8 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     }
 
     private dispatch<T extends Xrm.Events.EventContext>(handlers: ((event: T) => void)[],
-            createContext: (event: IEventContextComponents) => T): void {
+                                                         createContext: (event: IEventContextComponents) => T): void {
+        if (!handlers.length) return;
         const event = createEvent(this);
         handlers.slice().forEach((handler, depth) => handler(createContext({ ...event, depth })));
     }

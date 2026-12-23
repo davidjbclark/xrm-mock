@@ -130,7 +130,9 @@ var ProcessManagerMock = /** @class */ (function () {
             return;
         this.selectedStage = stage;
         var args = new stageselectedeventarguments_mock_1.StageSelectedEventArgumentsMock(stage);
-        this.dispatch(this.stageSelectedHandlers, function (event) { return new stageselectedeventcontext_mock_1.StageSelectedEventContextMock(new eventcontext_mock_1.EventContextMock(event), args); });
+        this.dispatch(this.stageSelectedHandlers, function (event) {
+            return new stageselectedeventcontext_mock_1.StageSelectedEventContextMock(new eventcontext_mock_1.EventContextMock(event), args);
+        });
     };
     ProcessManagerMock.prototype.addOnStageChange = function (handler) {
         this.stageChangeHandlers.push(handler);
@@ -174,9 +176,7 @@ var ProcessManagerMock = /** @class */ (function () {
             return;
         }
         var direction = next > index ? "Next" : "Previous";
-        var before = new stagechangeeventarguments_mock_1.StageChangeEventArgumentsMock(destination, direction);
-        this.dispatch(this.preStageChangeHandlers, function (event) { return new stagechangeeventcontext_mock_1.StageChangeEventContextMock(new eventcontext_mock_1.EventContextMock(event), before); });
-        if (before.isDefaultPrevented()) {
+        if (!this.fireStageChange(this.preStageChangeHandlers, destination, direction)) {
             callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction("preventDefault");
             return;
         }
@@ -184,9 +184,13 @@ var ProcessManagerMock = /** @class */ (function () {
             current._setStatus("inactive");
         destination._setStatus("active");
         this.selectedStage = destination;
-        var after = new stagechangeeventarguments_mock_1.StageChangeEventArgumentsMock(destination, direction);
-        this.dispatch(this.stageChangeHandlers, function (event) { return new stagechangeeventcontext_mock_1.StageChangeEventContextMock(new eventcontext_mock_1.EventContextMock(event), after); });
+        this.fireStageChange(this.stageChangeHandlers, destination, direction);
         callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction("success");
+    };
+    ProcessManagerMock.prototype.fireStageChange = function (handlers, stage, direction) {
+        var args = new stagechangeeventarguments_mock_1.StageChangeEventArgumentsMock(stage, direction);
+        this.dispatch(handlers, function (event) { return new stagechangeeventcontext_mock_1.StageChangeEventContextMock(new eventcontext_mock_1.EventContextMock(event), args); });
+        return !args.isDefaultPrevented();
     };
     ProcessManagerMock.prototype.fireStatusChange = function (handlers, status) {
         var stage = this.getActiveStage();
@@ -200,6 +204,8 @@ var ProcessManagerMock = /** @class */ (function () {
         return !prevented;
     };
     ProcessManagerMock.prototype.dispatch = function (handlers, createContext) {
+        if (!handlers.length)
+            return;
         var event = (0, formcontext_mock_1.createEvent)(this);
         handlers.slice().forEach(function (handler, depth) { return handler(createContext(__assign(__assign({}, event), { depth: depth }))); });
     };

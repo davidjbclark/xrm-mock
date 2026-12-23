@@ -37,6 +37,7 @@ export declare class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManage
     moveNext(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
     movePrevious(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
     private changeStage;
+    private fireStageChange;
     private fireStatusChange;
     private dispatch;
 }
