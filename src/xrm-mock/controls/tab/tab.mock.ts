@@ -8,6 +8,8 @@ import { UiFocusableMock } from "../uifocusable/uifocusable.mock";
 import { UiLabelElementMock } from "../uilabelelement/uilabelelement.mock";
 import { UiStandardElementMock } from "../uistandardelement/uistandardelement.mock";
 
+type TabContentType = "cardSections" | "singleComponent";
+
 export class TabMock implements Xrm.Controls.Tab {
   public sections: Xrm.Collection.ItemCollection<Xrm.Controls.Section>;
   public tabStateChangeHandlers: Xrm.Events.ContextSensitiveHandler[];
@@ -17,6 +19,7 @@ export class TabMock implements Xrm.Controls.Tab {
   private name: string;
   private parent: Xrm.Ui;
   private displayState: Xrm.DisplayState;
+  private contentType: TabContentType;
 
   constructor(components: ITabComponents) {
     this.uiStandardElement = components.uiStandardElement
@@ -25,6 +28,7 @@ export class TabMock implements Xrm.Controls.Tab {
     this.name = components.name;
     this.parent = components.parent;
     this.displayState = components.displayState || "expanded";
+    this.contentType = components.contentType ?? "cardSections";
     this.tabStateChangeHandlers = components.tabStateChangeHandlers || [] as Xrm.Events.ContextSensitiveHandler[];
     this.sections = components.sections || new ItemCollectionMock([]);
     captureForm(this);
@@ -39,6 +43,14 @@ export class TabMock implements Xrm.Controls.Tab {
 
   public getDisplayState(): Xrm.DisplayState {
     return this.displayState;
+  }
+
+  public getContentType(): TabContentType {
+    return this.contentType;
+  }
+
+  public setContentType(contentType: TabContentType): void {
+    this.contentType = contentType;
   }
   public getName(): string {
     return this.name;
@@ -93,6 +105,7 @@ export interface ITabComponents {
   name?: string;
   parent?: Xrm.Ui;
   displayState?: Xrm.DisplayState;
+  contentType?: TabContentType;
   sections?: Xrm.Collection.ItemCollection<Xrm.Controls.Section>;
   tabStateChangeHandlers?: Xrm.Events.ContextSensitiveHandler[];
 }
