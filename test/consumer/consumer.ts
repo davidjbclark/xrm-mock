@@ -6,6 +6,10 @@ import {
     XrmMockGenerator,
 } from "xrm-mock";
 import { LookupAttributeMock } from "xrm-mock/dist/xrm-mock/attributes/lookupattribute/lookupattribute.mock";
+import { FormContextMock as DeepFormContextMock } from "xrm-mock/dist/xrm-mock/formcontext/formcontext.mock";
+import { PageMock as DeepPageMock } from "xrm-mock/dist/xrm-mock/page/page.mock";
+import AttributeGenerator from "xrm-mock/dist/xrm-mock-generator/attribute";
+import ControlGenerator from "xrm-mock/dist/xrm-mock-generator/control";
 
 const mock = XrmMockGenerator.initialise();
 const globalClient = new ClientContextMock("Mobile", "Offline", { formFactor: 3, networkAvailable: true });
@@ -116,6 +120,34 @@ for (const api of formApis) {
     }
 }
 const approved: Xrm.Attributes.BooleanAttribute = attributes.createBoolean("approved", false);
+
+// Preserve direct construction, existing deep imports and both sets of lookup overloads.
+const deepForm = new DeepFormContextMock(concrete.data, concrete.ui);
+const deepPage = new DeepPageMock(mock.Utility.getGlobalContext(), deepForm);
+const deepAttributes = new AttributeGenerator(deepForm, new ControlGenerator(deepForm));
+const deepAttribute = deepAttributes.createString({ name: "deep" }, [{}, { name: "header_deep" }]);
+const deepDate = deepAttributes.createDate({ name: "deepDate" }, { showTime: false });
+const formControls: StringControlMock[] = deepForm.getControl<StringControlMock>();
+const pageControls: StringControlMock[] = deepPage.getControl<StringControlMock>();
+const formFiltered: StringControlMock[] = deepForm.getControl<StringControlMock>(item => item.getName() === "header_deep");
+const pageFiltered: StringControlMock[] = deepPage.getControl<StringControlMock>(item => item.getName() === "header_deep");
+if (formControls !== pageControls || formFiltered[0] !== pageFiltered[0]) {
+    throw new Error("Expected concrete control array and predicate overloads");
+}
+for (const api of [deepForm, deepPage] as Xrm.FormContext[]) {
+    const attribute: StringAttributeMock | null = api.getAttribute<StringAttributeMock>("deep");
+    const control: StringControlMock | null = api.getControl<StringControlMock>("header_deep");
+    const filtered: StringAttributeMock[] = api.getAttribute<StringAttributeMock>(item => item.getName() === "deep");
+    const filteredControls: StringControlMock[] = api.getControl<StringControlMock>(item => item.getName() === "header_deep");
+    const all: StringAttributeMock[] = api.getAttribute<StringAttributeMock>();
+    const allControls: StringControlMock[] = api.getControl<StringControlMock>();
+    if (attribute !== deepAttribute || control?.getAttribute() !== deepAttribute || filtered[0] !== deepAttribute
+        || filteredControls[0] !== control || all.indexOf(deepAttribute) < 0 || allControls.indexOf(control) < 0
+        || api.data !== concrete.data || api.ui !== concrete.ui || api.getAttribute(999) !== null
+        || api.getControl("missing") !== null || deepDate.controls.get(0).getShowTime()) {
+        throw new Error("Expected existing deep imports, constructors and lookup overloads");
+    }
+}
 const birthdate: Xrm.Attributes.DateAttribute = attributes.createDate("birthdate");
 const credit: Xrm.Attributes.NumberAttribute = attributes.createNumber({ name: "creditlimit", attributeType: "money" });
 const lookup: Xrm.Attributes.LookupAttribute = new LookupAttributeMock({ name: "primarycontactid" });
