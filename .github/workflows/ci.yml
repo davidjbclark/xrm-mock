@@ -29,7 +29,23 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npm run build:ci
+      - name: Lint once
+        if: matrix.node == 24
+        run: npm run lint
+      - name: Test with coverage and a reproducible shuffle
+        if: matrix.node == 24
+        run: npm test -- --randomize --seed=31 --json --outputFile=jest-results.json
+      - name: Test without coverage
+        if: matrix.node != 24
+        run: npm run test-no-cover -- --json --outputFile=jest-results.json
+      - name: Keep functional test results for comparison
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: jest-results-node-${{ matrix.node }}
+          path: jest-results.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Check the complete generated distribution
         run: npm run check:dist
       - name: Test the npm package in an isolated consumer
