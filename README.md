@@ -389,6 +389,42 @@ markup. These are string helpers, not an HTML parser or sanitizer; live clients
 may choose equivalent entity spellings. Explicit encoding implementations passed
 to `new XrmStaticMock({ encoding })` retain their identity.
 
+## Supply device results
+
+Configure all six [Xrm.Device operations](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-device)
+with `DeviceMock.responses`. The mock uses your data without accessing hardware
+or requesting permissions.
+
+```ts
+import { DeviceMock, XrmMockGenerator } from "xrm-mock";
+
+async function scan() {
+  const device = XrmMockGenerator.initialise().Device as DeviceMock;
+  device.responses.getBarcodeValue.resolvesOnce("0123456789");
+  const barcode = await Xrm.Device.getBarcodeValue();
+  expect(barcode).toBe("0123456789");
+  expect(device.calls).toEqual([{ method: "getBarcodeValue", args: [] }]);
+}
+```
+
+`responses` supports `captureAudio`, `captureImage`, `captureVideo`, `pickFile`,
+`getBarcodeValue` and `getCurrentPosition`. Capture results use
+`Xrm.Device.CaptureFileResponse`; file picking returns an array of those results,
+barcode scanning returns a string, and position fixtures use
+`Xrm.Device.GetCurrentPositionResponse`. Image and file settings are optional and
+recorded unchanged in each call's argument tuple. Calls enter `device.calls` when
+the asynchronous operation completes, including failures. Queued outcomes are
+reserved at invocation, before later fixture changes.
+
+Use `rejectsOnce(error)` for a supplied denial or cancellation error, or explicitly
+resolve `pickFile` with `[]` for an empty selection. An unconfigured operation
+rejects asynchronously with `No response configured for Xrm.Device.<method>.`;
+this replaces the previous synchronous `Not implemented.` exception. These are
+mock fixture policies, without device-specific error codes or permission checks.
+Response `reset()` clears queued and persistent outcomes while keeping history;
+`initialise()` creates independent responses and history for the new device.
+Existing injected implementations and caller-replaced method stubs still work.
+
 ## Compatibility and scope
 
 - Existing scripts using `Xrm.Page` still work. The legacy page and the form context share the same data and UI. New scripts should use the execution context.
