@@ -1,5 +1,6 @@
 // Compiled against dist locally and the packed npm module in CI.
 import {
+    AppSidePaneMock, PanelMock, SidePanesMock,
     ClientContextMock, ContextMock, DeviceMock, EncodingMock, OrganizationSettingsMock, UserSettingsMock, WindowMock,
     ExecuteResponseMock, ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock,
     FormItemMock, StringAttributeMock, StringControlMock, UiMock, UtilityMock, WebApiOfflineMock,
@@ -385,3 +386,33 @@ async function checkAsyncHandlers() {
 }
 
 void checkAsyncHandlers();
+
+async function verifySidePaneFixtures(): Promise<void> {
+    const sideXrm = XrmMockGenerator.initialise();
+    const compatible: Xrm.XrmStatic = sideXrm;
+    const panes: SidePanesMock = sideXrm.App.sidePanes;
+    const pane: AppSidePaneMock = await panes.createPane({ paneId: "consumer", isSelected: false });
+    const input: Parameters<Xrm.App.PaneObject["navigate"]>[0] = {
+        pageType: "entityrecord", entityName: "account", entityId: "1",
+    };
+    const options: Xrm.Navigation.NavigationOptions = { target: 1 };
+    await pane.navigate(input, options);
+    const call: { pageInput: typeof input; navigationOptions?: Xrm.Navigation.NavigationOptions } = {
+        pageInput: input, navigationOptions: pane.navigationCalls[0].navigationOptions,
+    };
+    const found: AppSidePaneMock | undefined = panes.getPane("consumer");
+    const selected: Xrm.App.PaneObject = compatible.App.sidePanes.getSelectedPane();
+    if (found !== pane || selected !== undefined || pane.navigationCalls[0].pageInput !== input
+        || call.navigationOptions !== options) {
+        throw new Error("Expected typed side pane fixtures and exact navigation inputs");
+    }
+    pane.select();
+    pane.close();
+    const panel = sideXrm.Panel as PanelMock;
+    panel.loadPanel("/WebResources/preview.html", "Preview");
+    const loads: { url: string; title: string }[] = panel.loadPanelCalls;
+    if (loads[0].title !== "Preview" || panes.getAllPanes().length !== 0) {
+        throw new Error("Expected independent preview panel history");
+    }
+}
+void verifySidePaneFixtures();
