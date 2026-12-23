@@ -27,7 +27,10 @@ var FooterSectionMock = /** @class */ (function () {
 }());
 var UiMock = /** @class */ (function () {
     function UiMock(components) {
-        var _a, _b;
+        var _a, _b, _c, _d, _e;
+        this.closeCalls = 0;
+        this.refreshRibbonCalls = [];
+        this.formEntityName = "";
         this.onLoadHandlers = [];
         this.loadedHandlers = [];
         this.process = components.process;
@@ -35,9 +38,11 @@ var UiMock = /** @class */ (function () {
         this.footerSection = (_a = components.footerSection) !== null && _a !== void 0 ? _a : new FooterSectionMock();
         this.formSelector = components.formSelector;
         this.headerSection = (_b = components.headerSection) !== null && _b !== void 0 ? _b : new HeaderSectionMock();
-        this.navigation = components.navigation;
+        this.navigation = (_c = components.navigation) !== null && _c !== void 0 ? _c : { items: new itemcollection_mock_1.ItemCollectionMock([]) };
         this.tabs = components.tabs || new itemcollection_mock_1.ItemCollectionMock([]);
         this.quickForms = components.quickForms || new itemcollection_mock_1.ItemCollectionMock([]);
+        this.formTypeOverride = components.formType;
+        this.viewPortSize = { height: (_d = components.viewPortHeight) !== null && _d !== void 0 ? _d : 0, width: (_e = components.viewPortWidth) !== null && _e !== void 0 ? _e : 0 };
     }
     UiMock.prototype.setFormNotification = function (message, level, uniqueId) {
         var formNotificationAlreadyExists = false;
@@ -74,30 +79,25 @@ var UiMock = /** @class */ (function () {
         return false;
     };
     UiMock.prototype.close = function () {
-        throw new Error(("close not implemented"));
+        this.closeCalls++;
     };
     UiMock.prototype.getFormType = function () {
-        if (this.formSelector) {
-            var currentForm = this.formSelector.getCurrentItem();
-            if (currentForm) {
-                return currentForm.formType;
-            }
-        }
-        else {
-            return 0 /* XrmEnum.FormType.Undefined */;
-        }
+        var _a, _b, _c, _d, _e;
+        var forms = (_b = (_a = this.formSelector) === null || _a === void 0 ? void 0 : _a.items.get()) !== null && _b !== void 0 ? _b : [];
+        var current = (_c = forms.filter(function (item) { return item.currentItem; })[0]) !== null && _c !== void 0 ? _c : (forms.length === 1 ? forms[0] : undefined);
+        return (_e = (_d = this.formTypeOverride) !== null && _d !== void 0 ? _d : current === null || current === void 0 ? void 0 : current.formType) !== null && _e !== void 0 ? _e : 0 /* XrmEnum.FormType.Undefined */;
     };
     UiMock.prototype.getViewPortHeight = function () {
-        throw new Error(("getViewPortHeight not implemented"));
+        return this.viewPortSize.height;
     };
     UiMock.prototype.getViewPortWidth = function () {
-        throw new Error(("getViewPortWidth not implemented"));
+        return this.viewPortSize.width;
     };
-    UiMock.prototype.refreshRibbon = function () {
-        throw new Error(("refreshRibbon not implemented"));
+    UiMock.prototype.refreshRibbon = function (refreshAll) {
+        this.refreshRibbonCalls.push(refreshAll);
     };
     UiMock.prototype.setFormEntityName = function (arg) {
-        throw new Error(("setFormEntityName not implemented"));
+        this.formEntityName = arg;
     };
     UiMock.prototype.addLoaded = function (handler) {
         this.loadedHandlers.push(handler);

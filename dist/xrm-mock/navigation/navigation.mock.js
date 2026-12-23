@@ -19,7 +19,6 @@ var NavigationStaticMock = /** @class */ (function () {
             openErrorDialog: new mockresponse_1.MockResponse(),
             openForm: new mockresponse_1.MockResponse(),
         };
-        this.returnValueNotImplemented = "Return value not implemented!";
         this.alertDialogCalls = [];
         this.confirmDialogCalls = [];
         this.errorDialogCalls = [];
@@ -31,7 +30,16 @@ var NavigationStaticMock = /** @class */ (function () {
     }
     NavigationStaticMock.prototype.navigateTo = function (pageInput, navigationOptions) {
         var _this = this;
-        return respond(this.responses.navigateTo, function () { return _this.navigateToCalls.push({ pageInput: pageInput, navigationOptions: navigationOptions }); }, this.returnValueNotImplemented);
+        var defaultValue = undefined;
+        if ((navigationOptions === null || navigationOptions === void 0 ? void 0 : navigationOptions.target) === 2) {
+            if (pageInput.pageType === "entityrecord" && !pageInput.entityId) {
+                defaultValue = { savedEntityReference: [] };
+            }
+            else if (pageInput.pageType === "generative") {
+                defaultValue = { returnValue: undefined };
+            }
+        }
+        return respond(this.responses.navigateTo, function () { return _this.navigateToCalls.push({ pageInput: pageInput, navigationOptions: navigationOptions }); }, defaultValue);
     };
     NavigationStaticMock.prototype.openAlertDialog = function (alertStrings, alertOptions) {
         var _this = this;
@@ -43,14 +51,15 @@ var NavigationStaticMock = /** @class */ (function () {
     };
     NavigationStaticMock.prototype.openErrorDialog = function (errorOptions) {
         var _this = this;
-        return respond(this.responses.openErrorDialog, function () { return _this.errorDialogCalls.push({ errorOptions: errorOptions }); }, this.returnValueNotImplemented);
+        return respond(this.responses.openErrorDialog, function () { return _this.errorDialogCalls.push({ errorOptions: errorOptions }); }, undefined);
     };
     NavigationStaticMock.prototype.openFile = function (file, openFileOptions) {
         this.fileDialogCalls.push({ file: file, openFileOptions: openFileOptions });
     };
     NavigationStaticMock.prototype.openForm = function (entityFormOptions, formParameters) {
         var _this = this;
-        return respond(this.responses.openForm, function () { return _this.formCalls.push({ entityFormOptions: entityFormOptions, formParameters: formParameters }); }, this.returnValueNotImplemented);
+        var defaultValue = entityFormOptions.useQuickCreateForm ? { savedEntityReference: [] } : undefined;
+        return respond(this.responses.openForm, function () { return _this.formCalls.push({ entityFormOptions: entityFormOptions, formParameters: formParameters }); }, defaultValue);
     };
     NavigationStaticMock.prototype.openUrl = function (url, openUrlOptions) {
         this.urlCalls.push({ url: url, openUrlOptions: openUrlOptions });

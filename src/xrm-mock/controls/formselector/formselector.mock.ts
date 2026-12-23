@@ -9,12 +9,8 @@ export class FormSelectorMock implements Xrm.Controls.FormSelector {
     }
 
     public getCurrentItem(): Xrm.Controls.FormItem {
-        let currentItem: Xrm.Controls.FormItem;
-
-        if (this.items.itemCollection && this.items.itemCollection.length) {
-            currentItem = this.items.itemCollection.filter((i) => i.currentItem)[0] || null;
-        }
-
-        return currentItem;
+        // The upstream interface omits the documented null result for zero/one forms.
+        if (this.items.getLength() < 2) return null;
+        return this.items.get().filter((item) => item.currentItem)[0] || null;
     }
 }

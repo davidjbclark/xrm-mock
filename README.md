@@ -155,6 +155,34 @@ it("keeps the form open when the user cancels", async () => {
 
 `Navigation.responses` covers `openAlertDialog`, `openConfirmDialog`, `openErrorDialog`, `openForm` and `navigateTo`. Confirmations default to `{ confirmed: true }`.
 
+Unconfigured `openForm` and `navigateTo` calls no longer return the placeholder string
+`"Return value not implemented!"`. Main forms and inline navigation complete with
+`undefined`, as do ordinary dialogs and `openErrorDialog`. Quick-create `openForm`
+and create-mode entity-record dialogs return `{ savedEntityReference: [] }`:
+no record is created or saved. Configure `Navigation.responses.openForm` or
+`Navigation.responses.navigateTo` with saved references to simulate a successful
+save. Generative-page dialogs default to `{ returnValue: undefined }` and accept
+configured page outputs. Await these promises before inspecting their call history,
+including failed calls. The mock deterministically completes main-form `openForm`
+promises; the real client's success callback only fires after a quick-create save.
+
+The form UI has an empty `navigation.items` collection by default. Pass an
+`Xrm.Controls.Navigation` object in `initialise({ ui: { navigation } })` to seed
+items; its identity and item behavior are preserved. The UI fixture also accepts
+`viewPortHeight`, `viewPortWidth` (both default to zero), and an optional `formType`
+override. Otherwise `getFormType()` uses the flagged current form or the only form,
+then `Undefined` (0). `formSelector.getCurrentItem()` returns null for zero or one
+form, and for multiple forms without a flagged current item. Guard that result:
+upstream Xrm declarations omit the documented null case. Form visibility remains
+independent of selection.
+
+For assertions, cast `XrmMockGenerator.getFormContext().ui` to the exported `UiMock`.
+`closeCalls` counts `close()` calls, `refreshRibbonCalls` records each optional
+boolean exactly as supplied, and `formEntityName` exposes the last label passed to
+`setFormEntityName`. Each `FormItemMock` has a `navigateCalls` counter. These commands
+record intent without navigating, saving or changing selection. A fresh
+initialisation has independent UI state and history.
+
 For all response helpers in this guide, `resolvesOnce(value)` and `rejectsOnce(error)` queue outcomes in order. After the queue empties, `resolves(value)` or `rejects(error)` supplies the persistent outcome. Call `reset()` on a response to clear it. Calling `initialise()` starts a fresh form with new responses and call histories.
 
 ## Choose lookup results and check progress

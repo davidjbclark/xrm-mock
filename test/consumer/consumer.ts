@@ -2,7 +2,7 @@
 import {
     ClientContextMock, ContextMock, EncodingMock, OrganizationSettingsMock, UserSettingsMock, WindowMock,
     ExecuteResponseMock, ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock,
-    StringAttributeMock, StringControlMock, UtilityMock, WebApiOfflineMock,
+    FormItemMock, StringAttributeMock, StringControlMock, UiMock, UtilityMock, WebApiOfflineMock,
     XrmMockGenerator,
 } from "xrm-mock";
 import { LookupAttributeMock } from "xrm-mock/dist/xrm-mock/attributes/lookupattribute/lookupattribute.mock";
@@ -23,6 +23,22 @@ for (const encoding of [mock.Encoding, new EncodingMock()] as Xrm.Encoding[]) {
         || encoding.htmlDecode(html) !== "&<>\"' café 日本語 😀") {
         throw new Error("Expected Node-compatible HTML and XML encoding through both public APIs");
     }
+}
+const commandUi = new UiMock({ viewPortHeight: 720, viewPortWidth: 1280, formType: 2 });
+const typedUi: Xrm.Ui = commandUi;
+typedUi.refreshRibbon(true);
+typedUi.close();
+typedUi.setFormEntityName("Customer");
+const closeCount: number = commandUi.closeCalls;
+const ribbonInputs: (boolean | undefined)[] = commandUi.refreshRibbonCalls;
+const formLabel: string = commandUi.formEntityName;
+const commandForm = new FormItemMock({ id: "commands", label: "Commands" });
+const typedFormItem: Xrm.Controls.FormItem = commandForm;
+typedFormItem.navigate();
+const navigationCount: number = commandForm.navigateCalls;
+if (closeCount !== 1 || ribbonInputs[0] !== true || formLabel !== "Customer" || navigationCount !== 1
+    || typedUi.getViewPortHeight() !== 720 || typedUi.getViewPortWidth() !== 1280 || typedUi.getFormType() !== 2) {
+    throw new Error("Expected observable, typed UI commands and fixtures");
 }
 const globalClient = new ClientContextMock("Mobile", "Offline", { formFactor: 3, networkAvailable: true });
 const globalUser = new UserSettingsMock({
