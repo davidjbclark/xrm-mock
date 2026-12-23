@@ -29,9 +29,9 @@ describe("Column ownership and control event data", () => {
     });
 
     it("seeds independent create, read and update privileges without sharing defaults", () => {
-        const column = XrmMockGenerator.Attribute.createString(Object.assign({ name: "secured" }, {
+        const column = XrmMockGenerator.Attribute.createString({ name: "secured",
             userPrivilege: { canCreate: false, canRead: true, canUpdate: false },
-        }));
+        });
         const other = XrmMockGenerator.Attribute.createNumber("other");
         expect(column.getUserPrivilege()).toEqual({ canCreate: false, canRead: true, canUpdate: false });
         expect(other.getUserPrivilege()).toEqual({ canCreate: true, canRead: true, canUpdate: true });
@@ -41,9 +41,9 @@ describe("Column ownership and control event data", () => {
     });
 
     it("reads changed named outputs in a handler while preserving other controls and removed handlers", () => {
-        const column = XrmMockGenerator.Attribute.createString({ name: "name" }, [
-            Object.assign({ name: "body" }, { outputs: { score: { value: 0 } } }),
-            Object.assign({ name: "header" }, { outputs: { score: { value: 99 } } }),
+        const column = XrmMockGenerator.Attribute.createString({ name: "name", value: null }, [
+            { name: "body", outputs: { score: { value: 0 } } },
+            { name: "header", outputs: { score: { value: 99 } } },
         ]);
         const [body, header] = column.controls.get();
         const seen: unknown[] = [];
@@ -89,7 +89,7 @@ describe("Column ownership and control event data", () => {
                 seen.push(context.getEventSource() as Xrm.Controls.Control);
                 control.addCustomFilter(control.getName(), "account");
             });
-            (control.firePreSearch as (context?: Xrm.Events.EventContext) => void)();
+            control.firePreSearch();
         }
         expect(seen).toEqual(column.controls.get());
         expect(column.controls.get(0).filters).toEqual([{ filter: "body", entityLogicalName: "account" }]);
@@ -118,7 +118,7 @@ describe("Column ownership and control event data", () => {
             context.setSharedVariable("filter", "active");
         });
         control.addPreSearch(context => { expect(context.getSharedVariable("filter")).toBe("active"); });
-        const fire = control.firePreSearch as (context?: Xrm.Events.EventContext) => void;
+        const fire = control.firePreSearch;
         fire.call(control);
         fire.call(control);
         expect(before).toEqual([undefined, undefined]);
@@ -140,7 +140,8 @@ describe("Column ownership and control event data", () => {
         });
         control.addOnLookupTagClick(context => { seen.push(context.getEventArgs().isDefaultPrevented()); });
         control.removeOnLookupTagClick(removed);
-        const fire = control.fireOnLookupTagClick as (context?: Xrm.Events.LookupTagClickEventContext) => Xrm.Events.LookupTagClickEventContext;
+        const fire = control.fireOnLookupTagClick;
+        XrmMockGenerator.initialise();
         const event = fire.call(control);
         expect(event.getEventArgs().isDefaultPrevented()).toBe(true);
         fire.call(control);
@@ -158,7 +159,7 @@ describe("Column ownership and control event data", () => {
                 expect(context.getEventArgs().isDefaultPrevented()).toBe(false);
                 context.getEventArgs().preventDefault();
             });
-            const fire = control.fireOnLookupTagClick as unknown as (tag: Xrm.TagValue) => Xrm.Events.LookupTagClickEventContext;
+            const fire = control.fireOnLookupTagClick;
             const event = fire.call(control, { id: String(index), entityType: "account", fieldName: "customer" });
             expect(event.getEventArgs().isDefaultPrevented()).toBe(true);
         });
@@ -182,7 +183,7 @@ describe("Column ownership and control event data", () => {
 
     it("reports a missing tag clearly when an empty lookup is clicked", () => {
         const control: LookupControlMock = XrmMockGenerator.Attribute.createLookup("customer").controls.get(0);
-        expect(() => (control.fireOnLookupTagClick as (context?: Xrm.Events.LookupTagClickEventContext) => void)())
+        expect(() => control.fireOnLookupTagClick())
             .toThrow("No lookup tag value was supplied or selected.");
     });
 });

@@ -4,6 +4,7 @@ import { ControlMock, IAttControlComponents, IControlComponents } from "../contr
 export declare class StandardControlMock<TControl extends StandardControlMock<TControl, TAttribute, TValue>, TAttribute extends AttributeMock<TControl, TAttribute, TValue>, TValue extends AttributeReturnType> extends ControlMock implements Xrm.Controls.StandardControl {
     disabled: boolean;
     attribute: TAttribute;
+    outputs: ReturnType<Xrm.Controls.StandardControl["getOutputs"]>;
     protected outChangedEventHandlers: Xrm.Events.ContextSensitiveHandler[];
     protected uiStandardElement: Xrm.Controls.UiStandardElement;
     protected uiFocusable: Xrm.Controls.UiFocusable;
@@ -26,9 +27,7 @@ export declare class StandardControlMock<TControl extends StandardControlMock<TC
     getVisible(): boolean;
     setVisible(visible: boolean): void;
     setFocus(): void;
-    getOutputs(): {
-        [index: string]: Xrm.Controls.FieldControlOutput;
-    };
+    getOutputs(): ReturnType<Xrm.Controls.StandardControl["getOutputs"]>;
     addOnOutputChange(handler: Xrm.Events.ContextSensitiveHandler): void;
     fireOnOutputChange(): void;
     removeOnOutputChange(handler: Xrm.Events.ContextSensitiveHandler): void;
@@ -42,4 +41,5 @@ export interface IAttStandardControlComponents<TControl extends StandardControlM
     label?: string;
     visible?: boolean;
     hasFocus?: boolean;
+    outputs?: ReturnType<Xrm.Controls.StandardControl["getOutputs"]>;
 }

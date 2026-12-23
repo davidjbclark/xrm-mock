@@ -36,6 +36,7 @@ var uistandardelement_mock_1 = require("../uistandardelement/uistandardelement.m
 var StandardControlMock = /** @class */ (function (_super) {
     __extends(StandardControlMock, _super);
     function StandardControlMock(components) {
+        var _a;
         var _this = _super.call(this, components) || this;
         _this.disabled = components.disabled || false;
         _this.uiStandardElement = uistandardelement_mock_1.UiStandardElementMock.create(components.label || _this.name, components.visible);
@@ -46,6 +47,7 @@ var StandardControlMock = /** @class */ (function (_super) {
         }
         _this.notifications = [];
         _this.outChangedEventHandlers = [];
+        _this.outputs = (_a = components.outputs) !== null && _a !== void 0 ? _a : {};
         return _this;
     }
     StandardControlMock.prototype.addNotification = function (notification) {
@@ -129,7 +131,7 @@ var StandardControlMock = /** @class */ (function (_super) {
         this.uiFocusable.setFocus();
     };
     StandardControlMock.prototype.getOutputs = function () {
-        throw new Error("Method not implemented.");
+        return this.outputs;
     };
     StandardControlMock.prototype.addOnOutputChange = function (handler) {
         this.outChangedEventHandlers.push(handler);

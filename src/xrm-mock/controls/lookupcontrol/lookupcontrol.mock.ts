@@ -1,4 +1,7 @@
 import { LookupAttributeMock } from "../../attributes/lookupattribute/lookupattribute.mock";
+import { EventContextMock } from "../../events/eventcontext/eventcontext.mock";
+import { EventContextWithEventArgsMock } from "../../events/eventcontextwitheventargs.mock";
+import { createEvent } from "../../formcontext/formcontext.mock";
 import {
     IAttStandardControlComponents,
     IStandardControlComponents,
@@ -67,13 +70,34 @@ export class LookupControlMock extends StandardControlMock<LookupControlMock,
         });
     }
 
-    public fireOnLookupTagClick(context: Xrm.Events.LookupTagClickEventContext): void {
+    public fireOnLookupTagClick(context?: Xrm.Events.LookupTagClickEventContext): Xrm.Events.LookupTagClickEventContext;
+    public fireOnLookupTagClick(tag: Xrm.TagValue): Xrm.Events.LookupTagClickEventContext;
+    public fireOnLookupTagClick(contextOrTag?: Xrm.Events.LookupTagClickEventContext | Xrm.TagValue): Xrm.Events.LookupTagClickEventContext {
+        let context: Xrm.Events.LookupTagClickEventContext;
+        if (contextOrTag && !("id" in contextOrTag)) {
+            context = contextOrTag;
+        } else {
+            const selected = this.attribute?.getValue()?.[0];
+            const tag = contextOrTag && "id" in contextOrTag ? contextOrTag
+                : selected && { ...selected, fieldName: this.attribute.getName() };
+            if (!tag) throw new Error("No lookup tag value was supplied or selected.");
+            let prevented = false;
+            context = new EventContextWithEventArgsMock<Xrm.Events.LookupTagClickEventArguments>({
+                ...createEvent(this),
+                eventArgs: {
+                    getTagValue: () => tag,
+                    preventDefault: () => { prevented = true; },
+                    isDefaultPrevented: () => prevented,
+                },
+            });
+        }
         for (const handler of this.onLookupTagHandlers) {
             handler(context);
         }
+        return context;
     }
 
-    public firePreSearch(context: Xrm.Events.EventContext): void {
+    public firePreSearch(context: Xrm.Events.EventContext = new EventContextMock(createEvent(this))): void {
         for (const handler of this.preSearchHandlers) {
             handler(context);
         }
@@ -131,7 +155,7 @@ export interface IAttLookupControlComponents
     entityTypes?: string[];
     filters?: ILookupFilter[];
     views?: ILookupView[];
-    onLookupTagHandlers?: Xrm.Events.ContextSensitiveHandler[];
+    onLookupTagHandlers?: Xrm.Events.LookupTagClickHandler[];
     preSearchHandlers?: Xrm.Events.ContextSensitiveHandler[];
 }
 

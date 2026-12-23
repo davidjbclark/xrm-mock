@@ -24,6 +24,10 @@ if (parentEntity !== mock.Page.data.entity || privileges.canCreate || !privilege
 }
 const tagColumn = XrmMockGenerator.Attribute.createLookup("tagColumn", { id: "1", entityType: "account", name: "Acme" });
 const tagControl = tagColumn.controls.get(0);
+XrmMockGenerator.Control.createLookup({
+    name: "seededTagControl", attribute: tagColumn,
+    onLookupTagHandlers: [event => { event.getEventArgs().preventDefault(); }],
+});
 tagControl.firePreSearch();
 tagControl.addOnLookupTagClick(event => { event.getEventArgs().preventDefault(); });
 const tagEvent: Xrm.Events.LookupTagClickEventContext = tagControl.fireOnLookupTagClick();

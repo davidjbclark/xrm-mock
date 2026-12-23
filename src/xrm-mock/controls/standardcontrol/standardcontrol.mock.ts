@@ -13,6 +13,7 @@ export class StandardControlMock<TControl extends StandardControlMock<TControl, 
     implements Xrm.Controls.StandardControl {
     public disabled: boolean;
     public attribute: TAttribute;
+    public outputs: ReturnType<Xrm.Controls.StandardControl["getOutputs"]>;
     protected outChangedEventHandlers: Xrm.Events.ContextSensitiveHandler[];
     protected uiStandardElement: Xrm.Controls.UiStandardElement;
     protected uiFocusable: Xrm.Controls.UiFocusable;
@@ -30,6 +31,7 @@ export class StandardControlMock<TControl extends StandardControlMock<TControl, 
         }
         this.notifications = [];
         this.outChangedEventHandlers = [];
+        this.outputs = components.outputs ?? {};
     }
 
     public addNotification(notification: Xrm.Controls.AddControlNotificationOptions): boolean {
@@ -125,8 +127,8 @@ export class StandardControlMock<TControl extends StandardControlMock<TControl, 
         this.uiFocusable.setFocus();
     }
 
-    getOutputs(): { [index: string]: Xrm.Controls.FieldControlOutput; } {
-        throw new Error("Method not implemented.");
+    public getOutputs(): ReturnType<Xrm.Controls.StandardControl["getOutputs"]> {
+        return this.outputs;
     }
 
     public addOnOutputChange(handler: Xrm.Events.ContextSensitiveHandler): void {
@@ -165,4 +167,5 @@ export interface IAttStandardControlComponents<TControl extends StandardControlM
     label?: string;
     visible?: boolean;
     hasFocus?: boolean;
+    outputs?: ReturnType<Xrm.Controls.StandardControl["getOutputs"]>;
 }

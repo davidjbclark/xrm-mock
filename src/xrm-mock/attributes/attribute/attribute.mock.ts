@@ -93,6 +93,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
     public value: TValue;
     public format: Xrm.Attributes.AttributeFormat;
     public eventHandlers: Xrm.Events.ContextSensitiveHandler[];
+    public userPrivilege: Xrm.Privilege;
 
     public constructor(components: IAttributeComponents<TControl, TAttribute, TValue>) {
         captureForm(this);
@@ -119,6 +120,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
         this.submitMode = components.submitMode || "dirty";
         this.controls = components.controls || new ItemCollectionMock<TControl>();
         this.eventHandlers = components.eventHandlers || [] as Xrm.Events.ContextSensitiveHandler[];
+        this.userPrivilege = components.userPrivilege ?? { canCreate: true, canRead: true, canUpdate: true };
     }
 
     public addOnChange(handler: Xrm.Events.ContextSensitiveHandler): void {
@@ -151,7 +153,9 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
     }
 
     public getParent(): Xrm.Entity {
-        throw new Error("getParent not implemented");
+        const form = createEvent(this).formContext;
+        if (!form) throw new Error("Attribute is not bound to a form.");
+        return form.data.entity;
     }
 
     public getRequiredLevel(): Xrm.Attributes.RequirementLevel {
@@ -163,7 +167,7 @@ export class AttributeMock<TControl extends StandardControlMock<TControl, TAttri
     }
 
     public getUserPrivilege(): Xrm.Privilege {
-        throw new Error("getUserPrivilege not implemented");
+        return this.userPrivilege;
     }
 
     public removeOnChange(handler: Xrm.Events.ContextSensitiveHandler): void {
@@ -222,5 +226,6 @@ export interface IAttributeComponents<
     name: string;
     requiredLevel?: Xrm.Attributes.RequirementLevel;
     submitMode?: Xrm.SubmitMode;
+    userPrivilege?: Xrm.Privilege;
     value?: TValue | null;
 }
