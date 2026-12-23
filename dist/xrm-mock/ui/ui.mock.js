@@ -49,7 +49,7 @@ var UiMock = /** @class */ (function () {
         }
         else {
             if (this.formNotifications && this.formNotifications.length) {
-                this.formNotifications.push({ message: message, level: level, uniqueId: uniqueId });
+                this.formNotifications.unshift({ message: message, level: level, uniqueId: uniqueId });
             }
             else {
                 this.formNotifications = [{ message: message, level: level, uniqueId: uniqueId }];

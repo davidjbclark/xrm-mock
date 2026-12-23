@@ -12,7 +12,7 @@ const form: Xrm.FormContext = XrmMockGenerator.getFormContext();
 form.ui.setFormNotification("First", "INFO", "one");
 form.ui.setFormNotification("Second", "WARNING", "two");
 const secondLevel: Xrm.FormNotificationLevel = XrmMockGenerator.getFormNotifications()[1].level;
-if (secondLevel !== "WARNING") throw new Error("Expected the second notification");
+if (secondLevel !== "INFO") throw new Error("Expected the older notification second");
 form.ui.clearFormNotification("one");
 form.ui.clearFormNotification("two");
 

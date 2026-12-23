@@ -59,7 +59,7 @@ export class UiMock implements Xrm.Ui {
             return false;
         } else {
             if (this.formNotifications && this.formNotifications.length) {
-                this.formNotifications.push({ message, level, uniqueId });
+                this.formNotifications.unshift({ message, level, uniqueId });
             } else {
                 this.formNotifications = [{ message, level, uniqueId }];
             }
