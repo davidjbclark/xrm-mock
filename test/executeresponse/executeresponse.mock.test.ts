@@ -22,38 +22,38 @@ describe("ExecuteResponse Mock", () => {
         expect(response.bodyUsed).toBe(true);
         expect(copy.bodyUsed).toBe(false);
         expect(await copy.text()).toBe('{"name":"Café"}');
-        await expect(response.text()).rejects.toBeInstanceOf(TypeError);
-        expect(() => response.clone()).toThrow(TypeError);
+        await expect(response.text()).rejects.toMatchObject({ name: "TypeError" });
+        expect(() => response.clone()).toThrow(expect.objectContaining({ name: "TypeError" }));
     });
 
     it("rejects malformed JSON asynchronously and consumes its body", async () => {
         const response = withBody("not json");
-        await expect(response.json()).rejects.toBeInstanceOf(SyntaxError);
+        await expect(response.json()).rejects.toMatchObject({ name: "SyntaxError" });
         expect(response.bodyUsed).toBe(true);
-        await expect(response.json()).rejects.toBeInstanceOf(TypeError);
+        await expect(response.json()).rejects.toMatchObject({ name: "TypeError" });
     });
 
     it("distinguishes absent bodies from an empty stream", async () => {
         expect(executeResponse.body).toBeNull();
         expect(await executeResponse.text()).toBe("");
         expect(executeResponse.bodyUsed).toBe(false);
-        await expect(executeResponse.json()).rejects.toBeInstanceOf(SyntaxError);
+        await expect(executeResponse.json()).rejects.toMatchObject({ name: "SyntaxError" });
         expect(await executeResponse.clone().text()).toBe("");
         const empty = withBody("");
         expect(await empty.text()).toBe("");
         expect(empty.bodyUsed).toBe(true);
-        await expect(empty.text()).rejects.toBeInstanceOf(TypeError);
+        await expect(empty.text()).rejects.toMatchObject({ name: "TypeError" });
     });
 
     it("shares consumption between streams and body readers", async () => {
         const response = withBody("stream");
         const reader = response.body.getReader();
-        await expect(response.text()).rejects.toBeInstanceOf(TypeError);
-        expect(() => response.clone()).toThrow(TypeError);
+        await expect(response.text()).rejects.toMatchObject({ name: "TypeError" });
+        expect(() => response.clone()).toThrow(expect.objectContaining({ name: "TypeError" }));
         expect((await reader.read()).value).toEqual(new TextEncoder().encode("stream"));
         reader.releaseLock();
         expect(response.bodyUsed).toBe(true);
-        await expect(response.text()).rejects.toBeInstanceOf(TypeError);
+        await expect(response.text()).rejects.toMatchObject({ name: "TypeError" });
     });
 
     it("reads byte buffers, blobs and URL-encoded and multipart forms", async () => {
@@ -69,11 +69,11 @@ describe("ExecuteResponse Mock", () => {
         const form = await urlEncoded.formData();
         expect(form.get("name")).toBe("Café");
         expect(form.getAll("tag")).toEqual(["a", "b"]);
-        await expect(urlEncoded.text()).rejects.toBeInstanceOf(TypeError);
+        await expect(urlEncoded.text()).rejects.toMatchObject({ name: "TypeError" });
         const multipart = withBody("--test\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\nAlex\r\n--test--\r\n",
             new Headers({ "content-type": "multipart/form-data; boundary=test" }));
         expect((await multipart.formData()).get("name")).toBe("Alex");
-        await expect(withBody("unsupported").formData()).rejects.toBeInstanceOf(TypeError);
+        await expect(withBody("unsupported").formData()).rejects.toMatchObject({ name: "TypeError" });
     });
 
     it("clones configured response metadata without sharing mutable headers", async () => {
@@ -94,7 +94,7 @@ describe("ExecuteResponse Mock", () => {
 
     it("rejects readers and cloning on an explicitly consumed fixture", async () => {
         const response = new ExecuteResponseMock({ bodyUsed: true });
-        await expect(response.text()).rejects.toBeInstanceOf(TypeError);
-        expect(() => response.clone()).toThrow(TypeError);
+        await expect(response.text()).rejects.toMatchObject({ name: "TypeError" });
+        expect(() => response.clone()).toThrow(expect.objectContaining({ name: "TypeError" }));
     });
 });
