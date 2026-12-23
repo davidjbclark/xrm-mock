@@ -119,7 +119,11 @@ var StandardControlMock = /** @class */ (function (_super) {
         return this.uiStandardElement.getVisible();
     };
     StandardControlMock.prototype.setVisible = function (visible) {
+        var _a;
+        var wasVisible = this.getVisible();
         this.uiStandardElement.setVisible(visible);
+        if (visible && !wasVisible)
+            (_a = this.parent) === null || _a === void 0 ? void 0 : _a.setVisible(true);
     };
     StandardControlMock.prototype.setFocus = function () {
         this.uiFocusable.setFocus();

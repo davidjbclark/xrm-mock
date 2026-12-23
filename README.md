@@ -269,6 +269,14 @@ Use `attribute.isValid()` for one column and `form.data.entity.isValid()` for al
 - `control.setNotification(message, id)` and `control.addNotification(...)` with level `ERROR` block saving until you clear each error with `control.clearNotification(id)`. A `RECOMMENDATION` allows saving.
 - Legacy `form.data.entity.save()` checks the owning form, including non-table attributes. An invalid save returns synchronously without firing PostSave.
 
+## Test tab state and visibility
+
+`tab.setDisplayState("collapsed")` and `tab.setDisplayState("expanded")` raise TabStateChange after the state changes. Assigning the current state again does not dispatch. Handlers run in registration order with the tab as the event source and its original form as the form context, including after another `initialise()` call.
+
+Tabs returned by `XrmMockGenerator.Tab.createTab()` also expose `getContentType()` and `setContentType("singleComponent")`. The default content mode is `cardSections`; changing content mode leaves display state unchanged. These methods and the tab event source are supported at runtime even though current `@types/xrm` declarations omit them.
+
+A tab with sections is hidden when all its sections are hidden. `tab.setVisible(false)` hides it independently of section flags. Showing a previously hidden bound control reveals its parent section and preserves sibling visibility.
+
 ## Compatibility and scope
 
 - Existing scripts using `Xrm.Page` still work. The legacy page and the form context share the same data and UI. New scripts should use the execution context.

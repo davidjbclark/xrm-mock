@@ -9,6 +9,15 @@ const mock = XrmMockGenerator.initialise();
 const xrm: Xrm.XrmStatic = mock;
 const context: Xrm.Events.EventContext = XrmMockGenerator.getEventContext();
 const form: Xrm.FormContext = XrmMockGenerator.getFormContext();
+const contentTab = XrmMockGenerator.Tab.createTab("content", "Content", true);
+if (contentTab.getContentType() !== "cardSections") throw new Error("Expected the default tab content mode");
+contentTab.setContentType("singleComponent");
+contentTab.setDisplayState("collapsed");
+if (contentTab.getContentType() !== "singleComponent") throw new Error("Expected an independent tab content mode");
+contentTab.setContentType("cardSections");
+if (contentTab.getContentType() !== "cardSections" || contentTab.getDisplayState() !== "collapsed") {
+    throw new Error("Expected content and display state to remain independent");
+}
 form.ui.setFormNotification("First", "INFO", "one");
 form.ui.setFormNotification("Second", "WARNING", "two");
 const secondLevel: Xrm.FormNotificationLevel = XrmMockGenerator.getFormNotifications()[1].level;
