@@ -42,3 +42,7 @@ Re-read #143 and architecture, TypeScript style and verification guidance: state
 stays in mocks, generator wiring is per initialisation, there are no runtime
 dependencies, async work uses XrmPromiseMock, and injected Panel APIs are preserved.
 The scoped additive support warrants a minor version bump.
+The isolated packed install compiles and runs the strict consumer and checks all
+155 embedded maps, deep imports and CommonJS/AMD loading. Additional installed
+smoke checks exercise the full lifecycle, exact history and README example in
+both module formats. No acceptance criterion remains unverified locally.
