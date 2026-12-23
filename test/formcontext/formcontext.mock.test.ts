@@ -47,6 +47,11 @@ describe.each(["formContext", "Xrm.Page"])("%s", (api) => {
             expect(formContext.getAttribute("doesntexist")).toBeNull();
         });
 
+        it("returns null for an out-of-range attribute index", () => {
+            expect(formContext.getAttribute(-1)).toBeNull();
+            expect(formContext.getAttribute(3)).toBeNull();
+        });
+
         it("by delegate", () => {
             expect(formContext.getAttribute((a) => a.getAttributeType() === "string").length).toBe(3);
             expect(formContext.getAttribute((a) => a.getName() === "firstname").length).toBe(1);
@@ -79,7 +84,13 @@ describe.each(["formContext", "Xrm.Page"])("%s", (api) => {
         });
 
         it("should get by index", () => {
-            expect(formContext.getControl(0)).toBeDefined();
+            expect(formContext.getControl(0)).toBe(formContext.getControl("lastname"));
+        });
+
+        it("returns null for missing control names and out-of-range indices", () => {
+            expect(formContext.getControl("doesntexist")).toBeNull();
+            expect(formContext.getControl(-1)).toBeNull();
+            expect(formContext.getControl(2)).toBeNull();
         });
 
         it("should return Bloggs for the control's bound attribute value", () => {
