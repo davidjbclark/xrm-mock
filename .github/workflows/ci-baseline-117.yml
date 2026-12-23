@@ -1,0 +1,53 @@
+name: CI baseline for issue 117
+
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - node: 22
+            typescript: 4.9.5
+            xrm: 9.0.85
+          - node: 24
+            typescript: 5.9.3
+            xrm: 9.0.99
+          - node: 26
+            typescript: latest
+            xrm: latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run tsc && npm run buildOne && npm run lint && npm run test:check && npm run test:types && npm test -- --json --outputFile=jest-results.json
+      - name: Check the complete generated distribution
+        run: npm run check:dist
+      - name: Test the npm package in an isolated consumer
+        id: package
+        run: |
+          package=$(npm pack --ignore-scripts --silent)
+          echo "tarball=$package" >> "$GITHUB_OUTPUT"
+          consumer=$(mktemp -d)
+          cp test/consumer/consumer.ts "$consumer/"
+          cd "$consumer"
+          npm install --ignore-scripts "$GITHUB_WORKSPACE/$package" typescript@${{ matrix.typescript }} @types/xrm@${{ matrix.xrm }}
+          ./node_modules/.bin/tsc --strict --target es2020 --module node16 consumer.ts
+          node consumer.js
+          node "$GITHUB_WORKSPACE/scripts/check-package.mjs" node_modules/xrm-mock
+      - name: Keep baseline functional results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: baseline-jest-results-node-${{ matrix.node }}
+          path: jest-results.json
+          if-no-files-found: error
+          retention-days: 7

@@ -22,6 +22,7 @@
   ],
   "scripts": {
     "build": "npm run tsc && npm run buildOne && npm run lint && npm run test:check && npm run test:types && npm test",
+    "build:ci": "npm run tsc && npm run buildOne && npm run test:check && npm run test:types",
     "buildOne": "tsc --outFile ./build/index.js --module amd",
     "lint": "eslint src test scripts",
     "check:dist": "node scripts/check-dist.mjs",

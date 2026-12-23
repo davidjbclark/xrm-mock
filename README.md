@@ -321,6 +321,8 @@ Follow the [test-first workflow](AGENTS.md) for features and fixes. In [OpenCode
 | --- | --- |
 | `npm run build` | Build CommonJS and AMD output, lint, type-check source, tests and the strict consumer, and run tests with coverage |
 | `npm run test-no-cover` | Run the Jest suite without coverage |
+| `npm run test-no-cover -- --runTestsByPath test/xrm-mock-generator/attribute.test.ts` | Run one test file using the Jest cache |
+| `npm run test-no-cover -- --watch --runTestsByPath test/xrm-mock-generator/attribute.test.ts` | Watch one test file and rerun affected tests |
 | `npm run test-no-cover -- --randomize --seed=31` | Check for order-dependent tests with a repeatable shuffle |
 | `npm test` | Run Jest with coverage |
 | `npm run lint` | Check sources, tests and build scripts with ESLint |
@@ -332,6 +334,10 @@ Follow the [test-first workflow](AGENTS.md) for features and fixes. In [OpenCode
 Include regenerated `dist` files when changing the library. CI also installs the npm tarball in separate projects with older and current Xrm typings. Please include a minimal reproduction and your TypeScript and `@types/xrm` versions when [reporting issues](https://github.com/davidjbclark/xrm-mock/issues).
 
 Run `npm run build` before `npm run check:dist`. The check detects extra, missing and outdated files, including outputs left behind by deleted sources and new outputs omitted from Git. Source maps embed their TypeScript sources, so installed CommonJS and AMD packages can be debugged without the repository. See the [distribution decision](.constitution/distribution.md) for size measurements and why generated files remain tracked.
+
+The VS Code **Debug Tests** launch runs the active test file in band with the Jest cache enabled. Jest transforms the TypeScript, so a source build is not needed for focused runs. Tests that inspect `dist` or the AMD bundle still need `npm run build` first.
+
+CI runs all functional tests on Node 22, 24 and 26. Node 24 collects coverage, runs ESLint and shuffles with seed 31; the other versions run without coverage. Every version still builds both module formats, checks source and consumer types, checks the complete generated distribution and tests an isolated installed tarball. `npm run build:ci` performs compilation and type checks; CI schedules tests and lint separately. The full local `npm run build` retains coverage and lint. Each CI job retains its Jest JSON results for seven days so test names and counts can be compared across versions.
 
 Source and Jest tests share `noImplicitAny`. See the [strict-checking migration plan](.constitution/type-checking.md) for the remaining work and public declaration guidance.
 

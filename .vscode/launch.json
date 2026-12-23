@@ -12,10 +12,9 @@
             "args": [
                 "--runInBand",
                 "--verbose",
-                "-i",
-                "--no-cache"
+                "--runTestsByPath",
+                "${file}"
             ],
-            "preLaunchTask": "npm: tsc",
             "runtimeArgs": [
                 "--inspect=127.0.0.1:5858"
             ],
