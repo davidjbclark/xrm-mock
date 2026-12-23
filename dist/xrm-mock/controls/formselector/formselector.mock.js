@@ -6,11 +6,10 @@ var FormSelectorMock = /** @class */ (function () {
         this.items = items;
     }
     FormSelectorMock.prototype.getCurrentItem = function () {
-        var currentItem;
-        if (this.items.itemCollection && this.items.itemCollection.length) {
-            currentItem = this.items.itemCollection.filter(function (i) { return i.currentItem; })[0] || null;
-        }
-        return currentItem;
+        // The upstream interface omits the documented null result for zero/one forms.
+        if (this.items.getLength() < 2)
+            return null;
+        return this.items.get().filter(function (item) { return item.currentItem; })[0] || null;
     };
     return FormSelectorMock;
 }());
