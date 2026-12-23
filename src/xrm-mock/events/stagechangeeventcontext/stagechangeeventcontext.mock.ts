@@ -1,9 +1,8 @@
-export class StageChangeEventContextMock implements Xrm.Events.StageChangeEventContext {
-  private eventContext: Xrm.Events.EventContext;
+import { StageChangeEventArgumentsMock } from "../stagechangeeventarguments/stagechangeeventarguments.mock";
 
-  constructor(eventContext: Xrm.Events.EventContext) {
-    this.eventContext = eventContext;
-  }
+export class StageChangeEventContextMock implements Xrm.Events.StageChangeEventContext {
+  constructor(private readonly eventContext: Xrm.Events.EventContext,
+              private readonly eventArgs: Xrm.Events.StageChangeEventArguments = new StageChangeEventArgumentsMock()) {}
 
   public getContext(): Xrm.GlobalContext {
     return this.eventContext.getContext();
@@ -30,6 +29,6 @@ export class StageChangeEventContextMock implements Xrm.Events.StageChangeEventC
   }
 
   public getEventArgs(): Xrm.Events.StageChangeEventArguments {
-    throw new Error("Not implemented.");
+    return this.eventArgs;
   }
 }

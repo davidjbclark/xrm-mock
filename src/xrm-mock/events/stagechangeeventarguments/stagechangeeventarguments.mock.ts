@@ -1,13 +1,22 @@
 export class StageChangeEventArgumentsMock implements Xrm.Events.StageChangeEventArguments {
+  private defaultPrevented = false;
+
+  constructor(private readonly stage?: Xrm.ProcessFlow.Stage,
+              private readonly direction?: Xrm.ProcessFlow.StageChangeDirection) {}
+
   public preventDefault(): void {
-    throw new Error("Method not implemented.");
+    this.defaultPrevented = true;
+  }
+
+  public isDefaultPrevented(): boolean {
+    return this.defaultPrevented;
   }
 
   public getDirection(): Xrm.ProcessFlow.StageChangeDirection {
-    throw new Error("Not implemented.");
+    return this.direction;
   }
 
   public getStage(): Xrm.ProcessFlow.Stage {
-    throw new Error("Not implemented.");
+    return this.stage;
   }
 }

@@ -1,7 +1,8 @@
 /// <reference types="xrm" />
 export declare class StageChangeEventContextMock implements Xrm.Events.StageChangeEventContext {
-    private eventContext;
-    constructor(eventContext: Xrm.Events.EventContext);
+    private readonly eventContext;
+    private readonly eventArgs;
+    constructor(eventContext: Xrm.Events.EventContext, eventArgs?: Xrm.Events.StageChangeEventArguments);
     getContext(): Xrm.GlobalContext;
     getDepth(): number;
     getEventSource(): Xrm.Attributes.Attribute | Xrm.Controls.Control | Xrm.Entity;

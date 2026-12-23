@@ -2,6 +2,8 @@
 import { StageMock } from "../stage/stage.mock";
 export declare class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     enabledProcesses: Xrm.Page.Process[] | Xrm.ProcessFlow.ProcessDictionary;
+    private readonly preStageChangeHandlers;
+    private readonly stageChangeHandlers;
     private readonly stageSelectedHandlers;
     private selectedStage?;
     constructor(enabledProcesses: Xrm.ProcessFlow.Process[]);
@@ -31,5 +33,7 @@ export declare class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManage
     removeOnStageChange(handler: Xrm.Events.StageChangeEventHandler): void;
     removeOnStageSelected(handler: Xrm.Events.StageSelectedEventHandler): void;
     moveNext(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
+    private changeStage;
+    private dispatch;
     movePrevious(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
 }

@@ -1,9 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.StageChangeEventContextMock = void 0;
+var stagechangeeventarguments_mock_1 = require("../stagechangeeventarguments/stagechangeeventarguments.mock");
 var StageChangeEventContextMock = /** @class */ (function () {
-    function StageChangeEventContextMock(eventContext) {
+    function StageChangeEventContextMock(eventContext, eventArgs) {
+        if (eventArgs === void 0) { eventArgs = new stagechangeeventarguments_mock_1.StageChangeEventArgumentsMock(); }
         this.eventContext = eventContext;
+        this.eventArgs = eventArgs;
     }
     StageChangeEventContextMock.prototype.getContext = function () {
         return this.eventContext.getContext();
@@ -24,7 +27,7 @@ var StageChangeEventContextMock = /** @class */ (function () {
         this.eventContext.setSharedVariable(key, value);
     };
     StageChangeEventContextMock.prototype.getEventArgs = function () {
-        throw new Error("Not implemented.");
+        return this.eventArgs;
     };
     return StageChangeEventContextMock;
 }());
