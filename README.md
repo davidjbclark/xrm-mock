@@ -185,6 +185,40 @@ initialisation has independent UI state and history.
 
 For all response helpers in this guide, `resolvesOnce(value)` and `rejectsOnce(error)` queue outcomes in order. After the queue empties, `resolves(value)` or `rejects(error)` supplies the persistent outcome. Call `reset()` on a response to clear it. Calling `initialise()` starts a fresh form with new responses and call histories.
 
+## Inspect column privileges and control event data
+
+Bound columns return their owning `formContext.data.entity` from `getParent()`,
+including after another form is initialised. Seed `userPrivilege` on attribute
+components with independent `canCreate`, `canRead` and `canUpdate` booleans; all
+three default to `true`. These are fixtures for inspecting privileges and do not
+enforce access to the in-memory value.
+
+Seed a standard control's `outputs` dictionary on its components, or update its
+public `outputs` field. `getOutputs()` returns the current dictionary, defaulting
+to an independent empty object. Updating outputs does not fire an event or change
+the attribute value; call `fireOnOutputChange()` to run registered handlers.
+
+```ts
+const column = XrmMockGenerator.Attribute.createString({
+  name: "name",
+  userPrivilege: { canCreate: true, canRead: true, canUpdate: false },
+}, { name: "nameControl", outputs: { score: { value: 0 } } });
+const control = column.controls.get(0);
+control.addOnOutputChange(() => console.log(control.getOutputs().score.value));
+control.outputs.score.value = 42;
+control.fireOnOutputChange();
+```
+
+Lookup controls support `firePreSearch()` and `fireOnLookupTagClick()` without a
+caller-built context. Generated contexts identify the owning form and control.
+A tag click uses the first selected lookup value plus its attribute's `fieldName`,
+or accepts an explicit `Xrm.TagValue` as its argument. An empty lookup without an
+explicit tag throws a fixture error. `fireOnLookupTagClick()` returns the event
+context so tests can inspect `getEventArgs().isDefaultPrevented()`; cancellation
+continues through remaining handlers and resets on the next generated click.
+Both helpers still accept an existing context and pass that exact object through.
+These helpers dispatch in-memory events without opening records or search dialogs.
+
 ## Choose lookup results and check progress
 
 Use `Utility.responses.lookupObjects` for the standalone lookup dialog. Supply an array of records for a selection or `[]` for cancellation. An unconfigured lookup also resolves with `[]`. Both successful and failed lookups record their options when the promise settles.

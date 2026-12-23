@@ -8,7 +8,11 @@ Scope: bound column ownership and independent privilege fixtures, standard contr
 
 Plausible wrong implementations read the latest global form, share default dictionaries, omit the field name, or stop handlers after cancellation. Separate form/control assertions and a second dispatch catch those errors.
 
-- [ ] Ownership and privilege regressions.
-- [ ] Output fixtures and existing dispatch preservation.
-- [ ] Generated/custom lookup contexts, tag data, cancellation and removed handlers.
-- [ ] Strict package consumer, full build, distribution and packed/public module checks.
+- [x] Ownership and privilege regressions.
+- [x] Output fixtures and existing dispatch preservation.
+- [x] Generated/custom lookup contexts, tag data, cancellation and removed handlers.
+- [x] Strict package consumer, full build and distribution checks.
+
+Test-first evidence: the focused `column-control-context.test.ts` command with default/verbose reporters first produced 10 intended runtime failures (throwing stubs and missing contexts/tag data) and two preservation passes. All 12 cases now pass; the three affected files pass 39 tests. The strict consumer first rejected missing fixtures/overloads and then separately rejected seeded tag handlers' missing `getEventArgs`; both checks pass with generated declarations. An initially implicit empty string fixture was made explicitly null to test preservation of its seeded value.
+
+Review against #137 and the architecture/style/verification constitution found no remaining deviations. The implementation reuses existing ownership and handler registration, preserves supplied context identity, keeps state on mocks and adds no runtime dependency. Full build passes 716 tests in 88 suites, lint, source/test checking, strict declarations and both module formats. The complete generated distribution check passes. Small additive implementation of existing stubs: minor release 3.29.0.
