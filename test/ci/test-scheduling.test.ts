@@ -38,8 +38,10 @@ describe("CI test scheduling", () => {
 
     it("collects coverage and lints once on Node 24", () => {
         expect(nodes).toEqual([22, 24, 26]);
-        const coverageNodes = nodes.filter(node => commands(node).some(command => /^jest .*--coverage\b/.test(command)));
-        const lintNodes = nodes.filter(node => commands(node).some(command => command.startsWith("eslint ")));
+        const coverageNodes = nodes.flatMap(node => commands(node)
+            .filter(command => /^jest .*--coverage\b/.test(command)).map(() => node));
+        const lintNodes = nodes.flatMap(node => commands(node)
+            .filter(command => command.startsWith("eslint ")).map(() => node));
         expect(coverageNodes).toEqual([24]);
         expect(lintNodes).toEqual([24]);
     });
