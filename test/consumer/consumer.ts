@@ -1,6 +1,6 @@
 // Compiled against dist locally and the packed npm module in CI.
 import {
-    ClientContextMock, ContextMock, EncodingMock, OrganizationSettingsMock, UserSettingsMock, WindowMock,
+    ClientContextMock, ContextMock, DeviceMock, EncodingMock, OrganizationSettingsMock, UserSettingsMock, WindowMock,
     ExecuteResponseMock, ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock,
     FormItemMock, StringAttributeMock, StringControlMock, UiMock, UtilityMock, WebApiOfflineMock,
     XrmMockGenerator,
@@ -259,6 +259,33 @@ const options = new OpenWebresourceOptionsMock(true, 400, 600);
 xrm.Navigation.openWebResource("new_example.html", options);
 
 async function checkAsyncHandlers() {
+    const device = mock.Device as DeviceMock;
+    const captured: Xrm.Device.CaptureFileResponse = {
+        fileContent: "YXVkaW8=", fileName: "audio.wav", fileSize: 1, mimeType: "audio/wav",
+    };
+    device.responses.captureAudio.resolvesOnce(captured);
+    device.responses.captureImage.resolves(captured);
+    device.responses.captureVideo.resolves(captured);
+    device.responses.pickFile.resolves([captured]);
+    device.responses.getBarcodeValue.resolves("12345");
+    device.responses.getCurrentPosition.resolves({ coords: { latitude: 51, longitude: 0 }, timestamp: 123 });
+    const audio: Xrm.Device.CaptureFileResponse = await xrm.Device.captureAudio();
+    const image: Xrm.Device.CaptureFileResponse = await device.captureImage();
+    const video: Xrm.Device.CaptureFileResponse = await xrm.Device.captureVideo();
+    const files: Xrm.Device.CaptureFileResponse[] = await device.pickFile();
+    const barcode: string = await xrm.Device.getBarcodeValue();
+    const position: Xrm.Device.GetCurrentPositionResponse = await xrm.Device.getCurrentPosition();
+    if (audio !== captured || image !== captured || video !== captured || files[0] !== captured
+        || barcode !== "12345" || position.timestamp !== 123 || device.calls.length !== 6) {
+        throw new Error("Expected configured device outcomes and history");
+    }
+    for (const deviceCall of device.calls) {
+        if (deviceCall.method === "pickFile") {
+            const settings: Xrm.Device.PickFileOptions | undefined = deviceCall.args[0];
+            if (settings !== undefined) throw new Error("Expected omitted file settings");
+        }
+    }
+
     const formMock = XrmMockGenerator.getFormContext();
     let loaded = false;
     formMock.ui.addOnLoad(async (event: Xrm.Events.LoadEventContext) => {
