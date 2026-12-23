@@ -75,7 +75,8 @@ export class TabMock implements Xrm.Controls.Tab {
   }
 
   public getVisible(): boolean {
-    return this.uiStandardElement.getVisible();
+    return this.uiStandardElement.getVisible()
+      && (!this.sections.getLength() || this.sections.get().some(section => section.getVisible()));
   }
 
   public getLabel(): string {

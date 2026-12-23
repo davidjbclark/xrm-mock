@@ -116,7 +116,9 @@ export class StandardControlMock<TControl extends StandardControlMock<TControl, 
     }
 
     public setVisible(visible: boolean): void {
+        const wasVisible = this.getVisible();
         this.uiStandardElement.setVisible(visible);
+        if (visible && !wasVisible) this.parent?.setVisible(true);
     }
 
     public setFocus(): void {
