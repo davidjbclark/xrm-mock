@@ -11,7 +11,7 @@ import { PageMock as DeepPageMock } from "xrm-mock/dist/xrm-mock/page/page.mock"
 import AttributeGenerator from "xrm-mock/dist/xrm-mock-generator/attribute";
 import ControlGenerator from "xrm-mock/dist/xrm-mock-generator/control";
 
-const mock = XrmMockGenerator.initialise();
+XrmMockGenerator.initialise();
 const securedColumn = XrmMockGenerator.Attribute.createString({
     name: "securedColumn", userPrivilege: { canCreate: false, canRead: true, canUpdate: false },
 }, { name: "securedControl", outputs: { score: { value: 0 } } });
@@ -19,7 +19,7 @@ const securedControl = securedColumn.controls.get(0);
 const parentEntity: Xrm.Entity = securedColumn.getParent();
 const privileges: Xrm.Privilege = securedColumn.getUserPrivilege();
 const output: Xrm.Controls.FieldControlOutput = securedControl.getOutputs().score;
-if (parentEntity !== mock.Page.data.entity || privileges.canCreate || !privileges.canRead || privileges.canUpdate || output.value !== 0) {
+if (parentEntity !== XrmMockGenerator.getFormContext().data.entity || privileges.canCreate || !privileges.canRead || privileges.canUpdate || output.value !== 0) {
     throw new Error("Expected typed column ownership, privileges and control output fixtures");
 }
 const tagColumn = XrmMockGenerator.Attribute.createLookup("tagColumn", { id: "1", entityType: "account", name: "Acme" });
@@ -37,6 +37,7 @@ const explicitTagEvent: Xrm.Events.LookupTagClickEventContext = tagControl.fireO
 if (!tagEvent.getEventArgs().isDefaultPrevented() || explicitTagEvent.getEventArgs().getTagValue().id !== "2") {
     throw new Error("Expected generated lookup events with typed tag values and cancellation");
 }
+const mock = XrmMockGenerator.initialise();
 for (const encoding of [mock.Encoding, new EncodingMock()] as Xrm.Encoding[]) {
     const html: string = encoding.htmlEncode("&<>\"' café 日本語 😀");
     const xml: string = encoding.xmlEncode("&<>\"' café 日本語 😀");
