@@ -385,7 +385,7 @@ async function checkAsyncHandlers() {
     }
 }
 
-void checkAsyncHandlers();
+void checkAsyncHandlers().then(verifySidePaneFixtures);
 
 async function verifySidePaneFixtures(): Promise<void> {
     const sideXrm = XrmMockGenerator.initialise();
@@ -415,4 +415,3 @@ async function verifySidePaneFixtures(): Promise<void> {
         throw new Error("Expected independent preview panel history");
     }
 }
-void verifySidePaneFixtures();

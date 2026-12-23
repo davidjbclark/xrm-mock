@@ -1,8 +1,14 @@
 /// <reference types="xrm" />
-export declare class SidePanesMock {
+import { AppSidePaneMock } from "./appsidepane.mock";
+type SidePanes = Xrm.App["sidePanes"];
+export declare class SidePanesMock implements SidePanes {
     state: number;
-    createPane(paneOptions?: Xrm.App.PaneOptions): Xrm.Async.PromiseLike<Xrm.App.PaneObject>;
-    getAllPanes(): Xrm.App.PaneObject[];
-    getPane(panelId: string): Xrm.App.PaneObject;
-    getSelectedPane(): Xrm.App.PaneObject;
+    private panes;
+    private selectedPane;
+    private nextId;
+    createPane(paneOptions?: Xrm.App.PaneOptions): Xrm.Async.PromiseLike<AppSidePaneMock>;
+    getAllPanes(): AppSidePaneMock[];
+    getPane(panelId: string): AppSidePaneMock | undefined;
+    getSelectedPane(): AppSidePaneMock;
 }
+export {};

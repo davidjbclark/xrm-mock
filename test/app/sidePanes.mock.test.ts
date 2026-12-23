@@ -1,6 +1,7 @@
 import { XrmMockGenerator } from "../../src/xrm-mock-generator/xrm-mock-generator";
 import { PanelMock } from "../../src/xrm-mock/panel/panel.mock";
 import { XrmStaticMock } from "../../src/xrm-mock/xrmstatic.mock";
+import { AppSidePaneMock } from "../../src/xrm-mock/app/appsidepane.mock";
 
 describe("Xrm.App.sidePanes", () => {
     beforeEach(() => { XrmMockGenerator.initialise(); });
@@ -73,6 +74,45 @@ describe("Xrm.App.sidePanes", () => {
         expect(panes.state).toBe(0);
     });
 
+    it("records each exact navigation input after completion in its own pane", async () => {
+        const panes = XrmMockGenerator.initialise().App.sidePanes;
+        const first = await panes.createPane({ paneId: "first" });
+        const other = await panes.createPane({ paneId: "other", isSelected: false });
+        const record: Xrm.Navigation.PageInputEntityRecord = {
+            pageType: "entityrecord", entityName: "account", entityId: "1",
+        };
+        const resource: Xrm.Navigation.PageInputHtmlWebResource = {
+            pageType: "webresource", webresourceName: "example.html",
+        };
+        const options: Xrm.Navigation.NavigationOptions = { target: 1 };
+        const pending = first.navigate(record, options);
+        expect(first.navigationCalls).toEqual([]);
+        const callback = jest.fn();
+        await pending.then(callback);
+        expect(callback).toHaveBeenCalledWith(undefined);
+        await first.navigate(resource);
+        expect(first.navigationCalls).toEqual([
+            { pageInput: record, navigationOptions: options },
+            { pageInput: resource, navigationOptions: undefined },
+        ]);
+        expect(first.navigationCalls[0].pageInput).toBe(record);
+        expect(first.navigationCalls[0].navigationOptions).toBe(options);
+        expect(first.navigationCalls[1].pageInput).toBe(resource);
+        expect(other.navigationCalls).toEqual([]);
+        expect(panes.getSelectedPane()).toBe(first);
+        first.close();
+        await expect(Promise.resolve(first.navigate(record))).rejects.toThrow("closed");
+        expect(first.navigationCalls).toHaveLength(2);
+    });
+
+    it("supports direct pane fixtures with default options and independent history", async () => {
+        const pane = new AppSidePaneMock();
+        expect(pane.hideHeader).toBe(false);
+        await pane.navigate({ pageType: "entitylist", entityName: "account" });
+        expect(pane.navigationCalls).toHaveLength(1);
+        expect(new AppSidePaneMock().navigationCalls).toEqual([]);
+    });
+
     it("rejects duplicate live IDs without replacing the pane or changing selection", async () => {
         const original = await Xrm.App.sidePanes.createPane({ paneId: "same" });
         await expect(Promise.resolve(Xrm.App.sidePanes.createPane({ paneId: "same" })))
@@ -132,5 +172,20 @@ describe("Xrm.Panel preview", () => {
         expect(direct.Panel).toBe(supplied);
         direct.Panel.loadPanel("/custom", "Custom");
         expect(supplied.loadPanel).toHaveBeenCalledWith("/custom", "Custom");
+    });
+
+    it("records ordered preview calls independently across initialisations", () => {
+        const original = XrmMockGenerator.initialise().Panel as PanelMock;
+        original.loadPanel("/first", "First");
+        original.loadPanel("/second", "Second");
+        expect(original.loadPanelCalls).toEqual([
+            { url: "/first", title: "First" }, { url: "/second", title: "Second" },
+        ]);
+        const fresh = XrmMockGenerator.initialise().Panel as PanelMock;
+        expect(fresh.loadPanelCalls).toEqual([]);
+        original.loadPanel("/retained", "Retained");
+        expect(fresh.loadPanelCalls).toEqual([]);
+        expect(original.loadPanelCalls).toHaveLength(3);
+        expect(new PanelMock().loadPanelCalls).toEqual([]);
     });
 });

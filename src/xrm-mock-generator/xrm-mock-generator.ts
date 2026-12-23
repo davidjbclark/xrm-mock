@@ -51,6 +51,7 @@ export class XrmMockGenerator {
       encoding: new XrmMock.EncodingMock(),
       mobile: Mobile.createMobile(),
       navigation: Navigation.createNavigation(),
+      panel: new XrmMock.PanelMock(),
       page: new XrmMock.PageMock(context, form),
       utility: Utility.createUtility(context, form.data.entity),
       webApi: WebApi.createApi(context.client, webApi),
