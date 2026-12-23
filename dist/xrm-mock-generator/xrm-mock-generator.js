@@ -40,6 +40,7 @@ var XrmMockGenerator = /** @class */ (function () {
         var xrm = new XrmMock.XrmStaticMock({
             app: app_1.default.createApp(),
             device: device_1.default.createDevice(),
+            encoding: new XrmMock.EncodingMock(),
             mobile: mobile_1.default.createMobile(),
             navigation: navigation_1.default.createNavigation(),
             page: new XrmMock.PageMock(context, form),

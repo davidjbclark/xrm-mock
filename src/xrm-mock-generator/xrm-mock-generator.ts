@@ -48,6 +48,7 @@ export class XrmMockGenerator {
     const xrm = new XrmMock.XrmStaticMock({
       app: App.createApp(),
       device: Device.createDevice(),
+      encoding: new XrmMock.EncodingMock(),
       mobile: Mobile.createMobile(),
       navigation: Navigation.createNavigation(),
       page: new XrmMock.PageMock(context, form),
