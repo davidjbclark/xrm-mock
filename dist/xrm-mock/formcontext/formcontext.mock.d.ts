@@ -1,6 +1,6 @@
 /// <reference types="xrm" />
 import { EventContextMock, IEventContextComponents } from "../events/eventcontext/eventcontext.mock";
-type EventSource = EventContextMock["eventSource"] | Xrm.ProcessFlow.ProcessManager;
+type EventSource = EventContextMock["eventSource"] | Xrm.ProcessFlow.ProcessManager | Xrm.Controls.Tab;
 export declare function defaultForm(): Xrm.FormContext;
 export declare function captureForm(source: EventSource): void;
 export declare function createEvent(source: EventSource, owner?: EventContextMock): IEventContextComponents;
