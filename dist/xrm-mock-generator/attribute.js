@@ -10,26 +10,29 @@ var Attribute = /** @class */ (function () {
         this.control = control;
     }
     Attribute.prototype.createBoolean = function (nameOrComponents, valueOrControlComponents) {
+        var _this = this;
         if (typeof (nameOrComponents) === "string") {
             var components = { name: nameOrComponents, value: valueOrControlComponents };
             var controls = [{ name: nameOrComponents }];
-            return this.associateAttribute(new XrmMock.BooleanAttributeMock(components), controls, "createBoolean");
+            return this.associateAttribute(new XrmMock.BooleanAttributeMock(components), controls, function (components) { return _this.control.createBoolean(components); });
         }
         else {
-            return this.associateAttribute(new XrmMock.BooleanAttributeMock(nameOrComponents), this.arrayify(valueOrControlComponents), "createBoolean");
+            return this.associateAttribute(new XrmMock.BooleanAttributeMock(nameOrComponents), this.arrayify(valueOrControlComponents), function (components) { return _this.control.createBoolean(components); });
         }
     };
     Attribute.prototype.createDate = function (nameOrComponents, valueOrControlComponents) {
+        var _this = this;
         if (typeof (nameOrComponents) === "string") {
             var components = { name: nameOrComponents, value: valueOrControlComponents };
             var controls = [{ name: nameOrComponents }];
-            return this.associateAttribute(new XrmMock.DateAttributeMock(components), controls, "createDate");
+            return this.associateAttribute(new XrmMock.DateAttributeMock(components), controls, function (components) { return _this.control.createDate(components); });
         }
         else {
-            return this.associateAttribute(new XrmMock.DateAttributeMock(nameOrComponents), this.arrayify(valueOrControlComponents), "createDate");
+            return this.associateAttribute(new XrmMock.DateAttributeMock(nameOrComponents), this.arrayify(valueOrControlComponents), function (components) { return _this.control.createDate(components); });
         }
     };
     Attribute.prototype.createLookup = function (nameOrComponents, valueOrControlComponents) {
+        var _this = this;
         if (typeof (nameOrComponents) === "string") {
             var components = {
                 isPartyList: valueOrControlComponents && Array.isArray(valueOrControlComponents),
@@ -37,27 +40,29 @@ var Attribute = /** @class */ (function () {
                 value: valueOrControlComponents ? this.arrayify(valueOrControlComponents) : null
             };
             var controls = [{ name: nameOrComponents }];
-            return this.associateAttribute(new XrmMock.LookupAttributeMock(components), controls, "createLookup");
+            return this.associateAttribute(new XrmMock.LookupAttributeMock(components), controls, function (components) { return _this.control.createLookup(components); });
         }
         else {
-            return this.associateAttribute(new XrmMock.LookupAttributeMock(nameOrComponents), this.arrayify(valueOrControlComponents), "createLookup");
+            return this.associateAttribute(new XrmMock.LookupAttributeMock(nameOrComponents), this.arrayify(valueOrControlComponents), function (components) { return _this.control.createLookup(components); });
         }
     };
     Attribute.prototype.createMultiSelectOptionSet = function (nameOrComponents, valueOrControls, options) {
+        var _this = this;
         if (typeof nameOrComponents === "string") {
             var components = { name: nameOrComponents, value: valueOrControls, options: options };
-            return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(components), [{ name: nameOrComponents }], "createMultiSelectOptionSet");
+            return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(components), [{ name: nameOrComponents }], function (components) { return _this.control.createMultiSelectOptionSet(components); });
         }
-        return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(nameOrComponents), this.arrayify(valueOrControls), "createMultiSelectOptionSet");
+        return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(nameOrComponents), this.arrayify(valueOrControls), function (components) { return _this.control.createMultiSelectOptionSet(components); });
     };
     Attribute.prototype.createNumber = function (nameOrComponents, valueOrControlComponents) {
+        var _this = this;
         if (typeof (nameOrComponents) === "string") {
             var components = { name: nameOrComponents, value: valueOrControlComponents };
             var controls = [{ name: nameOrComponents }];
-            return this.associateAttribute(new XrmMock.NumberAttributeMock(components), controls, "createNumber");
+            return this.associateAttribute(new XrmMock.NumberAttributeMock(components), controls, function (components) { return _this.control.createNumber(components); });
         }
         else {
-            return this.associateAttribute(new XrmMock.NumberAttributeMock(nameOrComponents), this.arrayify(valueOrControlComponents), "createNumber");
+            return this.associateAttribute(new XrmMock.NumberAttributeMock(nameOrComponents), this.arrayify(valueOrControlComponents), function (components) { return _this.control.createNumber(components); });
         }
     };
     Attribute.prototype.createOptionSet = function (nameOrComponents, valueOrControlComponents, options) {
@@ -66,17 +71,19 @@ var Attribute = /** @class */ (function () {
             : this.createOptionSetFromComponents(nameOrComponents, this.arrayify(valueOrControlComponents));
     };
     Attribute.prototype.createString = function (nameOrComponents, valueOrControlComponents) {
+        var _this = this;
         if (valueOrControlComponents === void 0) { valueOrControlComponents = null; }
         if (typeof (nameOrComponents) === "string") {
             var components = { name: nameOrComponents, value: valueOrControlComponents };
             var controls = [{ name: nameOrComponents }];
-            return this.associateAttribute(new XrmMock.StringAttributeMock(components), controls, "createString");
+            return this.associateAttribute(new XrmMock.StringAttributeMock(components), controls, function (components) { return _this.control.createString(components); });
         }
         else {
-            return this.associateAttribute(new XrmMock.StringAttributeMock(nameOrComponents), this.arrayify(valueOrControlComponents), "createString");
+            return this.associateAttribute(new XrmMock.StringAttributeMock(nameOrComponents), this.arrayify(valueOrControlComponents), function (components) { return _this.control.createString(components); });
         }
     };
     Attribute.prototype.createOptionSetFromParameters = function (name, value, options) {
+        var _this = this;
         var num;
         if (value !== null
             && value !== undefined) {
@@ -104,49 +111,31 @@ var Attribute = /** @class */ (function () {
             components.value = num;
         }
         var controls = [{ name: name, options: options }];
-        return this.associateAttribute(new XrmMock.OptionSetAttributeMock(components), controls, "createOptionSet");
+        return this.associateAttribute(new XrmMock.OptionSetAttributeMock(components), controls, function (components) { return _this.control.createOptionSet(components); });
     };
     Attribute.prototype.createOptionSetFromComponents = function (components, controls) {
+        var _this = this;
         if (components.options && components.options.length > 0) {
             controls.filter(function (c) { return !c.options; })
                 .forEach(function (c) {
                 c.options = components.options;
             });
         }
-        return this.associateAttribute(new XrmMock.OptionSetAttributeMock(components), controls, "createOptionSet");
-    };
-    Attribute.prototype.createStringFromParameters = function (name, value) {
-        var components = { name: name, value: value };
-        var controls = [{ name: name }];
-        return this.associateAttribute(new XrmMock.StringAttributeMock(components), controls, "createString");
-    };
-    Attribute.prototype.createAttribute = function (name, value) {
-        var attribute = new XrmMock.AttributeMock({
-            isDirty: false,
-            name: name,
-            submitMode: "dirty",
-            value: value,
-        });
-        return attribute;
+        return this.associateAttribute(new XrmMock.OptionSetAttributeMock(components), controls, function (components) { return _this.control.createOptionSet(components); });
     };
     Attribute.prototype.addAttribute = function (attribute) {
         var _a;
         var form = (_a = this.form) !== null && _a !== void 0 ? _a : (0, formcontext_mock_1.defaultForm)();
         form.data.entity.attributes.push(attribute);
     };
-    /**
-     * Creates the given attribute, as well as the controls for the attribute defined by the components
-     * @param attribute The newly created attribute to be added to the page colleciton of attributes
-     * @param controls Array of Control Components to create controls for the given attribute
-     * @param controlCreateFunction the name of the Control function to call to create the correct type of control
-     */
-    Attribute.prototype.associateAttribute = function (attribute, controls, controlCreateFunction) {
+    /** Register an attribute and create its controls through a typed factory. */
+    Attribute.prototype.associateAttribute = function (attribute, controls, createControl) {
         var _this = this;
         this.addAttribute(attribute);
-        controls.forEach(function (c) {
-            c.attribute = attribute;
-            _this.defaultName(c, attribute);
-            _this.control[controlCreateFunction](c);
+        controls.forEach(function (control) {
+            var components = Object.assign(control, { attribute: attribute, name: control.name });
+            _this.defaultName(components, attribute);
+            createControl(components);
         });
         return attribute;
     };

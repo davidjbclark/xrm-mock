@@ -1,6 +1,6 @@
 import { defaultForm } from "../xrm-mock/formcontext/formcontext.mock";
 import * as XrmMock from "../xrm-mock/index";
-import Control, { CreateMethods as ControlCreateMethods } from "./control";
+import Control from "./control";
 
 export type BooleanControlComponent = XrmMock.IAttBooleanControlComponents | XrmMock.IAttBooleanControlComponents[];
 export type DateControlComponent = XrmMock.IAttDateControlComponents | XrmMock.IAttDateControlComponents[];
@@ -21,11 +21,12 @@ export default class Attribute {
     if (typeof(nameOrComponents) === "string") {
       const components = { name: nameOrComponents, value: valueOrControlComponents as boolean };
       const controls = [{name: nameOrComponents}];
-      return this.associateAttribute(new XrmMock.BooleanAttributeMock(components), controls, "createBoolean");
+      return this.associateAttribute(new XrmMock.BooleanAttributeMock(components), controls,
+                                     components => this.control.createBoolean(components));
     } else {
       return this.associateAttribute(new XrmMock.BooleanAttributeMock(nameOrComponents),
                                     this.arrayify(valueOrControlComponents as BooleanControlComponent),
-                                    "createBoolean");
+                                    components => this.control.createBoolean(components));
     }
   }
 
@@ -37,11 +38,12 @@ export default class Attribute {
       const components = { name: nameOrComponents, value: valueOrControlComponents as Date };
       const controls = [{name: nameOrComponents}];
 
-      return this.associateAttribute(new XrmMock.DateAttributeMock(components), controls, "createDate");
+      return this.associateAttribute(new XrmMock.DateAttributeMock(components), controls,
+                                     components => this.control.createDate(components));
     } else {
       return this.associateAttribute(new XrmMock.DateAttributeMock(nameOrComponents),
-                                     this.arrayify(valueOrControlComponents as StringControlComponent),
-                                    "createDate");
+                                     this.arrayify(valueOrControlComponents as DateControlComponent),
+                                    components => this.control.createDate(components));
     }
   }
 
@@ -57,11 +59,12 @@ export default class Attribute {
       };
       const controls = [{name: nameOrComponents}];
 
-      return this.associateAttribute(new XrmMock.LookupAttributeMock(components), controls, "createLookup");
+      return this.associateAttribute(new XrmMock.LookupAttributeMock(components), controls,
+                                     components => this.control.createLookup(components));
     } else {
       return this.associateAttribute(new XrmMock.LookupAttributeMock(nameOrComponents),
                                      this.arrayify(valueOrControlComponents as LookupControlComponent),
-                                    "createLookup");
+                                    components => this.control.createLookup(components));
     }
   }
 
@@ -74,11 +77,11 @@ export default class Attribute {
     if (typeof nameOrComponents === "string") {
       const components = { name: nameOrComponents, value: valueOrControls as number[] | null, options };
       return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(components), [{ name: nameOrComponents }],
-                                     "createMultiSelectOptionSet");
+                                     components => this.control.createMultiSelectOptionSet(components));
     }
     return this.associateAttribute(new XrmMock.MultiSelectOptionSetAttributeMock(nameOrComponents),
                                    this.arrayify(valueOrControls as MultiSelectOptionSetControlComponent),
-                                   "createMultiSelectOptionSet");
+                                   components => this.control.createMultiSelectOptionSet(components));
   }
 
   public createNumber(attComponents: XrmMock.INumberAttributeComponents, controlComponents?: NumberControlComponent): XrmMock.NumberAttributeMock;
@@ -88,11 +91,12 @@ export default class Attribute {
     if (typeof(nameOrComponents) === "string") {
       const components = { name: nameOrComponents, value: valueOrControlComponents as number };
       const controls = [{name: nameOrComponents}];
-      return this.associateAttribute(new XrmMock.NumberAttributeMock(components), controls, "createNumber");
+      return this.associateAttribute(new XrmMock.NumberAttributeMock(components), controls,
+                                     components => this.control.createNumber(components));
     } else {
       return this.associateAttribute(new XrmMock.NumberAttributeMock(nameOrComponents),
                                     this.arrayify(valueOrControlComponents as NumberControlComponent),
-                                    "createNumber");
+                                    components => this.control.createNumber(components));
     }
   }
 
@@ -115,11 +119,12 @@ export default class Attribute {
       const components = { name: nameOrComponents, value: valueOrControlComponents as string };
       const controls = [{name: nameOrComponents}];
 
-      return this.associateAttribute(new XrmMock.StringAttributeMock(components), controls, "createString");
+      return this.associateAttribute(new XrmMock.StringAttributeMock(components), controls,
+                                     components => this.control.createString(components));
     } else {
       return this.associateAttribute(new XrmMock.StringAttributeMock(nameOrComponents),
                                      this.arrayify(valueOrControlComponents as StringControlComponent),
-                                    "createString");
+                                    components => this.control.createString(components));
     }
   }
 
@@ -155,7 +160,8 @@ export default class Attribute {
     }
 
     const controls = [{ name, options }];
-    return this.associateAttribute(new XrmMock.OptionSetAttributeMock(components), controls, "createOptionSet");
+    return this.associateAttribute(new XrmMock.OptionSetAttributeMock(components), controls,
+                                     components => this.control.createOptionSet(components));
   }
 
   private createOptionSetFromComponents(components: XrmMock.IOptionSetAttributeComponents,
@@ -167,25 +173,8 @@ export default class Attribute {
           c.options = components.options;
         });
     }
-    return this.associateAttribute(new XrmMock.OptionSetAttributeMock(components), controls, "createOptionSet");
-  }
-
-  private createStringFromParameters(name: string, value: string): XrmMock.StringAttributeMock {
-      const components = { name, value };
-      const controls = [{name}];
-
-      return this. associateAttribute(new XrmMock.StringAttributeMock(components), controls, "createString");
-  }
-
-  private createAttribute(name: string, value: any): any {
-    const attribute = new XrmMock.AttributeMock({
-      isDirty: false,
-      name,
-      submitMode: "dirty",
-      value,
-    });
-
-    return attribute;
+    return this.associateAttribute(new XrmMock.OptionSetAttributeMock(components), controls,
+                                     components => this.control.createOptionSet(components));
   }
 
   private addAttribute(attribute: Xrm.Attributes.Attribute): void {
@@ -193,26 +182,20 @@ export default class Attribute {
     (form.data.entity as XrmMock.EntityMock).attributes.push(attribute);
   }
 
-  /**
-   * Creates the given attribute, as well as the controls for the attribute defined by the components
-   * @param attribute The newly created attribute to be added to the page colleciton of attributes
-   * @param controls Array of Control Components to create controls for the given attribute
-   * @param controlCreateFunction the name of the Control function to call to create the correct type of control
-   */
-  private associateAttribute<TAtt extends Xrm.Attributes.Attribute>(attribute: TAtt,
-                                                                    controls: any[],
-                                                                    controlCreateFunction: ControlCreateMethods): TAtt {
-      this.addAttribute(attribute);
-      controls.forEach((c) => {
-        c.attribute = attribute;
-        this.defaultName(c, attribute);
-
-        (this.control[controlCreateFunction] as any)(c);
-      });
-      return attribute;
+  /** Register an attribute and create its controls through a typed factory. */
+  private associateAttribute<TAtt extends Xrm.Attributes.Attribute, TComponent extends { name?: string }>(
+      attribute: TAtt, controls: TComponent[],
+      createControl: (components: TComponent & { attribute: TAtt; name: string }) => Xrm.Controls.Control): TAtt {
+    this.addAttribute(attribute);
+    controls.forEach(control => {
+      const components = Object.assign(control, { attribute, name: control.name });
+      this.defaultName(components, attribute);
+      createControl(components);
+    });
+    return attribute;
   }
 
-  private defaultName(control: any, attribute: Xrm.Attributes.Attribute) {
+  private defaultName(control: { name?: string }, attribute: Xrm.Attributes.Attribute): void {
     const names: string[] = [];
     attribute.controls.forEach((c) => {
       names.push(c.getName());

@@ -55,6 +55,7 @@ var handlertimeout_1 = require("../async/handlertimeout");
 var itemcollection_mock_1 = require("../collection/itemcollection/itemcollection.mock");
 var eventcontext_mock_1 = require("../events/eventcontext/eventcontext.mock");
 var eventcontextwitheventargs_mock_1 = require("../events/eventcontextwitheventargs.mock");
+var lookup_1 = require("./lookup");
 var sourceForms = new WeakMap();
 // Only generators retained before initialisation and directly constructed mocks need the default.
 function defaultForm() {
@@ -177,34 +178,10 @@ var FormContextMock = /** @class */ (function () {
         });
     };
     FormContextMock.prototype.getAttribute = function (param) {
-        if (!arguments.length) {
-            return this.data.entity.attributes.get();
-        }
-        else if (param && typeof param === "string") {
-            return this.data.entity.attributes.get(param);
-        }
-        else if (typeof param === "number") {
-            return this.data.entity.attributes.get(param);
-        }
-        else if (typeof param === "function") {
-            return this.data.entity.attributes.get(param);
-        }
-        throw new Error("Collection.Get called with unknown parameter type: ".concat(typeof param));
+        return (0, lookup_1.getFormItem)(this.data.entity.attributes, param, !arguments.length, false);
     };
     FormContextMock.prototype.getControl = function (param) {
-        if (!arguments.length || param === undefined || param === null) {
-            return this.ui.controls.get();
-        }
-        else if (typeof param === "string") {
-            return this.ui.controls.get(param);
-        }
-        else if (typeof param === "number") {
-            return this.ui.controls.get(param);
-        }
-        else if (typeof param === "function") {
-            return this.ui.controls.get(param);
-        }
-        throw new Error("Collection.Get called with unknown parameter type: ".concat(typeof param));
+        return (0, lookup_1.getFormItem)(this.ui.controls, param, !arguments.length || param === undefined || param === null, true);
     };
     return FormContextMock;
 }());

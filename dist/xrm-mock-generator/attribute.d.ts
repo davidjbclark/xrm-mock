@@ -28,15 +28,8 @@ export default class Attribute {
     createString(name: string, value?: string): XrmMock.StringAttributeMock;
     private createOptionSetFromParameters;
     private createOptionSetFromComponents;
-    private createStringFromParameters;
-    private createAttribute;
     private addAttribute;
-    /**
-     * Creates the given attribute, as well as the controls for the attribute defined by the components
-     * @param attribute The newly created attribute to be added to the page colleciton of attributes
-     * @param controls Array of Control Components to create controls for the given attribute
-     * @param controlCreateFunction the name of the Control function to call to create the correct type of control
-     */
+    /** Register an attribute and create its controls through a typed factory. */
     private associateAttribute;
     private defaultName;
     private arrayify;
