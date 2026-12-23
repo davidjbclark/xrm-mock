@@ -4,7 +4,7 @@ import {
     ClientContextMock, ContextMock, DeviceMock, EncodingMock, OrganizationSettingsMock, UserSettingsMock, WindowMock,
     ExecuteResponseMock, ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock,
     FormItemMock, StringAttributeMock, StringControlMock, UiMock, UtilityMock, WebApiOfflineMock,
-    XrmMockGenerator,
+    XrmMockGenerator, EntityMetadataMock, MainFormDescriptor, UtilityCall,
 } from "xrm-mock";
 import { LookupAttributeMock } from "xrm-mock/dist/xrm-mock/attributes/lookupattribute/lookupattribute.mock";
 import { FormContextMock as DeepFormContextMock } from "xrm-mock/dist/xrm-mock/formcontext/formcontext.mock";
@@ -385,7 +385,43 @@ async function checkAsyncHandlers() {
     }
 }
 
-void checkAsyncHandlers().then(verifySidePaneFixtures);
+void checkAsyncHandlers().then(checkUtilityMetadata).then(verifySidePaneFixtures);
+
+async function checkUtilityMetadata(): Promise<void> {
+    const utility = new UtilityMock();
+    const compatible: Xrm.Utility = utility;
+    const metadata: Xrm.Metadata.EntityMetadata = new EntityMetadataMock({ LogicalName: "account" });
+    const descriptor: MainFormDescriptor = {
+        Attributes: ["name"], EntityLogicalName: "account", Id: "main", Label: "Account",
+        Name: "Account", Sections: "general", ShowLabel: true, Visible: true,
+    };
+    utility.responses.getEntityMetadata.when((entity, attributes) => entity === "account" && attributes?.[0] === "name")
+        .resolves(metadata);
+    utility.responses.getEntityMainFormDescriptor.when((entity, formId) => entity === "account" && formId === undefined)
+        .resolves(descriptor);
+    utility.responses.getAllowedStatusTransitions.when((entity, stateCode) => entity === "account" && stateCode === 0)
+        .resolves([1, 2]);
+    utility.responses.invokeProcessAction.when((name, parameters) => name === "new_Approve" && parameters?.approved === true)
+        .resolves({ approved: true });
+    const actualMetadata: Xrm.Metadata.EntityMetadata = await compatible.getEntityMetadata("account", ["name"]);
+    const form: MainFormDescriptor = await utility.getEntityMainFormDescriptor("account");
+    const transitions: number[] = await utility.getAllowedStatusTransitions("account", 0);
+    const result = await compatible.invokeProcessAction<{ approved: boolean }>("new_Approve", { approved: true });
+    const call: UtilityCall | undefined = utility.calls[0];
+    if (call?.method === "getEntityMetadata") {
+        const attributes: string[] | undefined = call.args[1];
+        if (attributes?.[0] !== "name") throw new Error("Expected typed metadata request arguments");
+    }
+    if (actualMetadata !== metadata || form !== descriptor || transitions[1] !== 2 || !result.approved) {
+        throw new Error("Expected typed Utility request fixtures");
+    }
+    // @ts-expect-error Transitions must be numeric.
+    utility.responses.getAllowedStatusTransitions.resolves(["active"]);
+    // @ts-expect-error Metadata must implement the Xrm interface.
+    utility.responses.getEntityMetadata.resolves({ LogicalName: "account" });
+    // @ts-expect-error A form descriptor must contain the documented fields.
+    utility.responses.getEntityMainFormDescriptor.resolves({ Id: "main" });
+}
 
 async function verifySidePaneFixtures(): Promise<void> {
     const sideXrm = XrmMockGenerator.initialise();

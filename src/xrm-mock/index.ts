@@ -98,7 +98,8 @@ export { UiLabelElementMock } from "./controls/uilabelelement/uilabelelement.moc
 export { UiMock, IUiComponents } from "./ui/ui.mock";
 export { UiStandardElementMock } from "./controls/uistandardelement/uistandardelement.mock";
 export { IUserSettingsComponents, UserSettingsMock } from "./usersettings/usersettings.mock";
-export { UtilityMock } from "./utility/utility.mock";
+export { MainFormDescriptor, UtilityCall, UtilityMock } from "./utility/utility.mock";
+export { UtilityResponse } from "./utility/utilityresponse";
 export { ViewSelectorMock } from "./controls/viewselector/viewselector.mock";
 export { ViewSelectorItemMock } from "./controls/viewselectoritem/viewselectoritem.mock";
 export { MockResponse } from "./async/mockresponse";
