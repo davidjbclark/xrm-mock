@@ -88,8 +88,8 @@ describe("Xrm.Context Mock", () => {
         expect(context.getVersion()).toBe(version);
     });
 
-    it("should prepend the org name with the client url", () => {
-        const prependedUrl = context.prependOrgName(clientUrl);
-        expect(prependedUrl).toBe(clientUrl + "Contoso");
+    it("should prepend the org name to a local resource path", () => {
+        const prependedUrl = context.prependOrgName("/test");
+        expect(prependedUrl).toBe("/Contoso/test");
     });
 });

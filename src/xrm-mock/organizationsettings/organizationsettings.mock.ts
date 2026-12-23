@@ -9,6 +9,9 @@ export class OrganizationSettingsMock implements Xrm.OrganizationSettings {
   public baseCurrency: Xrm.LookupValue;
   public attributes: any;
   public organizationGeo: string;
+  public isTrialOrganization: boolean;
+  public organizationExpiryDate: Date | null;
+  public fullNameConventionCode: number;
 
   constructor(components: IOrganizationSettingsComponents) {
     this.baseCurrencyId = components.baseCurrencyId;
@@ -20,6 +23,10 @@ export class OrganizationSettingsMock implements Xrm.OrganizationSettings {
     this.useSkypeProtocol = components.useSkypeProtocol;
     this.baseCurrency = components.baseCurrency;
     this.attributes = components.attributes;
+    this.organizationGeo = components.organizationGeo ?? "";
+    this.isTrialOrganization = components.isTrialOrganization ?? false;
+    this.organizationExpiryDate = components.organizationExpiryDate ?? null;
+    this.fullNameConventionCode = components.fullNameConventionCode ?? 1;
   }
 }
 
@@ -33,4 +40,8 @@ export interface IOrganizationSettingsComponents {
   useSkypeProtocol?: boolean;
   baseCurrency?: Xrm.LookupValue;
   attributes?: any;
+  organizationGeo?: string;
+  isTrialOrganization?: boolean;
+  organizationExpiryDate?: Date | null;
+  fullNameConventionCode?: number;
 }

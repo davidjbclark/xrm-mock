@@ -305,6 +305,40 @@ Tabs returned by `XrmMockGenerator.Tab.createTab()` also expose `getContentType(
 
 A tab with sections is hidden when all its sections are hidden. `tab.setVisible(false)` hides it independently of section flags. Showing a previously hidden bound control reveals its parent section and preserves sibling visibility.
 
+## Configure global context settings
+
+`XrmMockGenerator.context` is the concrete global context shared by `Xrm.Utility.getGlobalContext()` and legacy `Xrm.Page.context`. Use its mock-specific members for APIs missing from supported `@types/xrm` versions:
+
+```ts
+import { ClientContextMock, WindowMock, XrmMockGenerator } from "xrm-mock";
+
+const xrm = XrmMockGenerator.initialise();
+const context = XrmMockGenerator.context;
+context.orgUniqueName = "Contoso";
+context.prependOrgName("/test"); // "/Contoso/test"
+context.isOnPremises(); // false; the existing isOnPremise() alias also works
+const client = context.client as ClientContextMock;
+client.clientState = "Offline";
+client.formFactor = 3;
+client.networkAvailable = true;
+await context.saveSettingValue("feature", false, { overrideScope: 2 });
+context.getCurrentAppSetting("feature"); // false
+context.responses.saveSettingValue.rejectsOnce({ errorCode: 403, message: "Denied" });
+try { await context.saveSettingValue("feature", true); } catch { /* remains false */ }
+context.saveSettingValueCalls; // settingName, value and options for each completed attempt
+
+// A local facade for standalone HTML web resource tests; no host global is replaced.
+const resourceWindow = new WindowMock(xrm);
+const GetGlobalContext = () => resourceWindow.GetGlobalContext();
+GetGlobalContext(); // the original context, even after another initialise()
+```
+
+The client constructor still accepts its original two arguments. Form factor defaults to desktop (`1`) for Web/Outlook and tablet (`2`) for Mobile; seed `0` through `3` or change `formFactor` for another device. `isOffline()` follows the current `clientState`. By default network availability follows that state too; set `networkAvailable` to model connectivity independently, or clear it with `undefined` to restore the default.
+
+Seed `UserSettingsMock.timeZoneOffset` through its constructor for `userSettings.getTimeZoneOffsetMinutes()`; it defaults to zero. `OrganizationSettingsMock` accepts `isTrialOrganization`, `organizationExpiryDate` and `fullNameConventionCode`, defaulting to `false`, `null` and `1` (FirstName LastName). Supply these mocks in a `ContextMock`, then pass it to `initialise({ context })`. Injected user and organisation settings retain their identity.
+
+Setting saves resolve asynchronously by default. `responses.saveSettingValue` supports queued and persistent success/failure outcomes; failures leave the value unchanged. Each context has its own response queue, history and copy of seeded settings. This fixture stores one effective value per setting: it records `overrideScope` (`1` environment, `2` app) and `solutionUniqueName` without simulating Dataverse precedence or solution permissions. Unknown names return the [documented `null`](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/get-update-setting-value-using-code), including inherited object names. Supported Xrm typings still declare a non-null result, so the existing method signature is retained. This corrects the previous `undefined` default and reversed path order; the added fixtures preserve existing constructors and are released as a minor version.
+
 ## Compatibility and scope
 
 - Existing scripts using `Xrm.Page` still work. The legacy page and the form context share the same data and UI. New scripts should use the execution context.
