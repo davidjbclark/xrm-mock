@@ -1,6 +1,7 @@
 // Compiled against dist locally and the packed npm module in CI.
 import {
-    ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock, UtilityMock,
+    ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock,
+    StringAttributeMock, StringControlMock, UtilityMock,
     XrmMockGenerator,
 } from "xrm-mock";
 import { LookupAttributeMock } from "xrm-mock/dist/xrm-mock/attributes/lookupattribute/lookupattribute.mock";
@@ -9,6 +10,28 @@ const mock = XrmMockGenerator.initialise();
 const xrm: Xrm.XrmStatic = mock;
 const context: Xrm.Events.EventContext = XrmMockGenerator.getEventContext();
 const form: Xrm.FormContext = XrmMockGenerator.getFormContext();
+
+// Compile-only examples: never execute unguarded lookups, including on the inferred concrete form.
+function unguardedLookups() {
+    const concrete = XrmMockGenerator.getFormContext();
+    // @ts-expect-error A named attribute may be missing.
+    concrete.getAttribute("missing").getName();
+    // @ts-expect-error An indexed attribute may be missing.
+    concrete.getAttribute(999).getName();
+    // @ts-expect-error A named control may be missing.
+    concrete.getControl("missing").getName();
+    // @ts-expect-error An indexed control may be missing.
+    concrete.getControl(999).getName();
+    // @ts-expect-error Explicit attribute generics must also require a guard.
+    concrete.getAttribute<StringAttributeMock>("missing").getMaxLength();
+    // @ts-expect-error Explicit control generics must also require a guard.
+    concrete.getControl<StringControlMock>(999).getAttribute();
+    // @ts-expect-error The legacy page has the same nullable attribute contract.
+    mock.Page.getAttribute("missing").getName();
+    // @ts-expect-error The legacy page has the same nullable control contract.
+    mock.Page.getControl(999).getName();
+}
+void unguardedLookups;
 const contentTab = XrmMockGenerator.Tab.createTab("content", "Content", true);
 if (contentTab.getContentType() !== "cardSections") throw new Error("Expected the default tab content mode");
 contentTab.setContentType("singleComponent");
@@ -28,6 +51,40 @@ form.ui.clearFormNotification("two");
 const attributes = XrmMockGenerator.Attribute;
 const nameMock = attributes.createString("firstname", "Joe");
 const name: Xrm.Attributes.StringAttribute = nameMock;
+
+// Keep concrete inference here; annotating as Xrm.FormContext would hide a mock typing regression.
+const concrete = XrmMockGenerator.getFormContext();
+const namedAttribute = concrete.getAttribute<StringAttributeMock>("firstname");
+const indexedAttribute = concrete.getAttribute<StringAttributeMock>(0);
+const namedControl = concrete.getControl<StringControlMock>("firstname");
+const indexedControl = concrete.getControl<StringControlMock>(0);
+if (!namedAttribute || !indexedAttribute || !namedControl || !indexedControl) {
+    throw new Error("Expected seeded attributes and controls");
+}
+const maxLength: number = namedAttribute.getMaxLength();
+if (indexedAttribute !== nameMock || namedControl.getAttribute() !== nameMock
+    || indexedControl !== namedControl || maxLength !== nameMock.getMaxLength()) {
+    throw new Error("Expected guarded lookups to retain their generic types and values");
+}
+const allAttributes: Xrm.Attributes.Attribute[] = concrete.getAttribute();
+const allControls: Xrm.Controls.Control[] = concrete.getControl();
+const matchingAttributes = concrete.getAttribute((attribute: StringAttributeMock) => attribute.getName() === "firstname");
+const matchingControls = concrete.getControl((control: StringControlMock) => control.getName() === "firstname");
+const matchedAttribute: StringAttributeMock = matchingAttributes[0];
+const matchedControl: StringControlMock = matchingControls[0];
+if (allAttributes[0] !== nameMock || allControls[0] !== namedControl
+    || matchedAttribute !== nameMock || matchedControl !== namedControl) {
+    throw new Error("Expected array overloads and predicate inference");
+}
+const formApis: Xrm.FormContext[] = [concrete, mock.Page];
+for (const api of formApis) {
+    if (api.getAttribute("firstname") !== nameMock || api.getAttribute(0) !== nameMock
+        || api.getControl("firstname") !== namedControl || api.getControl(0) !== namedControl
+        || api.getAttribute("missing") !== null || api.getAttribute(999) !== null
+        || api.getControl("missing") !== null || api.getControl(999) !== null) {
+        throw new Error("Expected both form APIs to return seeded items or null");
+    }
+}
 const approved: Xrm.Attributes.BooleanAttribute = attributes.createBoolean("approved", false);
 const birthdate: Xrm.Attributes.DateAttribute = attributes.createDate("birthdate");
 const credit: Xrm.Attributes.NumberAttribute = attributes.createNumber({ name: "creditlimit", attributeType: "money" });

@@ -107,8 +107,10 @@ channels.getInitialValue(); // [2, 0]
 
 const form = XrmMockGenerator.getFormContext();
 const control = form.getControl<Xrm.Controls.StandardControl>("name");
-control.setDisabled(true);
+if (control) control.setDisabled(true);
 ```
+
+Named and indexed `form.getAttribute()` and `form.getControl()` lookups return `null` when the item is missing, as on `Xrm.Page`. Their concrete mock declarations now include `null`: strict TypeScript callers upgrading from 3.19 or earlier must guard these results before using them. No-argument and predicate lookups still return arrays, and runtime lookup behavior is unchanged.
 
 Use `setValue(null)` to clear a single choice or `setValue([])` to clear a multi-select column. With no selection, [getText()](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/gettext) returns `null` at runtime even though the Xrm typings omit it. A multi-select column returns options in the order you selected them and keeps its initial values across saves and refreshes.
 
