@@ -21,11 +21,12 @@
     "dataverse"
   ],
   "scripts": {
-    "build": "npm run tsc && npm run buildOne && npm run lint && npm run test:check && npm run test:types && npm test",
-    "build:ci": "npm run tsc && npm run buildOne && npm run test:check && npm run test:types",
+    "build": "npm run test:check && npm run lint && npm run check:strict && npm run tsc && npm run buildOne && npm run test:types && npm test",
+    "build:ci": "npm run test:check && npm run check:strict && npm run tsc && npm run buildOne && npm run test:types",
     "buildOne": "tsc --outFile ./build/index.js --module amd",
     "lint": "eslint src test scripts",
     "check:dist": "node scripts/check-dist.mjs",
+    "check:strict": "node scripts/check-strict.mjs",
     "test": "jest --coverage --maxWorkers=4",
     "test-no-cover": "jest --maxWorkers=4",
     "test:types": "tsc -p test/consumer",
