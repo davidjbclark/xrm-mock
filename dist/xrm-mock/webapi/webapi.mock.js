@@ -6,7 +6,6 @@ var WebApiMock = /** @class */ (function () {
         this.online = online;
         this.offline = offline;
         this.clientContext = clientContext;
-        this.isOffline = clientContext.getClientState() === "Offline";
     }
     WebApiMock.prototype.createRecord = function (entityLogicalName, record) {
         if (this.isOffline) {
@@ -51,6 +50,13 @@ var WebApiMock = /** @class */ (function () {
     WebApiMock.prototype.isAvailableOffline = function (entityLogicalName) {
         throw new Error("xrm-mock doesn't yet implement metadata features.");
     };
+    Object.defineProperty(WebApiMock.prototype, "isOffline", {
+        get: function () {
+            return this.clientContext.getClientState() === "Offline";
+        },
+        enumerable: false,
+        configurable: true
+    });
     return WebApiMock;
 }());
 exports.WebApiMock = WebApiMock;
