@@ -116,15 +116,18 @@ For additional options or multiple controls on the same column, pass component o
 
 ## Check form notifications
 
-After running a handler, use `XrmMockGenerator.getFormNotifications()` to read the active form notifications in insertion order. Each call returns a fresh snapshot. Clearing a notification removes it from the next snapshot.
+After running a handler, use `XrmMockGenerator.getFormNotifications()` to read the active form notifications in display order, newest first. Each call returns a fresh snapshot. Clearing a notification removes it from the next snapshot.
 
 ```ts
 XrmMockGenerator.initialise();
 const ui = XrmMockGenerator.getFormContext().ui;
 ui.setFormNotification("Enter a phone number", "WARNING", "phone");
+ui.setFormNotification("Enter an email address", "ERROR", "email");
 expect(XrmMockGenerator.getFormNotifications()).toEqual([
+  { message: "Enter an email address", level: "ERROR", uniqueId: "email" },
   { message: "Enter a phone number", level: "WARNING", uniqueId: "phone" },
 ]);
+ui.clearFormNotification("email");
 ui.clearFormNotification("phone");
 expect(XrmMockGenerator.getFormNotifications()).toEqual([]);
 ```

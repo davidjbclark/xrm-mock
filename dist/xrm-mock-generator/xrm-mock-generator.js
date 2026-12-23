@@ -67,7 +67,7 @@ var XrmMockGenerator = /** @class */ (function () {
     XrmMockGenerator.getData = function () {
         return this.formContext.data;
     };
-    /** Return a snapshot of the active form notifications in insertion order. */
+    /** Return a snapshot of the active form notifications in display order, newest first. */
     XrmMockGenerator.getFormNotifications = function () {
         var _a;
         var ui = this.formContext.ui;

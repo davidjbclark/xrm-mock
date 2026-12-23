@@ -80,7 +80,7 @@ export class XrmMockGenerator {
     return this.formContext.data as XrmMock.DataMock;
   }
 
-  /** Return a snapshot of the active form notifications in insertion order. */
+  /** Return a snapshot of the active form notifications in display order, newest first. */
   public static getFormNotifications(): XrmMock.UiMock["formNotifications"][number][] {
     const ui = this.formContext.ui as XrmMock.UiMock;
     return (ui.formNotifications ?? []).map(notification => ({ ...notification }));
