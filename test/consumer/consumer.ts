@@ -1,6 +1,6 @@
 // Compiled against dist locally and the packed npm module in CI.
 import {
-    ClientContextMock, ContextMock, OrganizationSettingsMock, UserSettingsMock, WindowMock,
+    ClientContextMock, ContextMock, EncodingMock, OrganizationSettingsMock, UserSettingsMock, WindowMock,
     ExecuteResponseMock, ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock,
     StringAttributeMock, StringControlMock, UtilityMock, WebApiOfflineMock,
     XrmMockGenerator,
@@ -12,6 +12,18 @@ import AttributeGenerator from "xrm-mock/dist/xrm-mock-generator/attribute";
 import ControlGenerator from "xrm-mock/dist/xrm-mock-generator/control";
 
 const mock = XrmMockGenerator.initialise();
+for (const encoding of [mock.Encoding, new EncodingMock()] as Xrm.Encoding[]) {
+    const html: string = encoding.htmlEncode("&<>\"' café 日本語 😀");
+    const xml: string = encoding.xmlEncode("&<>\"' café 日本語 😀");
+    if (html !== "&amp;&lt;&gt;&quot;&#39; café 日本語 😀"
+        || xml !== "&amp;&lt;&gt;&quot;&apos; café 日本語 😀"
+        || encoding.htmlAttributeEncode("\"'\t\n\r") !== "&quot;&#39;&#9;&#10;&#13;"
+        || encoding.xmlAttributeEncode("\"'\t\n\r") !== "&quot;&apos;&#9;&#10;&#13;"
+        || encoding.htmlDecode("&amp;lt; &copy; &#x1F600; &NotEqualTilde;") !== "&lt; © 😀 \u2242\u0338"
+        || encoding.htmlDecode(html) !== "&<>\"' café 日本語 😀") {
+        throw new Error("Expected Node-compatible HTML and XML encoding through both public APIs");
+    }
+}
 const globalClient = new ClientContextMock("Mobile", "Offline", { formFactor: 3, networkAvailable: true });
 const globalUser = new UserSettingsMock({
     isGuidedHelpEnabled: false, isHighContrastEnabled: false, isRTL: false,

@@ -5,4 +5,6 @@ export declare class EncodingMock implements Xrm.Encoding {
     htmlAttributeEncode(arg: string): string;
     htmlDecode(arg: string): string;
     htmlEncode(arg: string): string;
+    private encode;
+    private encodeAttributeWhitespace;
 }

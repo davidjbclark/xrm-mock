@@ -339,6 +339,28 @@ Seed `UserSettingsMock.timeZoneOffset` through its constructor for `userSettings
 
 Setting saves resolve asynchronously by default. `responses.saveSettingValue` supports queued and persistent success/failure outcomes; failures leave the value unchanged. Each context has its own response queue, history and copy of seeded settings. This fixture stores one effective value per setting: it records `overrideScope` (`1` environment, `2` app) and `solutionUniqueName` without simulating Dataverse precedence or solution permissions. Unknown names return the [documented `null`](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/get-update-setting-value-using-code), including inherited object names. Supported Xrm typings still declare a non-null result, so the existing method signature is retained. This corrects the previous `undefined` default and reversed path order; the added fixtures preserve existing constructors and are released as a minor version.
 
+## Encode labels and XML
+
+`XrmMockGenerator.initialise()` provides `Xrm.Encoding`. The exported
+`EncodingMock` also works directly in Node without a browser or DOM.
+
+```typescript
+const { Encoding } = XrmMockGenerator.initialise();
+const label = Encoding.htmlEncode("R&D <café>"); // "R&amp;D &lt;café&gt;"
+const attribute = Encoding.xmlAttributeEncode("O'Reilly\nR&D"); // "O&apos;Reilly&#10;R&amp;D"
+const original = Encoding.htmlDecode("&copy; &#x1F600;"); // "© 😀"
+```
+
+The HTML encoders escape `&`, `<`, `>`, double quotes and apostrophes using
+`&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;`. XML uses `&apos;` for apostrophes.
+Attribute encoders also encode tab, LF and CR as numeric references for quoted
+attribute values. Other Unicode stays unchanged; existing entities are encoded
+again. `htmlDecode` performs one pass over HTML named and numeric references,
+including supplementary characters. It preserves unknown references and literal
+markup. These are string helpers, not an HTML parser or sanitizer; live clients
+may choose equivalent entity spellings. Explicit encoding implementations passed
+to `new XrmStaticMock({ encoding })` retain their identity.
+
 ## Compatibility and scope
 
 - Existing scripts using `Xrm.Page` still work. The legacy page and the form context share the same data and UI. New scripts should use the execution context.
