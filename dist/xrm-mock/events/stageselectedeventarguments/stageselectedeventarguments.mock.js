@@ -2,10 +2,11 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.StageSelectedEventArgumentsMock = void 0;
 var StageSelectedEventArgumentsMock = /** @class */ (function () {
-    function StageSelectedEventArgumentsMock() {
+    function StageSelectedEventArgumentsMock(stage) {
+        this.stage = stage;
     }
     StageSelectedEventArgumentsMock.prototype.getStage = function () {
-        throw new Error("Not implemented.");
+        return this.stage;
     };
     return StageSelectedEventArgumentsMock;
 }());
