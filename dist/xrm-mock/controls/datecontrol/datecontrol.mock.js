@@ -36,7 +36,9 @@ var DateControlMock = /** @class */ (function (_super) {
         return this.showTime;
     };
     DateControlMock.prototype.setShowTime = function (showTime) {
-        // TODO: Does the Attribute format need to get updated as well?
+        if (this.attribute && this.attribute.getFormat() === "date") {
+            return;
+        }
         this.showTime = showTime;
     };
     return DateControlMock;

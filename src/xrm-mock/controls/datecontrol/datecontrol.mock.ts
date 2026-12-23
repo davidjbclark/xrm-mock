@@ -28,7 +28,9 @@ export class DateControlMock extends StandardControlMock<DateControlMock, DateAt
     }
 
     public setShowTime(showTime: boolean): void {
-        // TODO: Does the Attribute format need to get updated as well?
+        if (this.attribute && this.attribute.getFormat() === "date") {
+            return;
+        }
         this.showTime = showTime;
     }
 }
