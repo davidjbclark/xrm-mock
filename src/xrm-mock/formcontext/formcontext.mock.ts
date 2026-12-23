@@ -89,34 +89,34 @@ export class FormContextMock implements Xrm.FormContext {
     }
   }
 
-  public getAttribute<T extends Xrm.Attributes.Attribute>(attributeNameOrIndex: number | string): T;
+  public getAttribute<T extends Xrm.Attributes.Attribute>(attributeNameOrIndex: number | string): T | null;
   public getAttribute<T extends Xrm.Attributes.Attribute>(delegateFunction?: Xrm.Collection.MatchingDelegate<T>): T[];
 
   public getAttribute<T extends Xrm.Attributes.Attribute>(param?: number | string |
-      Xrm.Collection.MatchingDelegate<T>): T | Xrm.Attributes.Attribute[] {
+      Xrm.Collection.MatchingDelegate<T>): T | Xrm.Attributes.Attribute[] | null {
     if (!arguments.length) {
       return this.data.entity.attributes.get();
     } else if (param && typeof param === "string") {
       return this.data.entity.attributes.get<T>(param);
     } else if (typeof param === "number") {
-      return this.data.entity.attributes.get(param) as T;
+      return this.data.entity.attributes.get(param) as T | null;
     } else if (typeof param === "function") {
       return this.data.entity.attributes.get(param as Xrm.Collection.MatchingDelegate<T>) as T[];
     }
     throw new Error(`Collection.Get called with unknown parameter type: ${typeof param}`);
   }
 
-  public getControl<T extends Xrm.Controls.Control>(controlNameOrIndex: string | number): T;
+  public getControl<T extends Xrm.Controls.Control>(controlNameOrIndex: string | number): T | null;
   public getControl<T extends Xrm.Controls.Control>(delegateFunction?: Xrm.Collection.MatchingDelegate<T>): T[];
 
   public getControl<T extends Xrm.Controls.Control>(param?: number | string |
-    Xrm.Collection.MatchingDelegate<T>): T | T[] {
+    Xrm.Collection.MatchingDelegate<T>): T | T[] | null {
     if (!arguments.length || param === undefined || param === null) {
       return this.ui.controls.get() as T[];
     } else if (typeof param === "string") {
       return this.ui.controls.get<T>(param);
     } else if (typeof param === "number") {
-      return this.ui.controls.get(param) as T;
+      return this.ui.controls.get(param) as T | null;
     } else if (typeof param === "function") {
       return this.ui.controls.get(param as Xrm.Collection.MatchingDelegate<T>) as T[];
     }

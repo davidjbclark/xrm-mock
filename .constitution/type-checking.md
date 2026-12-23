@@ -64,7 +64,15 @@ compilation. Its stored entry and emitted JavaScript are unchanged. No other
 public declaration changes are intended. The release-helper declaration is a
 development boundary and is outside the npm package's `dist` and `build` files.
 
+The #115 correction adds `null` to named and indexed `FormContextMock` attribute
+and control lookup results, matching their existing runtime behavior and
+`PageMock`. Strict callers must guard those results; array overloads and generic
+inference are unchanged. The strict consumer keeps unguarded examples in an
+uncalled function and exercises guarded lookups against both form APIs. This is
+a small typing fix released as a minor version, with its source compatibility
+impact documented in the README. It does not change emitted JavaScript or the
+257-diagnostic full-strict baseline above.
+
 Future nullability and overload changes need separate migration notes and strict
-consumer coverage, including optional form lookups tracked in #115. Enabling
-`noImplicitAny` does not remove intentional, explicit `any` in Xrm interfaces or
-enable the remaining strict flags.
+consumer coverage. Enabling `noImplicitAny` does not remove intentional, explicit
+`any` in Xrm interfaces or enable the remaining strict flags.
