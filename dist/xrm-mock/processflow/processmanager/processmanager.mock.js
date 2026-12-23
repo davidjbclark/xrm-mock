@@ -1,9 +1,26 @@
 "use strict";
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProcessManagerMock = void 0;
+var array_helper_1 = require("../../../xrm-mock-generator/helpers/array.helper");
+var eventcontext_mock_1 = require("../../events/eventcontext/eventcontext.mock");
+var stageselectedeventarguments_mock_1 = require("../../events/stageselectedeventarguments/stageselectedeventarguments.mock");
+var stageselectedeventcontext_mock_1 = require("../../events/stageselectedeventcontext/stageselectedeventcontext.mock");
+var formcontext_mock_1 = require("../../formcontext/formcontext.mock");
 var stage_mock_1 = require("../stage/stage.mock");
 var ProcessManagerMock = /** @class */ (function () {
     function ProcessManagerMock(enabledProcesses) {
+        this.stageSelectedHandlers = [];
         this.enabledProcesses = enabledProcesses;
     }
     ProcessManagerMock.prototype.addOnPreProcessStatusChange = function (handler) {
@@ -91,19 +108,33 @@ var ProcessManagerMock = /** @class */ (function () {
         callbackFunction(this.enabledProcesses);
     };
     ProcessManagerMock.prototype.getSelectedStage = function () {
-        throw new Error("get selected not implemented");
+        var _a;
+        return (_a = this.selectedStage) !== null && _a !== void 0 ? _a : this.getActiveStage();
+    };
+    /** Simulate selecting a stage in the process control without activating it. */
+    ProcessManagerMock.prototype.selectStage = function (stageId) {
+        var _a, _b;
+        var stage = (_b = (_a = this.getActiveProcess()) === null || _a === void 0 ? void 0 : _a.getStages()) === null || _b === void 0 ? void 0 : _b.get().find(function (item) { return item.getId() === stageId; });
+        if (!stage)
+            return;
+        this.selectedStage = stage;
+        var args = new stageselectedeventarguments_mock_1.StageSelectedEventArgumentsMock(stage);
+        var event = (0, formcontext_mock_1.createEvent)(this);
+        this.stageSelectedHandlers.slice().forEach(function (handler, depth) {
+            handler(new stageselectedeventcontext_mock_1.StageSelectedEventContextMock(new eventcontext_mock_1.EventContextMock(__assign(__assign({}, event), { depth: depth })), args));
+        });
     };
     ProcessManagerMock.prototype.addOnStageChange = function (handler) {
         throw new Error("add on stage change not implemented");
     };
     ProcessManagerMock.prototype.addOnStageSelected = function (handler) {
-        throw new Error("add on stage selected not implemented");
+        this.stageSelectedHandlers.push(handler);
     };
     ProcessManagerMock.prototype.removeOnStageChange = function (handler) {
         throw new Error("remove on stage change not implemented");
     };
     ProcessManagerMock.prototype.removeOnStageSelected = function (handler) {
-        throw new Error("remove on stage selected not implemented");
+        (0, array_helper_1.removeHandler)(this.stageSelectedHandlers, handler);
     };
     ProcessManagerMock.prototype.moveNext = function (callbackFunction) {
         var _a, _b, _c;

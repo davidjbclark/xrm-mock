@@ -1,9 +1,8 @@
-export class StageSelectedEventContextMock implements Xrm.Events.StageSelectedEventContext {
-  private eventContext: Xrm.Events.EventContext;
+import { StageSelectedEventArgumentsMock } from "../stageselectedeventarguments/stageselectedeventarguments.mock";
 
-  constructor(eventContext: Xrm.Events.EventContext) {
-    this.eventContext = eventContext;
-  }
+export class StageSelectedEventContextMock implements Xrm.Events.StageSelectedEventContext {
+  constructor(private readonly eventContext: Xrm.Events.EventContext,
+              private readonly eventArgs: Xrm.Events.StageSelectedEventArguments = new StageSelectedEventArgumentsMock()) {}
 
   public getContext(): Xrm.GlobalContext {
     return this.eventContext.getContext();
@@ -29,7 +28,7 @@ export class StageSelectedEventContextMock implements Xrm.Events.StageSelectedEv
     this.eventContext.setSharedVariable(key, value);
   }
 
-  public getEventArgs(): Xrm.Events.StageChangeEventArguments {
-    throw new Error("Not implemented.");
+  public getEventArgs(): Xrm.Events.StageSelectedEventArguments {
+    return this.eventArgs;
   }
 }

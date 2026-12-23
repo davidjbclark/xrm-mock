@@ -1,7 +1,14 @@
+import { removeHandler } from "../../../xrm-mock-generator/helpers/array.helper";
+import { EventContextMock } from "../../events/eventcontext/eventcontext.mock";
+import { StageSelectedEventArgumentsMock } from "../../events/stageselectedeventarguments/stageselectedeventarguments.mock";
+import { StageSelectedEventContextMock } from "../../events/stageselectedeventcontext/stageselectedeventcontext.mock";
+import { createEvent } from "../../formcontext/formcontext.mock";
 import { StageMock } from "../stage/stage.mock";
 
 export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     public enabledProcesses: Xrm.Page.Process[] | Xrm.ProcessFlow.ProcessDictionary;
+    private readonly stageSelectedHandlers: Xrm.Events.StageSelectedEventHandler[] = [];
+    private selectedStage?: Xrm.ProcessFlow.Stage;
 
     constructor(enabledProcesses: Xrm.ProcessFlow.Process[]) {
         this.enabledProcesses = enabledProcesses;
@@ -112,23 +119,35 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     }
 
     public getSelectedStage(): Xrm.ProcessFlow.Stage {
-        throw new Error("get selected not implemented");
+        return this.selectedStage ?? this.getActiveStage();
+    }
+
+    /** Simulate selecting a stage in the process control without activating it. */
+    public selectStage(stageId: string): void {
+        const stage = this.getActiveProcess()?.getStages()?.get().find(item => item.getId() === stageId);
+        if (!stage) return;
+        this.selectedStage = stage;
+        const args = new StageSelectedEventArgumentsMock(stage);
+        const event = createEvent(this);
+        this.stageSelectedHandlers.slice().forEach((handler, depth) => {
+            handler(new StageSelectedEventContextMock(new EventContextMock({ ...event, depth }), args));
+        });
     }
 
     public addOnStageChange(handler: Xrm.Events.StageChangeEventHandler): void {
         throw new Error("add on stage change not implemented");
     }
 
-    public addOnStageSelected(handler: Xrm.Events.ContextSensitiveHandler): void {
-        throw new Error("add on stage selected not implemented");
+    public addOnStageSelected(handler: Xrm.Events.StageSelectedEventHandler): void {
+        this.stageSelectedHandlers.push(handler);
     }
 
     public removeOnStageChange(handler: Xrm.Events.StageChangeEventHandler): void {
         throw new Error("remove on stage change not implemented");
     }
 
-    public removeOnStageSelected(handler: Xrm.Events.StageChangeEventHandler): void {
-        throw new Error("remove on stage selected not implemented");
+    public removeOnStageSelected(handler: Xrm.Events.StageSelectedEventHandler): void {
+        removeHandler(this.stageSelectedHandlers, handler);
     }
 
     public moveNext(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void {

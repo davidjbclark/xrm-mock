@@ -2,6 +2,8 @@
 import { StageMock } from "../stage/stage.mock";
 export declare class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     enabledProcesses: Xrm.Page.Process[] | Xrm.ProcessFlow.ProcessDictionary;
+    private readonly stageSelectedHandlers;
+    private selectedStage?;
     constructor(enabledProcesses: Xrm.ProcessFlow.Process[]);
     addOnPreProcessStatusChange(handler: Xrm.Events.ProcessStatusChangeHandler): void;
     addOnPreStageChange(handler: Xrm.Events.StageChangeEventHandler): void;
@@ -22,10 +24,12 @@ export declare class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManage
     getActivePath(): Xrm.Collection.ItemCollection<Xrm.ProcessFlow.Stage>;
     getEnabledProcesses(callbackFunction: (enabledProcesses: Xrm.ProcessFlow.ProcessDictionary) => void): void;
     getSelectedStage(): Xrm.ProcessFlow.Stage;
+    /** Simulate selecting a stage in the process control without activating it. */
+    selectStage(stageId: string): void;
     addOnStageChange(handler: Xrm.Events.StageChangeEventHandler): void;
-    addOnStageSelected(handler: Xrm.Events.ContextSensitiveHandler): void;
+    addOnStageSelected(handler: Xrm.Events.StageSelectedEventHandler): void;
     removeOnStageChange(handler: Xrm.Events.StageChangeEventHandler): void;
-    removeOnStageSelected(handler: Xrm.Events.StageChangeEventHandler): void;
+    removeOnStageSelected(handler: Xrm.Events.StageSelectedEventHandler): void;
     moveNext(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
     movePrevious(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
 }

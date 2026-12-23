@@ -1,5 +1,8 @@
 // Compiled against dist locally and the packed npm module in CI.
-import { OpenWebresourceOptionsMock, StageMock, StepMock, UtilityMock, XrmMockGenerator } from "xrm-mock";
+import {
+    ItemCollectionMock, OpenWebresourceOptionsMock, ProcessManagerMock, ProcessMock, StageMock, StepMock, UtilityMock,
+    XrmMockGenerator,
+} from "xrm-mock";
 import { LookupAttributeMock } from "xrm-mock/dist/xrm-mock/attributes/lookupattribute/lookupattribute.mock";
 
 const mock = XrmMockGenerator.initialise();
@@ -73,6 +76,18 @@ const typedStage: Xrm.ProcessFlow.Stage = stage;
 if (legacy[0] !== modern.get(0) || !Object.is(typedStage.getSteps(), legacy)) {
     throw new Error("Stage steps must support both APIs");
 }
+
+const manager = new ProcessManagerMock([new ProcessMock({
+    rendered: true, stages: new ItemCollectionMock([stage]), status: "active",
+})]);
+let selectedStage: Xrm.ProcessFlow.Stage | undefined;
+const onSelected: Xrm.Events.StageSelectedEventHandler = event => {
+    selectedStage = event.getEventArgs().getStage();
+};
+manager.addOnStageSelected(onSelected);
+manager.selectStage("1");
+manager.removeOnStageSelected(onSelected);
+if (selectedStage !== typedStage) throw new Error("Expected the selected process stage");
 
 const options = new OpenWebresourceOptionsMock(true, 400, 600);
 xrm.Navigation.openWebResource("new_example.html", options);

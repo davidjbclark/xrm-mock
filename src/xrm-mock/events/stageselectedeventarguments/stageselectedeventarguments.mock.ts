@@ -1,5 +1,7 @@
 export class StageSelectedEventArgumentsMock implements Xrm.Events.StageSelectedEventArguments {
+  constructor(private readonly stage?: Xrm.ProcessFlow.Stage) {}
+
   public getStage(): Xrm.ProcessFlow.Stage {
-    throw new Error("Not implemented.");
+    return this.stage;
   }
 }

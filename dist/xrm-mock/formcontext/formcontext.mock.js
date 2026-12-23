@@ -74,6 +74,7 @@ function createEvent(source, owner) {
     return {
         context: parent === null || parent === void 0 ? void 0 : parent.context,
         depth: ((_b = parent === null || parent === void 0 ? void 0 : parent.depth) !== null && _b !== void 0 ? _b : 0) + 1,
+        // @types/xrm omits formContext.data.process from getEventSource().
         eventSource: source,
         formContext: formContext,
         sharedVariables: __assign({}, parent === null || parent === void 0 ? void 0 : parent.sharedVariables),
@@ -93,6 +94,8 @@ var FormContextMock = /** @class */ (function () {
             (0, itemcollection_mock_1.bindItems)(attribute.controls, bind);
         };
         bind(data.entity);
+        if (data.process)
+            bind(data.process);
         (0, itemcollection_mock_1.bindItems)(data.entity.attributes, bindAttribute);
         (0, itemcollection_mock_1.bindItems)(data.attributes, bindAttribute);
         (0, itemcollection_mock_1.bindItems)(ui.controls, bind);
