@@ -2,7 +2,7 @@ import * as sinon from "sinon";
 import { XrmMockGenerator } from "../../src/xrm-mock-generator/index";
 
 describe("WebAPI", () => {
-  let contact;
+  let contact: { firstname: string; id: string; lastname: string };
 
   beforeEach(() => {
     XrmMockGenerator.initialise();

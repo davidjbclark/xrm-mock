@@ -1,7 +1,7 @@
 import { CalendarMock } from "../../src/xrm-mock";
 
 describe("Xrm.Calendar", () => {
-  let calendar;
+  let calendar: CalendarMock;
 
   beforeEach(() => {
     calendar = new CalendarMock({

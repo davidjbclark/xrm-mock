@@ -141,7 +141,7 @@ export class ContextMock implements Xrm.GlobalContext {
     }
 }
 
-function buildDefaultOrganizationSettings() {
+function buildDefaultOrganizationSettings(): Xrm.OrganizationSettings {
     return {
         baseCurrencyId: "00000000-0000-0000-0000-0000000000000",
         baseCurrency: {

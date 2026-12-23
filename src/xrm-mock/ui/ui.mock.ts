@@ -132,7 +132,7 @@ export class UiMock implements Xrm.Ui {
         removeHandler(this.onLoadHandlers, handler);
     }
 
-    private _getFormNotificationExists(notifications, uniqueId): boolean {
+    private _getFormNotificationExists(notifications: UiMock["formNotifications"], uniqueId: string): boolean {
         const matchingNotificationsById = notifications.filter((item) => {
             return item.uniqueId === uniqueId;
         });

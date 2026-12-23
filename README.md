@@ -283,15 +283,18 @@ Follow the [test-first workflow](AGENTS.md) for features and fixes. In [OpenCode
 
 | Command | Purpose |
 | --- | --- |
-| `npm run build` | Build CommonJS and AMD output, lint, check consumer types and run tests with coverage |
+| `npm run build` | Build CommonJS and AMD output, lint, type-check source, tests and the strict consumer, and run tests with coverage |
 | `npm run test-no-cover` | Run the Jest suite without coverage |
 | `npm run test-no-cover -- --randomize --seed=31` | Check for order-dependent tests with a repeatable shuffle |
 | `npm test` | Run Jest with coverage |
 | `npm run lint` | Check sources, tests and build scripts with ESLint |
 | `npm run tsc` | Regenerate the tracked CommonJS files and declarations in `dist` |
+| `npm run test:check` | Type-check every source and Jest test file with `noImplicitAny` |
 | `npm run test:types` | Type-check a strict TypeScript consumer against the built package |
 
 Include regenerated `dist` files when changing the library. CI also installs the npm tarball in separate projects with older and current Xrm typings. Please include a minimal reproduction and your TypeScript and `@types/xrm` versions when [reporting issues](https://github.com/davidjbclark/xrm-mock/issues).
+
+Source and Jest tests share `noImplicitAny`. See the [strict-checking migration plan](.constitution/type-checking.md) for the remaining work and public declaration guidance.
 
 ### Publish a release
 

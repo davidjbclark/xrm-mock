@@ -15,5 +15,6 @@ Substitute the path and test name. The reporter flags show which tests ran in ag
 ## Before completion
 
 - For public typing changes, exercise the package in [the strict consumer](../test/consumer/consumer.ts). Run `npm run tsc` before `npm run test:types` so declarations are current.
+- Run `npm run test:check` to check every source and Jest test file with the shared `noImplicitAny` setting. `npm run build` runs this check in every CI matrix job. See the [strict-checking migration plan](type-checking.md) before enabling more compiler flags.
 - Run `npm run build` for code changes. It builds both formats, lints, checks consumer types and runs Jest with coverage. Include regenerated `dist/` changes. Never hand-edit them. [CI](../.github/workflows/ci.yml) checks for drift and tests the packed module.
 - Report the failing and passing results per criterion, build status and any unverified work.
