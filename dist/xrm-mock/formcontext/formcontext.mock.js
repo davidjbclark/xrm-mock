@@ -94,7 +94,7 @@ var FormContextMock = /** @class */ (function () {
             (0, itemcollection_mock_1.bindItems)(attribute.controls, bind);
         };
         bind(data.entity);
-        if (data.process)
+        if (data.process && !sourceForms.has(data.process))
             bind(data.process);
         (0, itemcollection_mock_1.bindItems)(data.entity.attributes, bindAttribute);
         (0, itemcollection_mock_1.bindItems)(data.attributes, bindAttribute);

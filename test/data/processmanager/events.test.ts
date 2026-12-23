@@ -1,5 +1,5 @@
 import {
-    ItemCollectionMock, ProcessManagerMock, ProcessMock, StageChangeEventContextMock, StageMock,
+    FormContextMock, ItemCollectionMock, ProcessManagerMock, ProcessMock, StageChangeEventContextMock, StageMock,
     StageSelectedEventContextMock, XrmMockGenerator,
 } from "../../../src";
 
@@ -42,6 +42,28 @@ describe("Process events", () => {
         owner.data.process.addOnStageSelected(selected);
         expect(owner.data.process.getSelectedStage()).toBe(first);
         expect(selected).not.toHaveBeenCalled();
+    });
+
+    it("keeps the process owner when a second view reuses form data", () => {
+        const other = new FormContextMock(owner.data, owner.ui);
+        const owners: Xrm.FormContext[] = [];
+        manager.addOnStageSelected(event => owners.push(event.getFormContext()));
+        manager.selectStage("2");
+        expect(owners).toHaveLength(1);
+        expect(owners[0]).not.toBe(other);
+        expect(owners[0]).toBe(owner);
+    });
+
+    it("drops a stale selection when switching processes", () => {
+        const next = new StageMock("3", "Service", "active");
+        const service = new ProcessMock({ id: "service", stages: new ItemCollectionMock([next]) });
+        const process = new ProcessManagerMock([manager.getActiveProcess(), service]);
+        XrmMockGenerator.initialise({ process });
+        process.selectStage("2");
+        process.setActiveProcess("missing");
+        expect(process.getSelectedStage()).toBe(last);
+        process.setActiveProcess("service");
+        expect(process.getSelectedStage()).toBe(next);
     });
 
     it("selects without moving and shares variables only between handlers of that selection", () => {
@@ -262,6 +284,17 @@ describe("Process events", () => {
         process.addOnProcessStatusChange(handler);
         process.setStatus("finished", callback);
         expect(callback).toHaveBeenCalledWith("invalid");
+        expect(handler).not.toHaveBeenCalled();
+    });
+
+    it("rejects an unknown status from JavaScript without dispatching handlers", () => {
+        const handler = jest.fn();
+        const callback = jest.fn();
+        manager.addOnPreProcessStatusChange(handler);
+        manager.addOnProcessStatusChange(handler);
+        manager.setStatus("missing" as Xrm.ProcessFlow.ProcessStatus, callback);
+        expect(callback).toHaveBeenCalledWith("invalid");
+        expect(manager.getStatus()).toBe("active");
         expect(handler).not.toHaveBeenCalled();
     });
 });

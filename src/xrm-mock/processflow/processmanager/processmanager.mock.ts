@@ -51,9 +51,10 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
                 return p.getId() === processId;
             })[0] || undefined;
 
-            if (newProcess) {
+            if (newProcess && newProcess !== activeProcess) {
                 activeProcess.isRendered = () => false;
                 newProcess.isRendered = () => true;
+                this.selectedStage = undefined;
             }
         }
     }
@@ -95,7 +96,7 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
         const process = this.getActiveProcess();
         // The documented failure result is missing from ProcessSetStatusDelegate.
         const invalid = "invalid" as Xrm.ProcessFlow.ProcessStatus;
-        if (!(process instanceof ProcessMock)) {
+        if (!(process instanceof ProcessMock) || !["active", "aborted", "finished"].includes(status)) {
             callbackFunction?.(invalid);
             return;
         }

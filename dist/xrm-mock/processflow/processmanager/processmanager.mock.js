@@ -54,9 +54,10 @@ var ProcessManagerMock = /** @class */ (function () {
             var newProcess = this.enabledProcesses.filter(function (p) {
                 return p.getId() === processId;
             })[0] || undefined;
-            if (newProcess) {
+            if (newProcess && newProcess !== activeProcess) {
                 activeProcess.isRendered = function () { return false; };
                 newProcess.isRendered = function () { return true; };
+                this.selectedStage = undefined;
             }
         }
     };
@@ -90,7 +91,7 @@ var ProcessManagerMock = /** @class */ (function () {
         var process = this.getActiveProcess();
         // The documented failure result is missing from ProcessSetStatusDelegate.
         var invalid = "invalid";
-        if (!(process instanceof process_mock_1.ProcessMock)) {
+        if (!(process instanceof process_mock_1.ProcessMock) || !["active", "aborted", "finished"].includes(status)) {
             callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction(invalid);
             return;
         }

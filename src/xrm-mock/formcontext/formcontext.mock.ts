@@ -47,7 +47,7 @@ export class FormContextMock implements Xrm.FormContext {
       bindItems(attribute.controls, bind);
     };
     bind(data.entity);
-    if (data.process) bind(data.process);
+    if (data.process && !sourceForms.has(data.process)) bind(data.process);
     bindItems(data.entity.attributes, bindAttribute);
     bindItems(data.attributes, bindAttribute);
     bindItems(ui.controls, bind);
