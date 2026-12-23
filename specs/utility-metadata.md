@@ -41,12 +41,14 @@ focused command now passes all 18 tests. No assertions were weakened.
 
 Final review checked #134, the Microsoft API references and the architecture,
 TypeScript style and verification guidance. No deviations found. Full build passed
-748 tests in 90 suites, lint and source/test/strict consumer checking, CommonJS
+751 tests in 91 suites, lint and source/test/strict consumer checking, CommonJS
 and AMD. Complete generated-distribution check passed. An installed tarball passed
 the strict consumer using TypeScript 4.9.5 / Xrm 9.0.85, all 156 embedded maps,
 deep imports, comprehensive Utility smoke in both formats and the README example.
 The nested local consumer uses `--types xrm` to exclude unrelated ancestor Jest
 and Node types; CI uses its existing separate temporary consumer directory.
+After merging the new compiler/style gates from main, the full build also passed
+the strict baseline check with 329 existing diagnostics and no additions or suppressions.
 
 Release: 3.30.0 to 3.31.0, a small additive fixture change. Existing interactive
 Utility fixtures keep their contracts. No runtime dependencies were added.
