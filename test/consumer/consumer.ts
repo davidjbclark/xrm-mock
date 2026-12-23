@@ -88,6 +88,9 @@ manager.addOnStageSelected(onSelected);
 manager.selectStage("1");
 manager.removeOnStageSelected(onSelected);
 if (selectedStage !== typedStage) throw new Error("Expected the selected process stage");
+manager.addOnPreProcessStatusChange(event => event.getEventArgs().preventDefault());
+manager.setStatus("aborted");
+if (manager.getStatus() !== "active") throw new Error("Expected the status change to be cancelled");
 
 const options = new OpenWebresourceOptionsMock(true, 400, 600);
 xrm.Navigation.openWebResource("new_example.html", options);

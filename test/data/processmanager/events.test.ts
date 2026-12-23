@@ -198,4 +198,70 @@ describe("Process events", () => {
         expect(manager.getSelectedStage()).toBe(last);
         expect(handler).not.toHaveBeenCalled();
     });
+
+    it("dispatches status handlers around the update and removes each by identity", () => {
+        const calls: string[] = [];
+        const record = (name: string) => (event: Xrm.Events.ProcessStatusChangedEventContext) => {
+            expect(event.getFormContext()).toBe(owner);
+            expect(event.getEventSource()).toBe(manager);
+            expect(event.getEventArgs().getStage()).toBe(first);
+            expect(event.getEventArgs().getStatus()).toBe("aborted");
+            calls.push(name + " " + manager.getStatus());
+        };
+        const removed = record("removed");
+        manager.addOnPreProcessStatusChange(record("pre1"));
+        manager.addOnPreProcessStatusChange(removed);
+        manager.addOnPreProcessStatusChange(record("pre2"));
+        manager.removeOnPreProcessStatusChange(removed);
+        manager.removeOnPreProcessStatusChange(removed);
+        manager.addOnProcessStatusChange(record("post1"));
+        manager.addOnProcessStatusChange(removed);
+        manager.addOnProcessStatusChange(record("post2"));
+        manager.removeOnProcessStatusChange(removed);
+        manager.removeOnProcessStatusChange(removed);
+
+        XrmMockGenerator.initialise();
+        owner.data.process.setStatus("aborted", result => calls.push(result));
+        owner.data.process.setStatus("aborted");
+
+        expect(calls).toEqual(["pre2 active", "pre1 active", "post1 aborted", "post2 aborted", "aborted"]);
+        expect(manager.getActiveProcess().getStatus()).toBe("aborted");
+        expect(manager.getActiveStage()).toBe(first);
+    });
+
+    it("keeps the previous status and stage after cancellation and permits a retry", () => {
+        manager.moveNext();
+        const changed = jest.fn();
+        const callback = jest.fn();
+        const veto: Xrm.Events.ProcessStatusChangeHandler = event => {
+            expect(event.getEventArgs().getStage()).toBe(last);
+            expect(event.getEventArgs().getStatus()).toBe("finished");
+            event.getEventArgs().preventDefault();
+        };
+        manager.addOnProcessStatusChange(changed);
+        manager.addOnPreProcessStatusChange(veto);
+        manager.setStatus("finished", callback);
+        expect(callback).toHaveBeenCalledWith("invalid");
+        expect(manager.getStatus()).toBe("active");
+        expect(manager.getActiveStage()).toBe(last);
+        expect(changed).not.toHaveBeenCalled();
+
+        manager.removeOnPreProcessStatusChange(veto);
+        manager.setStatus("finished", callback);
+        expect(manager.getStatus()).toBe("finished");
+        expect(callback).toHaveBeenLastCalledWith("finished");
+        expect(changed).toHaveBeenCalledTimes(1);
+    });
+
+    it("reports an invalid status change on an empty form without firing events", () => {
+        XrmMockGenerator.initialise();
+        const process = XrmMockGenerator.getFormContext().data.process;
+        const callback = jest.fn();
+        const handler = jest.fn();
+        process.addOnPreProcessStatusChange(handler);
+        process.addOnProcessStatusChange(handler);
+        process.setStatus("finished", callback);
+        expect(callback).toHaveBeenCalledWith("invalid");
+        expect(handler).not.toHaveBeenCalled();
+    });
 });
