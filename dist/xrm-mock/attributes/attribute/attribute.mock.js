@@ -98,6 +98,7 @@ function refreshAttribute(attribute, values) {
 var AttributeMock = /** @class */ (function () {
     function AttributeMock(components) {
         var _this = this;
+        var _a;
         (0, formcontext_mock_1.captureForm)(this);
         this.attributeType = components.attributeType || "string";
         this.format = components.format;
@@ -125,6 +126,7 @@ var AttributeMock = /** @class */ (function () {
         this.submitMode = components.submitMode || "dirty";
         this.controls = components.controls || new itemcollection_mock_1.ItemCollectionMock();
         this.eventHandlers = components.eventHandlers || [];
+        this.userPrivilege = (_a = components.userPrivilege) !== null && _a !== void 0 ? _a : { canCreate: true, canRead: true, canUpdate: true };
     }
     AttributeMock.prototype.addOnChange = function (handler) {
         this.eventHandlers.push(handler);
@@ -151,7 +153,10 @@ var AttributeMock = /** @class */ (function () {
         return this.name;
     };
     AttributeMock.prototype.getParent = function () {
-        throw new Error("getParent not implemented");
+        var form = (0, formcontext_mock_1.createEvent)(this).formContext;
+        if (!form)
+            throw new Error("Attribute is not bound to a form.");
+        return form.data.entity;
     };
     AttributeMock.prototype.getRequiredLevel = function () {
         return this.requiredLevel;
@@ -160,7 +165,7 @@ var AttributeMock = /** @class */ (function () {
         return this.submitMode;
     };
     AttributeMock.prototype.getUserPrivilege = function () {
-        throw new Error("getUserPrivilege not implemented");
+        return this.userPrivilege;
     };
     AttributeMock.prototype.removeOnChange = function (handler) {
         var index = this.eventHandlers.indexOf(handler);

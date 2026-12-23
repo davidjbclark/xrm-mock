@@ -20,6 +20,7 @@ export declare class AttributeMock<TControl extends StandardControlMock<TControl
     value: TValue;
     format: Xrm.Attributes.AttributeFormat;
     eventHandlers: Xrm.Events.ContextSensitiveHandler[];
+    userPrivilege: Xrm.Privilege;
     constructor(components: IAttributeComponents<TControl, TAttribute, TValue>);
     addOnChange(handler: Xrm.Events.ContextSensitiveHandler): void;
     fireOnChange(): void;
@@ -48,5 +49,6 @@ export interface IAttributeComponents<TControl extends StandardControlMock<TCont
     name: string;
     requiredLevel?: Xrm.Attributes.RequirementLevel;
     submitMode?: Xrm.SubmitMode;
+    userPrivilege?: Xrm.Privilege;
     value?: TValue | null;
 }

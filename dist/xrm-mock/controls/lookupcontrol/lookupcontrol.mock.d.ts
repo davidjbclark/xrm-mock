@@ -13,8 +13,9 @@ export declare class LookupControlMock extends StandardControlMock<LookupControl
     addPreSearch(handler: Xrm.Events.ContextSensitiveHandler): void;
     addCustomFilter(filter: string, entityLogicalName?: string): void;
     addCustomView(viewId: string, entityName: string, viewDisplayName: string, fetchXml: string, layoutXml: string, isDefault: boolean): void;
-    fireOnLookupTagClick(context: Xrm.Events.LookupTagClickEventContext): void;
-    firePreSearch(context: Xrm.Events.EventContext): void;
+    fireOnLookupTagClick(context?: Xrm.Events.LookupTagClickEventContext): Xrm.Events.LookupTagClickEventContext;
+    fireOnLookupTagClick(tag: Xrm.TagValue): Xrm.Events.LookupTagClickEventContext;
+    firePreSearch(context?: Xrm.Events.EventContext): void;
     getDefaultView(): string;
     getEntityTypes(): string[];
     setEntityTypes(entityLogicalNames: string[]): void;
@@ -29,7 +30,7 @@ export interface IAttLookupControlComponents extends IAttStandardControlComponen
     entityTypes?: string[];
     filters?: ILookupFilter[];
     views?: ILookupView[];
-    onLookupTagHandlers?: Xrm.Events.ContextSensitiveHandler[];
+    onLookupTagHandlers?: Xrm.Events.LookupTagClickHandler[];
     preSearchHandlers?: Xrm.Events.ContextSensitiveHandler[];
 }
 export interface ILookupFilter {

@@ -14,8 +14,22 @@ var __extends = (this && this.__extends) || (function () {
         d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
     };
 })();
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.LookupControlMock = void 0;
+var eventcontext_mock_1 = require("../../events/eventcontext/eventcontext.mock");
+var eventcontextwitheventargs_mock_1 = require("../../events/eventcontextwitheventargs.mock");
+var formcontext_mock_1 = require("../../formcontext/formcontext.mock");
 var standardcontrol_mock_1 = require("../standardcontrol/standardcontrol.mock");
 var LookupControlMock = /** @class */ (function (_super) {
     __extends(LookupControlMock, _super);
@@ -63,13 +77,33 @@ var LookupControlMock = /** @class */ (function (_super) {
             viewId: viewId,
         });
     };
-    LookupControlMock.prototype.fireOnLookupTagClick = function (context) {
-        for (var _i = 0, _a = this.onLookupTagHandlers; _i < _a.length; _i++) {
-            var handler = _a[_i];
+    LookupControlMock.prototype.fireOnLookupTagClick = function (contextOrTag) {
+        var _a, _b;
+        var context;
+        if (contextOrTag && !("id" in contextOrTag)) {
+            context = contextOrTag;
+        }
+        else {
+            var selected = (_b = (_a = this.attribute) === null || _a === void 0 ? void 0 : _a.getValue()) === null || _b === void 0 ? void 0 : _b[0];
+            var tag_1 = contextOrTag && "id" in contextOrTag ? contextOrTag
+                : selected && __assign(__assign({}, selected), { fieldName: this.attribute.getName() });
+            if (!tag_1)
+                throw new Error("No lookup tag value was supplied or selected.");
+            var prevented_1 = false;
+            context = new eventcontextwitheventargs_mock_1.EventContextWithEventArgsMock(__assign(__assign({}, (0, formcontext_mock_1.createEvent)(this)), { eventArgs: {
+                    getTagValue: function () { return tag_1; },
+                    preventDefault: function () { prevented_1 = true; },
+                    isDefaultPrevented: function () { return prevented_1; },
+                } }));
+        }
+        for (var _i = 0, _c = this.onLookupTagHandlers; _i < _c.length; _i++) {
+            var handler = _c[_i];
             handler(context);
         }
+        return context;
     };
     LookupControlMock.prototype.firePreSearch = function (context) {
+        if (context === void 0) { context = new eventcontext_mock_1.EventContextMock((0, formcontext_mock_1.createEvent)(this)); }
         for (var _i = 0, _a = this.preSearchHandlers; _i < _a.length; _i++) {
             var handler = _a[_i];
             handler(context);
