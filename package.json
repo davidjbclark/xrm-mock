@@ -1,7 +1,7 @@
 {
   "name": "xrm-mock",
   "description": "Test client-side scripts for Dynamics 365 and Power Apps model-driven apps with a mock Xrm Client API.",
-  "version": "3.17.0",
+  "version": "3.18.0",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "directories": {
@@ -21,12 +21,13 @@
     "dataverse"
   ],
   "scripts": {
-    "build": "npm run tsc && npm run buildOne && npm run lint && npm run test:types && npm test",
+    "build": "npm run tsc && npm run buildOne && npm run lint && npm run test:check && npm run test:types && npm test",
     "buildOne": "tsc --outFile ./build/index.js --module amd",
     "lint": "eslint src test scripts",
     "test": "jest --coverage --maxWorkers=4",
     "test-no-cover": "jest --maxWorkers=4",
     "test:types": "tsc -p test/consumer",
+    "test:check": "tsc -p tsconfig.test.json",
     "tsc": "tsc",
     "posttsc": "node scripts/reference-xrm.mjs",
     "prepack": "npm run tsc && npm run buildOne"

@@ -1,7 +1,7 @@
 import { ClientContextMock} from "../../src/xrm-mock/clientcontext/clientcontext.mock";
 
 describe("Xrm.ClientContext Mock", () => {
-    let clientContext;
+    let clientContext: ClientContextMock;
 
     beforeEach(() => {
         clientContext = new ClientContextMock("Web", "Online");

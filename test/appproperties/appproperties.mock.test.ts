@@ -1,7 +1,7 @@
 import { AppPropertiesMock } from "../../src/xrm-mock";
 
 describe("Xrm.AppProperties", () => {
-  let appProperties;
+  let appProperties: AppPropertiesMock;
 
   beforeEach(() => {
     appProperties = new AppPropertiesMock({

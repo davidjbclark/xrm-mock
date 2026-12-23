@@ -133,7 +133,7 @@ describe("XrmMockGenerator.Attribute", () => {
 
   it("should create a lookup", () => {
     XrmMockGenerator.Attribute.createLookup("primarycustomerid", new LookupValueMock("5555", "contact"));
-    expect(_page.getAttribute("primarycustomerid")!.getValue()[0].id).toBe("5555");
+    expect(_page.getAttribute<Xrm.Attributes.LookupAttribute>("primarycustomerid")!.getValue()![0].id).toBe("5555");
   });
 
   it("should create a partyLookup", () => {

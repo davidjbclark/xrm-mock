@@ -1,6 +1,6 @@
 // Compiled against dist locally and the packed npm module in CI.
 import {
-    ItemCollectionMock, OpenWebresourceOptionsMock, ProcessManagerMock, ProcessMock, StageMock, StepMock, UtilityMock,
+    ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock, UtilityMock,
     XrmMockGenerator,
 } from "xrm-mock";
 import { LookupAttributeMock } from "xrm-mock/dist/xrm-mock/attributes/lookupattribute/lookupattribute.mock";
@@ -75,6 +75,13 @@ const modern: Xrm.Collection.ItemCollection<Xrm.ProcessFlow.Step> = stage.getSte
 const typedStage: Xrm.ProcessFlow.Stage = stage;
 if (legacy[0] !== modern.get(0) || !Object.is(typedStage.getSteps(), legacy)) {
     throw new Error("Stage steps must support both APIs");
+}
+
+// An implicit any here would accept non-string dictionary values in strict consumers.
+const dictionaryIndexIsTyped: 0 extends (1 & ConstructorParameters<typeof ProcessDictionaryMock>[0]) ? false : true = true;
+const dictionary: Xrm.ProcessFlow.ProcessDictionary = new ProcessDictionaryMock("process-id");
+if (!dictionaryIndexIsTyped || dictionary["process-id"] !== "process-id") {
+    throw new Error("Expected a typed process dictionary with its original entry");
 }
 
 const manager = new ProcessManagerMock([new ProcessMock({

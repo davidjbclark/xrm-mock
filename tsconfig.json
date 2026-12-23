@@ -5,6 +5,7 @@
         "module": "commonjs",
         "moduleResolution": "node",
         "noEmitOnError": true,
+        "noImplicitAny": true,
         "newLine": "lf",
         "outDir": "dist",
         "declaration": true,
