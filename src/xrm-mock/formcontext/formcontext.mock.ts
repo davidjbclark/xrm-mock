@@ -5,7 +5,7 @@ import { EventContextMock, IEventContextComponents } from "../events/eventcontex
 import { EventContextWithEventArgsMock } from "../events/eventcontextwitheventargs.mock";
 import type { UiMock } from "../ui/ui.mock";
 
-type EventSource = EventContextMock["eventSource"] | Xrm.ProcessFlow.ProcessManager;
+type EventSource = EventContextMock["eventSource"] | Xrm.ProcessFlow.ProcessManager | Xrm.Controls.Tab;
 const sourceForms = new WeakMap<EventSource, Xrm.FormContext>();
 
 // Only generators retained before initialisation and directly constructed mocks need the default.
@@ -25,7 +25,7 @@ export function createEvent(source: EventSource, owner?: EventContextMock): IEve
   return {
     context: parent?.context,
     depth: (parent?.depth ?? 0) + 1,
-    // @types/xrm omits formContext.data.process from getEventSource().
+    // @types/xrm omits process managers and tabs from getEventSource().
     eventSource: source as EventContextMock["eventSource"],
     formContext,
     sharedVariables: { ...parent?.sharedVariables },
@@ -51,6 +51,7 @@ export class FormContextMock implements Xrm.FormContext {
     bindItems(data.entity.attributes, bindAttribute);
     bindItems(data.attributes, bindAttribute);
     bindItems(ui.controls, bind);
+    bindItems(ui.tabs, bind);
   }
 
   /** Run the initial load of a seeded form, including data OnLoad and Loaded. */

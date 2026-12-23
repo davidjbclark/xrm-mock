@@ -1,5 +1,7 @@
 import { removeHandler } from "../../../xrm-mock-generator/helpers/array.helper";
 import { ItemCollectionMock } from "../../collection/itemcollection/itemcollection.mock";
+import { EventContextMock } from "../../events/eventcontext/eventcontext.mock";
+import { captureForm, createEvent } from "../../formcontext/formcontext.mock";
 import { SectionMock } from "../section/section.mock";
 import { UiCanGetVisibleElementMock } from "../uicangetvisibleelement/uicangetvisibleelement.mock";
 import { UiFocusableMock } from "../uifocusable/uifocusable.mock";
@@ -25,6 +27,7 @@ export class TabMock implements Xrm.Controls.Tab {
     this.displayState = components.displayState || "expanded";
     this.tabStateChangeHandlers = components.tabStateChangeHandlers || [] as Xrm.Events.ContextSensitiveHandler[];
     this.sections = components.sections || new ItemCollectionMock([]);
+    captureForm(this);
     this.sections.forEach((section: Xrm.Controls.Section, index: number) => {
       const sectionMock = section as SectionMock;
 
@@ -46,7 +49,13 @@ export class TabMock implements Xrm.Controls.Tab {
   }
 
   public setDisplayState(displayState: Xrm.DisplayState): void {
+    if (this.displayState === displayState) return;
     this.displayState = displayState;
+    if (!this.tabStateChangeHandlers.length) return;
+    const event = createEvent(this);
+    this.tabStateChangeHandlers.slice().forEach((handler, depth) => {
+      handler.call(this, new EventContextMock({ ...event, depth }));
+    });
   }
 
   public setVisible(visible: boolean): void {
