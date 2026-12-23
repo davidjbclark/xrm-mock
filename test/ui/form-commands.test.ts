@@ -1,4 +1,4 @@
-import { FormItemMock, FormSelectorMock, ItemCollectionMock, UiMock, XrmMockGenerator } from "../../src";
+import { FormItemMock, FormSelectorMock, ItemCollectionMock, NavigationItemMock, UiMock, XrmMockGenerator } from "../../src";
 
 describe("form selection and UI commands", () => {
     beforeEach(() => { XrmMockGenerator.initialise(); });
@@ -58,10 +58,26 @@ describe("form selection and UI commands", () => {
         const original = XrmMockGenerator.getFormContext().ui;
         expect(original.navigation.items.get()).toEqual([]);
         expect(new UiMock({}).navigation.items.getLength()).toBe(0);
-        const navigation = { items: new ItemCollectionMock<Xrm.Controls.NavigationItem>([]) };
+        const focus = jest.fn();
+        let visible = true;
+        let label = "Related";
+        const item = new NavigationItemMock("related", {
+            getVisible: () => visible, setVisible: value => { visible = value; },
+            getLabel: () => label, setLabel: value => { label = value; },
+        }, { setFocus: focus });
+        const navigation = { items: new ItemCollectionMock<Xrm.Controls.NavigationItem>([item]) };
         XrmMockGenerator.initialise({ ui: { navigation } });
         expect(Xrm.Page.ui.navigation).toBe(navigation);
         expect(Xrm.Page.ui.navigation).not.toBe(original.navigation);
+        const related = Xrm.Page.ui.navigation.items.get("related");
+        expect(related).toBe(item);
+        related.setVisible(false);
+        related.setLabel("Details");
+        related.setFocus();
+        expect(related.getVisible()).toBe(false);
+        expect(related.getLabel()).toBe("Details");
+        expect(focus).toHaveBeenCalledTimes(1);
+        expect(original.navigation.items.getLength()).toBe(0);
     });
 
     it("records UI commands with exact ribbon inputs on the original form only", () => {
@@ -116,6 +132,7 @@ describe("form selection and UI commands", () => {
         XrmMockGenerator.initialise({ ui: generated });
         expect(Xrm.Page.ui.getViewPortHeight()).toBe(720);
         expect(Xrm.Page.ui.getViewPortWidth()).toBe(1280);
+        expect(Xrm.Page.ui.getFormType()).toBe(2);
         expect(new UiMock({}).getViewPortHeight()).toBe(0);
         expect(new UiMock({}).getViewPortWidth()).toBe(0);
     });

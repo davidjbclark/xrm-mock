@@ -3,6 +3,7 @@ export class FormItemMock implements Xrm.Controls.FormItem {
   public label: string;
   public formType: XrmEnum.FormType;
   public currentItem: boolean;
+  public navigateCalls = 0;
   private visible = true;
 
   constructor(components: IFormItemComponents) {
@@ -21,7 +22,7 @@ export class FormItemMock implements Xrm.Controls.FormItem {
   }
 
   public navigate(): void {
-      throw new Error("Form navigation not implemented.");
+      this.navigateCalls++;
   }
 
   public getVisible(): boolean {

@@ -267,11 +267,13 @@ describe("XrmMockGenerator Builder", () => {
 
     describe("Form", () => {
         it("should have an ID", () => {
-            expect(Xrm.Page.ui.formSelector.getCurrentItem().getId()).toBe("5");
+            expect(Xrm.Page.ui.formSelector.getCurrentItem()).toBeNull();
+            expect(Xrm.Page.ui.formSelector.items.get(0).getId()).toBe("5");
         });
 
         it("should have a label", () => {
-            expect(Xrm.Page.ui.formSelector.getCurrentItem().getLabel()).toBe("Main");
+            expect(Xrm.Page.ui.formSelector.getCurrentItem()).toBeNull();
+            expect(Xrm.Page.ui.formSelector.items.get(0).getLabel()).toBe("Main");
         });
 
         it ('should fire onSave with eventContext', () => {

@@ -2,6 +2,7 @@ import { MockResponse } from "../async/mockresponse";
 import { XrmPromiseMock } from "../async/xrmpromise/xrmpromise.mock";
 
 type PageInput = Parameters<Xrm.Navigation["navigateTo"]>[0];
+type SavedEntityResult = { savedEntityReference: Xrm.LookupValue[] };
 // Older clients also accept openInNewWindow on the dialog options.
 type WebResourceOptions = NonNullable<Parameters<Xrm.Navigation["openWebResource"]>[1]> & { openInNewWindow?: boolean };
 
@@ -19,9 +20,8 @@ export class NavigationStaticMock implements Xrm.Navigation {
         openAlertDialog: new MockResponse<void>(),
         openConfirmDialog: new MockResponse<Xrm.Navigation.ConfirmResult>(),
         openErrorDialog: new MockResponse<void>(),
-        openForm: new MockResponse<{ savedEntityReference: Xrm.LookupValue[] } | void>(),
+        openForm: new MockResponse<SavedEntityResult | void>(),
     };
-    private returnValueNotImplemented = "Return value not implemented!";
     public alertDialogCalls: {
         alertStrings: Xrm.Navigation.AlertStrings,
         alertOptions?: Xrm.Navigation.DialogSizeOptions,
@@ -59,8 +59,16 @@ export class NavigationStaticMock implements Xrm.Navigation {
         pageInput: PageInput,
         navigationOptions?: Xrm.Navigation.NavigationOptions
     ): Xrm.Async.PromiseLike<any> {
+        let defaultValue: SavedEntityResult | { returnValue: undefined } | undefined = undefined;
+        if (navigationOptions?.target === 2) {
+            if (pageInput.pageType === "entityrecord" && !pageInput.entityId) {
+                defaultValue = { savedEntityReference: [] };
+            } else if (pageInput.pageType === "generative") {
+                defaultValue = { returnValue: undefined };
+            }
+        }
         return respond(this.responses.navigateTo,
-            () => this.navigateToCalls.push({ pageInput, navigationOptions }), this.returnValueNotImplemented);
+            () => this.navigateToCalls.push({ pageInput, navigationOptions }), defaultValue);
     }
 
     public openAlertDialog(alertStrings: Xrm.Navigation.AlertStrings, alertOptions?: Xrm.Navigation.DialogSizeOptions)
@@ -76,8 +84,8 @@ export class NavigationStaticMock implements Xrm.Navigation {
     }
 
     public openErrorDialog(errorOptions: Xrm.Navigation.ErrorDialogOptions): Xrm.Async.PromiseLike<any> {
-        return respond<unknown>(this.responses.openErrorDialog,
-            () => this.errorDialogCalls.push({ errorOptions }), this.returnValueNotImplemented);
+        return respond(this.responses.openErrorDialog,
+            () => this.errorDialogCalls.push({ errorOptions }), undefined);
     }
 
     public openFile(file: Xrm.Navigation.FileDetails, openFileOptions?: Xrm.Navigation.OpenFileOptions): void {
@@ -85,8 +93,9 @@ export class NavigationStaticMock implements Xrm.Navigation {
     }
 
     public openForm(entityFormOptions: Xrm.Navigation.EntityFormOptions, formParameters?: Xrm.Utility.OpenParameters) : Xrm.Async.PromiseLike<any> {
-        return respond<unknown>(this.responses.openForm,
-            () => this.formCalls.push({ entityFormOptions, formParameters }), this.returnValueNotImplemented);
+        const defaultValue: SavedEntityResult | undefined = entityFormOptions.useQuickCreateForm ? { savedEntityReference: [] } : undefined;
+        return respond(this.responses.openForm,
+            () => this.formCalls.push({ entityFormOptions, formParameters }), defaultValue);
     }
 
     public openUrl(url: string, openUrlOptions?: Xrm.Navigation.DialogSizeOptions): void {

@@ -1,6 +1,5 @@
 import { removeHandler } from "../../xrm-mock-generator/helpers/array.helper";
 import { ItemCollectionMock } from "../collection/itemcollection/itemcollection.mock";
-import { FormItemMock } from "../controls/formitem/formitem.mock";
 import { FormSelectorMock } from "../controls/formselector/formselector.mock";
 
 type LoadHandler = Xrm.Events.LoadEventHandler | Xrm.Events.LoadEventHandlerAsync;
@@ -26,6 +25,9 @@ class FooterSectionMock implements Xrm.Controls.FooterSection {
 }
 
 export class UiMock implements Xrm.Ui {
+    public closeCalls = 0;
+    public readonly refreshRibbonCalls: (boolean | undefined)[] = [];
+    public formEntityName = "";
     public onLoadHandlers: LoadHandler[] = [];
     public loadedHandlers: LoadHandler[] = [];
     public process: Xrm.Controls.ProcessControl;
@@ -37,6 +39,8 @@ export class UiMock implements Xrm.Ui {
     public tabs: Xrm.Collection.ItemCollection<Xrm.Controls.Tab>;
     public quickForms: Xrm.Collection.ItemCollection<Xrm.Controls.QuickFormControl>;
     public formNotifications: [{ message: string, level: Xrm.FormNotificationLevel, uniqueId: string }];
+    private readonly formTypeOverride: XrmEnum.FormType | undefined;
+    private readonly viewPortSize: { height: number; width: number };
 
     constructor(components: IUiComponents) {
         this.process = components.process;
@@ -44,9 +48,11 @@ export class UiMock implements Xrm.Ui {
         this.footerSection = components.footerSection ?? new FooterSectionMock();
         this.formSelector = components.formSelector;
         this.headerSection = components.headerSection ?? new HeaderSectionMock();
-        this.navigation = components.navigation;
+        this.navigation = components.navigation ?? { items: new ItemCollectionMock<Xrm.Controls.NavigationItem>([]) };
         this.tabs = components.tabs ||  new ItemCollectionMock([]);
         this.quickForms = components.quickForms || new ItemCollectionMock([]);
+        this.formTypeOverride = components.formType;
+        this.viewPortSize = { height: components.viewPortHeight ?? 0, width: components.viewPortWidth ?? 0 };
     }
 
     public setFormNotification(message: string, level: Xrm.FormNotificationLevel, uniqueId: string): boolean {
@@ -85,35 +91,29 @@ export class UiMock implements Xrm.Ui {
     }
 
     public close(): void {
-        throw new Error(("close not implemented"));
+        this.closeCalls++;
     }
 
     public getFormType(): XrmEnum.FormType {
-        if (this.formSelector) {
-            const currentForm = this.formSelector.getCurrentItem() as FormItemMock;
-
-            if (currentForm) {
-                return currentForm.formType;
-            }
-        } else {
-            return XrmEnum.FormType.Undefined;
-        }
+        const forms = this.formSelector?.items.get() ?? [];
+        const current = forms.filter((item) => item.currentItem)[0] ?? (forms.length === 1 ? forms[0] : undefined);
+        return this.formTypeOverride ?? current?.formType ?? XrmEnum.FormType.Undefined;
     }
 
     public getViewPortHeight(): number {
-        throw new Error(("getViewPortHeight not implemented"));
+        return this.viewPortSize.height;
     }
 
     public getViewPortWidth(): number {
-        throw new Error(("getViewPortWidth not implemented"));
+        return this.viewPortSize.width;
     }
 
-    public refreshRibbon(): void {
-        throw new Error(("refreshRibbon not implemented"));
+    public refreshRibbon(refreshAll?: boolean): void {
+        this.refreshRibbonCalls.push(refreshAll);
     }
 
     public setFormEntityName(arg: string): void {
-        throw new Error(("setFormEntityName not implemented"));
+        this.formEntityName = arg;
     }
 
     public addLoaded(handler: LoadHandler): void {
@@ -141,6 +141,9 @@ export class UiMock implements Xrm.Ui {
 }
 
 export interface IUiComponents {
+    formType?: XrmEnum.FormType;
+    viewPortHeight?: number;
+    viewPortWidth?: number;
     process?: Xrm.Controls.ProcessControl;
     controls?: Xrm.Collection.ItemCollection<Xrm.Controls.Control>;
     footerSection?: Xrm.Controls.FooterSection;

@@ -164,7 +164,7 @@ describe("XrmMockGenerator.Navigation", () => {
         expect(await Xrm.Navigation.openForm({ entityName: "account" })).toBe(result);
         expect(await Xrm.Navigation.navigateTo(input)).toEqual({ selected: "A" });
         XrmMockGenerator.initialise();
-        expect(await Xrm.Navigation.openForm({})).toBe("Return value not implemented!");
-        expect(await Xrm.Navigation.navigateTo(input)).toBe("Return value not implemented!");
+        expect(await Xrm.Navigation.openForm({})).toBeUndefined();
+        expect(await Xrm.Navigation.navigateTo(input)).toBeUndefined();
     });
 });

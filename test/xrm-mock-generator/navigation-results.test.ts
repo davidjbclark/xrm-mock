@@ -36,6 +36,29 @@ describe("navigation completion results", () => {
             .toEqual({ savedEntityReference: [] });
     });
 
+    it("returns an unset page output when an unconfigured generative dialog closes", async () => {
+        const page: Xrm.Navigation.GenerativePage = { pageType: "generative", pageId: "page" };
+        expect(await Xrm.Navigation.navigateTo(page, { target: 2 })).toEqual({ returnValue: undefined });
+        expect(await Xrm.Navigation.navigateTo(page)).toBeUndefined();
+    });
+
+    it("keeps default saved-reference lists separate and resets page failures to the operation default", async () => {
+        const first = await Xrm.Navigation.openForm({ useQuickCreateForm: true });
+        first.savedEntityReference.push({ entityType: "account", id: "first", name: "First" });
+        expect(await Xrm.Navigation.openForm({ useQuickCreateForm: true })).toEqual({ savedEntityReference: [] });
+        const error = { errorCode: 1, message: "Failed" };
+        navigation.responses.navigateTo.rejectsOnce(error);
+        const page: Xrm.Navigation.PageInputEntityRecord = { pageType: "entityrecord", entityName: "account" };
+        const pending = Xrm.Navigation.navigateTo(page, { target: 2 });
+        expect(navigation.navigateToCalls).toHaveLength(0);
+        await expect(pending).rejects.toBe(error);
+        expect(navigation.navigateToCalls).toHaveLength(1);
+        expect(await Xrm.Navigation.navigateTo(page, { target: 2 })).toEqual({ savedEntityReference: [] });
+        navigation.responses.navigateTo.resolves({ selected: true });
+        navigation.responses.navigateTo.reset();
+        expect(await Xrm.Navigation.navigateTo(page)).toBeUndefined();
+    });
+
     it("preserves queued saved references, custom results, rejections and delayed call history", async () => {
         const saved = { savedEntityReference: [{ entityType: "account", id: "saved", name: "Contoso" }] };
         const error = { errorCode: 1, message: "Failed" };
