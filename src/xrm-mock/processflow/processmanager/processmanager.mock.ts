@@ -1,14 +1,18 @@
 import { removeHandler } from "../../../xrm-mock-generator/helpers/array.helper";
 import { EventContextMock, IEventContextComponents } from "../../events/eventcontext/eventcontext.mock";
+import { EventContextWithEventArgsMock } from "../../events/eventcontextwitheventargs.mock";
 import { StageChangeEventArgumentsMock } from "../../events/stagechangeeventarguments/stagechangeeventarguments.mock";
 import { StageChangeEventContextMock } from "../../events/stagechangeeventcontext/stagechangeeventcontext.mock";
 import { StageSelectedEventArgumentsMock } from "../../events/stageselectedeventarguments/stageselectedeventarguments.mock";
 import { StageSelectedEventContextMock } from "../../events/stageselectedeventcontext/stageselectedeventcontext.mock";
 import { createEvent } from "../../formcontext/formcontext.mock";
+import { ProcessMock } from "../process/process.mock";
 import { StageMock } from "../stage/stage.mock";
 
 export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     public enabledProcesses: Xrm.Page.Process[] | Xrm.ProcessFlow.ProcessDictionary;
+    private readonly preStatusChangeHandlers: Xrm.Events.ProcessStatusChangeHandler[] = [];
+    private readonly statusChangeHandlers: Xrm.Events.ProcessStatusChangeHandler[] = [];
     private readonly preStageChangeHandlers: Xrm.Events.StageChangeEventHandler[] = [];
     private readonly stageChangeHandlers: Xrm.Events.StageChangeEventHandler[] = [];
     private readonly stageSelectedHandlers: Xrm.Events.StageSelectedEventHandler[] = [];
@@ -19,7 +23,7 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     }
 
     public addOnPreProcessStatusChange(handler: Xrm.Events.ProcessStatusChangeHandler): void {
-        throw new Error("Method not implemented.");
+        this.preStatusChangeHandlers.unshift(handler);
     }
 
     public addOnPreStageChange(handler: Xrm.Events.StageChangeEventHandler): void {
@@ -27,7 +31,7 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     }
 
     public removeOnPreProcessStatusChange(handler: Xrm.Events.ProcessStatusChangeHandler): void {
-        throw new Error("Method not implemented.");
+        removeHandler(this.preStatusChangeHandlers, handler);
     }
 
     public removeOnPreStageChange(handler: Xrm.Events.StageChangeEventHandler): void {
@@ -64,11 +68,11 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     }
 
     public addOnProcessStatusChange(handler: Xrm.Events.ProcessStatusChangeHandler): void {
-        throw new Error("add on process status change not implemented.");
+        this.statusChangeHandlers.push(handler);
     }
 
     public removeOnProcessStatusChange(handler: Xrm.Events.ProcessStatusChangeHandler): void {
-        throw new Error("remove on process status change not implemented.");
+        removeHandler(this.statusChangeHandlers, handler);
     }
 
     public getInstanceId(): string {
@@ -84,11 +88,26 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     }
 
     public getStatus(): Xrm.ProcessFlow.ProcessStatus {
-        throw new Error("get status not implemented.");
+        return this.getActiveProcess()?.getStatus();
     }
 
-    public setStatus(status: Xrm.ProcessFlow.ProcessStatus, callbackFunction: Xrm.ProcessFlow.ProcessSetStatusDelegate): void {
-        throw new Error("set status not implemented.");
+    public setStatus(status: Xrm.ProcessFlow.ProcessStatus, callbackFunction?: Xrm.ProcessFlow.ProcessSetStatusDelegate): void {
+        const process = this.getActiveProcess();
+        // The documented failure result is missing from ProcessSetStatusDelegate.
+        const invalid = "invalid" as Xrm.ProcessFlow.ProcessStatus;
+        if (!(process instanceof ProcessMock)) {
+            callbackFunction?.(invalid);
+            return;
+        }
+        if (process.getStatus() !== status) {
+            if (!this.fireStatusChange(this.preStatusChangeHandlers, status)) {
+                callbackFunction?.(invalid);
+                return;
+            }
+            process.status = status;
+            this.fireStatusChange(this.statusChangeHandlers, status);
+        }
+        callbackFunction?.(status);
     }
 
     public getActiveStage(): StageMock | Xrm.ProcessFlow.Stage {
@@ -179,6 +198,18 @@ export class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
         const after = new StageChangeEventArgumentsMock(destination, direction);
         this.dispatch(this.stageChangeHandlers, event => new StageChangeEventContextMock(new EventContextMock(event), after));
         callbackFunction?.("success");
+    }
+
+    private fireStatusChange(handlers: Xrm.Events.ProcessStatusChangeHandler[], status: Xrm.ProcessFlow.ProcessStatus): boolean {
+        const stage = this.getActiveStage();
+        let prevented = false;
+        const eventArgs: Xrm.Events.ProcessStatusChangedEventArguments = {
+            getStage: () => stage,
+            getStatus: () => status,
+            preventDefault: () => { prevented = true; },
+        };
+        this.dispatch(handlers, event => new EventContextWithEventArgsMock({ ...event, eventArgs }));
+        return !prevented;
     }
 
     private dispatch<T extends Xrm.Events.EventContext>(handlers: ((event: T) => void)[],

@@ -14,27 +14,31 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProcessManagerMock = void 0;
 var array_helper_1 = require("../../../xrm-mock-generator/helpers/array.helper");
 var eventcontext_mock_1 = require("../../events/eventcontext/eventcontext.mock");
+var eventcontextwitheventargs_mock_1 = require("../../events/eventcontextwitheventargs.mock");
 var stagechangeeventarguments_mock_1 = require("../../events/stagechangeeventarguments/stagechangeeventarguments.mock");
 var stagechangeeventcontext_mock_1 = require("../../events/stagechangeeventcontext/stagechangeeventcontext.mock");
 var stageselectedeventarguments_mock_1 = require("../../events/stageselectedeventarguments/stageselectedeventarguments.mock");
 var stageselectedeventcontext_mock_1 = require("../../events/stageselectedeventcontext/stageselectedeventcontext.mock");
 var formcontext_mock_1 = require("../../formcontext/formcontext.mock");
+var process_mock_1 = require("../process/process.mock");
 var stage_mock_1 = require("../stage/stage.mock");
 var ProcessManagerMock = /** @class */ (function () {
     function ProcessManagerMock(enabledProcesses) {
+        this.preStatusChangeHandlers = [];
+        this.statusChangeHandlers = [];
         this.preStageChangeHandlers = [];
         this.stageChangeHandlers = [];
         this.stageSelectedHandlers = [];
         this.enabledProcesses = enabledProcesses;
     }
     ProcessManagerMock.prototype.addOnPreProcessStatusChange = function (handler) {
-        throw new Error("Method not implemented.");
+        this.preStatusChangeHandlers.unshift(handler);
     };
     ProcessManagerMock.prototype.addOnPreStageChange = function (handler) {
         this.preStageChangeHandlers.unshift(handler);
     };
     ProcessManagerMock.prototype.removeOnPreProcessStatusChange = function (handler) {
-        throw new Error("Method not implemented.");
+        (0, array_helper_1.removeHandler)(this.preStatusChangeHandlers, handler);
     };
     ProcessManagerMock.prototype.removeOnPreStageChange = function (handler) {
         (0, array_helper_1.removeHandler)(this.preStageChangeHandlers, handler);
@@ -63,10 +67,10 @@ var ProcessManagerMock = /** @class */ (function () {
         throw new Error("get process instances not implemented.");
     };
     ProcessManagerMock.prototype.addOnProcessStatusChange = function (handler) {
-        throw new Error("add on process status change not implemented.");
+        this.statusChangeHandlers.push(handler);
     };
     ProcessManagerMock.prototype.removeOnProcessStatusChange = function (handler) {
-        throw new Error("remove on process status change not implemented.");
+        (0, array_helper_1.removeHandler)(this.statusChangeHandlers, handler);
     };
     ProcessManagerMock.prototype.getInstanceId = function () {
         var activeProcess = this.getActiveProcess();
@@ -79,10 +83,26 @@ var ProcessManagerMock = /** @class */ (function () {
         return instanceName;
     };
     ProcessManagerMock.prototype.getStatus = function () {
-        throw new Error("get status not implemented.");
+        var _a;
+        return (_a = this.getActiveProcess()) === null || _a === void 0 ? void 0 : _a.getStatus();
     };
     ProcessManagerMock.prototype.setStatus = function (status, callbackFunction) {
-        throw new Error("set status not implemented.");
+        var process = this.getActiveProcess();
+        // The documented failure result is missing from ProcessSetStatusDelegate.
+        var invalid = "invalid";
+        if (!(process instanceof process_mock_1.ProcessMock)) {
+            callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction(invalid);
+            return;
+        }
+        if (process.getStatus() !== status) {
+            if (!this.fireStatusChange(this.preStatusChangeHandlers, status)) {
+                callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction(invalid);
+                return;
+            }
+            process.status = status;
+            this.fireStatusChange(this.statusChangeHandlers, status);
+        }
+        callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction(status);
     };
     ProcessManagerMock.prototype.getActiveStage = function () {
         var _a, _b;
@@ -166,6 +186,17 @@ var ProcessManagerMock = /** @class */ (function () {
         var after = new stagechangeeventarguments_mock_1.StageChangeEventArgumentsMock(destination, direction);
         this.dispatch(this.stageChangeHandlers, function (event) { return new stagechangeeventcontext_mock_1.StageChangeEventContextMock(new eventcontext_mock_1.EventContextMock(event), after); });
         callbackFunction === null || callbackFunction === void 0 ? void 0 : callbackFunction("success");
+    };
+    ProcessManagerMock.prototype.fireStatusChange = function (handlers, status) {
+        var stage = this.getActiveStage();
+        var prevented = false;
+        var eventArgs = {
+            getStage: function () { return stage; },
+            getStatus: function () { return status; },
+            preventDefault: function () { prevented = true; },
+        };
+        this.dispatch(handlers, function (event) { return new eventcontextwitheventargs_mock_1.EventContextWithEventArgsMock(__assign(__assign({}, event), { eventArgs: eventArgs })); });
+        return !prevented;
     };
     ProcessManagerMock.prototype.dispatch = function (handlers, createContext) {
         var event = (0, formcontext_mock_1.createEvent)(this);

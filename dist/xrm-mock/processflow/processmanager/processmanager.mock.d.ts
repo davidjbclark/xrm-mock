@@ -2,6 +2,8 @@
 import { StageMock } from "../stage/stage.mock";
 export declare class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManager {
     enabledProcesses: Xrm.Page.Process[] | Xrm.ProcessFlow.ProcessDictionary;
+    private readonly preStatusChangeHandlers;
+    private readonly statusChangeHandlers;
     private readonly preStageChangeHandlers;
     private readonly stageChangeHandlers;
     private readonly stageSelectedHandlers;
@@ -20,7 +22,7 @@ export declare class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManage
     getInstanceId(): string;
     getInstanceName(): string;
     getStatus(): Xrm.ProcessFlow.ProcessStatus;
-    setStatus(status: Xrm.ProcessFlow.ProcessStatus, callbackFunction: Xrm.ProcessFlow.ProcessSetStatusDelegate): void;
+    setStatus(status: Xrm.ProcessFlow.ProcessStatus, callbackFunction?: Xrm.ProcessFlow.ProcessSetStatusDelegate): void;
     getActiveStage(): StageMock | Xrm.ProcessFlow.Stage;
     setActiveStage(stageId: string, callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
     getActivePath(): Xrm.Collection.ItemCollection<Xrm.ProcessFlow.Stage>;
@@ -35,5 +37,6 @@ export declare class ProcessManagerMock implements Xrm.ProcessFlow.ProcessManage
     moveNext(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
     movePrevious(callbackFunction?: Xrm.ProcessFlow.ProcessCallbackDelegate): void;
     private changeStage;
+    private fireStatusChange;
     private dispatch;
 }
