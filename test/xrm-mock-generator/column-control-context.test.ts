@@ -140,7 +140,7 @@ describe("Column ownership and control event data", () => {
         });
         control.addOnLookupTagClick(context => { seen.push(context.getEventArgs().isDefaultPrevented()); });
         control.removeOnLookupTagClick(removed);
-        const fire = control.fireOnLookupTagClick;
+        const fire: () => Xrm.Events.LookupTagClickEventContext = control.fireOnLookupTagClick;
         XrmMockGenerator.initialise();
         const event = fire.call(control);
         expect(event.getEventArgs().isDefaultPrevented()).toBe(true);

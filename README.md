@@ -541,7 +541,7 @@ The VS Code **Debug Tests** launch runs the active test file in band with the Je
 
 CI runs all functional tests on Node 22, 24 and 26. Node 24 collects coverage, runs ESLint and shuffles with seed 31; the other versions run without coverage. Every version still builds both module formats, checks source and consumer types, checks the complete generated distribution and tests an isolated installed tarball. `npm run build:ci` performs compilation and type checks; CI schedules tests and lint separately. The full local `npm run build` retains coverage and lint. Each CI job retains its Jest JSON results for seven days so test names and counts can be compared across versions.
 
-Source and Jest tests share `noImplicitAny`. See the [strict-checking migration plan](.constitution/type-checking.md) for the remaining work and public declaration guidance.
+Source and Jest tests share compiler checks. `npm run check:strict` rejects new strict diagnostics against the existing baseline.
 
 ### Publish a release
 
