@@ -112,5 +112,7 @@ export { XrmStaticMock, IXrmStaticComponents } from "./xrmstatic.mock";
 export { IframeControlMock } from "./controls/iframecontrol/iframecontrol.mock";
 export { QuickFormControlMock } from "./controls/quickform/quickform.mock";
 export { AppMock } from "./app/app.mock";
+export { AppSidePaneMock } from "./app/appsidepane.mock";
+export { SidePanesMock } from "./app/sidePanes.mock";
 export { KbSearchControlMock } from "./controls/kbsearchcontrol/kbsearchcontrol.mock";
 export { TimerControlMock } from "./controls/timercontrol/timercontrol.mock";

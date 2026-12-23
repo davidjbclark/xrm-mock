@@ -22,11 +22,5 @@ export class AppMock implements Xrm.App  {
         return new XrmPromiseMock(Promise.resolve(uniqueId));
     }
 
-    public sidePanes: {
-        state: number;
-        createPane(paneOptions?: Xrm.App.PaneOptions): Xrm.Async.PromiseLike<Xrm.App.PaneObject>;
-        getAllPanes(): Xrm.App.PaneObject[];
-        getPane(panelId: string): Xrm.App.PaneObject | undefined;
-        getSelectedPane(): Xrm.App.PaneObject;
-    };
+    public sidePanes: SidePanesMock;
 }

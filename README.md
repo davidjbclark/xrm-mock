@@ -482,6 +482,54 @@ Response `reset()` clears queued and persistent outcomes while keeping history;
 `initialise()` creates independent responses and history for the new device.
 Existing injected implementations and caller-replaced method stubs still work.
 
+## Side panes and preview panels
+
+`Xrm.App.sidePanes` supports creation, lookup, selection, navigation and closing.
+Use the concrete mock's `navigationCalls` to check the exact page inputs and
+optional navigation settings after awaiting navigation:
+
+```typescript
+import { PanelMock, XrmMockGenerator } from "xrm-mock";
+
+async function openAccount() {
+  const xrm = XrmMockGenerator.initialise();
+  const panes = xrm.App.sidePanes;
+  const pane = panes.getPane("account") || await panes.createPane({
+    paneId: "account", title: "Account", width: 400, isSelected: false,
+  });
+  pane.select();
+  await pane.navigate({ pageType: "entityrecord", entityName: "account", entityId: "1" });
+  const input = pane.navigationCalls[0].pageInput;
+  pane.close();
+
+  // Xrm.Panel is a separate Microsoft preview API.
+  const panel = xrm.Panel as PanelMock;
+  panel.loadPanel("/WebResources/help.html", "Help");
+  return { input, previewCalls: panel.loadPanelCalls };
+}
+```
+
+Omitted IDs are generated uniquely within each collection. Creating a pane selects
+it and expands `state` to `1`; `isSelected: false` preserves the existing selection
+and state. Set `state = 0` to collapse. Supplied options are retained as mutable
+pane properties; `hideHeader` defaults to `false`. `getAllPanes()` returns an array
+snapshot with the original pane objects, and unknown IDs return `undefined`.
+
+Fixture conventions: no selection returns `undefined` at runtime, although the
+supported Xrm typings declare a non-null `getSelectedPane()` result. Guard it when
+no pane may be selected. Closing the selected pane clears selection and collapses
+the group; closing another pane preserves selection. Closing twice is harmless,
+and a closed pane cannot select itself or affect a replacement with the same ID.
+Duplicate live IDs and navigation on a closed pane reject asynchronously.
+Navigation resolves without a result and records its arguments when it completes.
+These fixtures do not render pages or make network requests. Fresh initialisation
+resets panes and preview history; retained references stay with their original owner.
+
+See Microsoft's [side pane API](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app-sidepanes)
+and [preview Panel API](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-panel).
+This additive mock support uses a minor release and preserves directly injected
+`Xrm.Panel` implementations.
+
 ## Compatibility and scope
 
 - Existing scripts using `Xrm.Page` still work. The legacy page and the form context share the same data and UI. New scripts should use the execution context.
