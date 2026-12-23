@@ -43,6 +43,7 @@ var XrmMockGenerator = /** @class */ (function () {
             encoding: new XrmMock.EncodingMock(),
             mobile: mobile_1.default.createMobile(),
             navigation: navigation_1.default.createNavigation(),
+            panel: new XrmMock.PanelMock(),
             page: new XrmMock.PageMock(context, form),
             utility: utility_1.default.createUtility(context, form.data.entity),
             webApi: webapi_1.default.createApi(context.client, webApi),
