@@ -214,6 +214,7 @@ it("returns the account name on the second read", async () => {
 ```
 
 - Configure `createRecord`, `retrieveRecord`, `retrieveMultipleRecords`, `updateRecord` and `deleteRecord` for both online and offline calls. Use `execute` and `executeMultiple` for online actions and batches.
+- Root `Xrm.WebApi` record calls use the current client state on each call. Explicit `Xrm.WebApi.online` and `.offline` calls keep using the chosen client when the state changes.
 - Supply the leading arguments you care about. The most specific matching rule wins. JSON payloads match by value. For a custom action, pass the original request object or use `api.execute()` to match any request.
 - Unmatched requests are recorded and throw synchronously. `api.reset()` clears all Web API rules and calls. Existing Jest, Vitest and Sinon stubs still work.
 

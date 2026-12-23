@@ -3,13 +3,11 @@ export class WebApiMock implements Xrm.WebApi {
   public offline: Xrm.WebApiOffline;
 
   private clientContext: Xrm.ClientContext;
-  private isOffline: boolean;
 
   constructor(clientContext: Xrm.ClientContext, online: Xrm.WebApiOnline, offline: Xrm.WebApiOffline) {
     this.online = online;
     this.offline = offline;
     this.clientContext = clientContext;
-    this.isOffline = clientContext.getClientState() === "Offline";
   }
 
   public createRecord(entityLogicalName: string, record: any): Xrm.Async.PromiseLike<Xrm.CreateResponse> {
@@ -53,5 +51,9 @@ export class WebApiMock implements Xrm.WebApi {
   }
   public isAvailableOffline(entityLogicalName: string): boolean {
     throw new Error("xrm-mock doesn't yet implement metadata features.");
+  }
+
+  private get isOffline(): boolean {
+    return this.clientContext.getClientState() === "Offline";
   }
 }

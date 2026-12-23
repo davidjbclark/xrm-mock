@@ -1,4 +1,5 @@
 import { XrmMockGenerator } from "../../src/xrm-mock-generator";
+import { ClientContextMock } from "../../src/xrm-mock";
 
 describe("Web API responses", () => {
     const id = "123";
@@ -71,5 +72,33 @@ describe("Web API responses", () => {
         expect(api.calls).toEqual([]);
         expect(() => old.deleteRecord("account", id)).toThrow();
         expect(XrmMockGenerator.WebApi.calls).toHaveLength(1);
+    });
+
+    it("preserves queued outcomes and owning client state across transitions and reinitialisation", async () => {
+        const old = Xrm.WebApi;
+        const api = XrmMockGenerator.WebApi;
+        const client = Xrm.Utility.getGlobalContext().client as ClientContextMock;
+        const online = jest.spyOn(old.online, "retrieveRecord");
+        const offline = jest.spyOn(old.offline, "retrieveRecord");
+        api.retrieveRecord("account", id).resolvesOnce({ name: "First" }).rejectsOnce(error)
+            .resolves({ name: "Fallback" });
+
+        expect(await old.retrieveRecord("account", id)).toEqual({ name: "First" });
+        expect(online).toHaveBeenCalledTimes(1);
+        client.clientState = "Offline";
+        await expect(old.retrieveRecord("account", id)).rejects.toEqual(error);
+        expect(online).toHaveBeenCalledTimes(1);
+
+        XrmMockGenerator.initialise();
+        expect(await old.retrieveRecord("account", id)).toEqual({ name: "Fallback" });
+        expect(online).toHaveBeenCalledTimes(1);
+        client.clientState = "Online";
+        expect(await old.retrieveRecord("account", id)).toEqual({ name: "Fallback" });
+        expect(online).toHaveBeenCalledTimes(2);
+        // The online client also forwards to this offline transport.
+        expect(offline).toHaveBeenCalledTimes(4);
+        expect(api.calls).toEqual(Array(4).fill({ method: "retrieveRecord", args: ["account", id] }));
+        expect(() => Xrm.WebApi.retrieveRecord("account", id)).toThrow("WebApi methods not implemented");
+        expect(XrmMockGenerator.WebApi.calls).toEqual([{ method: "retrieveRecord", args: ["account", id] }]);
     });
 });
