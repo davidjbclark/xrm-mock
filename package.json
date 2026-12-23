@@ -60,16 +60,9 @@
   },
   "jest": {
     "testEnvironment": "node",
-    "modulePathIgnorePatterns": [
-      "<rootDir>/package/"
-    ],
+    "modulePathIgnorePatterns": ["<rootDir>/package/"],
     "transform": {
-      "^.+\\.ts$": [
-        "ts-jest",
-        {
-          "tsconfig": "tsconfig.test.json"
-        }
-      ]
+      "^.+\\.ts$": ["ts-jest", { "tsconfig": "tsconfig.test.json" }]
     },
     "coverageProvider": "v8",
     "testMatch": [
