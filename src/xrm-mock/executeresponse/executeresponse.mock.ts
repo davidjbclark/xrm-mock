@@ -2,7 +2,6 @@
 type ResponseBytes = Response extends { bytes(): infer T } ? T : Promise<Uint8Array>;
 
 export class ExecuteResponseMock implements Xrm.ExecuteResponse {
-  public headers: Headers;
   public ok: boolean;
   public redirected: boolean;
   public status: number;
@@ -15,7 +14,6 @@ export class ExecuteResponseMock implements Xrm.ExecuteResponse {
 
   constructor(components: IExecuteResponseComponents) {
     this.response = new Response(components.body, { headers: components.headers });
-    this.headers = this.response.headers;
     this.status = components.status ?? 200;
     this.ok = components.ok ?? (this.status >= 200 && this.status < 300);
     this.redirected = components.redirected ?? false;
@@ -24,6 +22,18 @@ export class ExecuteResponseMock implements Xrm.ExecuteResponse {
     this.url = components.url ?? "";
     this.trailer = components.trailer ?? Promise.resolve(new Headers());
     this.used = components.bodyUsed ?? false;
+  }
+
+  public get headers(): Headers {
+    return this.response.headers;
+  }
+
+  public set headers(headers: Headers) {
+    const replacement = new Headers(headers);
+    const names: string[] = [];
+    this.response.headers.forEach((_, name) => names.push(name));
+    names.forEach(name => this.response.headers.delete(name));
+    replacement.forEach((value, name) => this.response.headers.set(name, value));
   }
 
   public get body(): NonNullable<Xrm.ExecuteResponse["body"]> {
