@@ -3,7 +3,7 @@ import { XrmPromiseMock } from "../async/xrmpromise/xrmpromise.mock";
 
 interface Results {
   createRecord: Xrm.CreateResponse;
-  deleteRecord: string;
+  deleteRecord: string | Xrm.LookupValue;
   retrieveRecord: Record<string, any>;
   retrieveMultipleRecords: { entities: any[]; nextLink?: string; fetchXmlPagingCookie?: string };
   updateRecord: Xrm.UpdateResponse;

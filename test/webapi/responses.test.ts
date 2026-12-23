@@ -1,5 +1,5 @@
 import { XrmMockGenerator } from "../../src/xrm-mock-generator";
-import { ClientContextMock } from "../../src/xrm-mock";
+import { ClientContextMock, ExecuteResponseMock } from "../../src/xrm-mock";
 
 describe("Web API responses", () => {
     const id = "123";
@@ -57,6 +57,43 @@ describe("Web API responses", () => {
         expect(await (await Xrm.WebApi.online.execute(request)).json()).toEqual(result);
         expect(await Xrm.WebApi.online.executeMultiple([request])).toEqual([response]);
         expect(api.calls.map(call => call.method)).toEqual(["execute", "executeMultiple"]);
+    });
+
+    it("reads seeded action and batch bodies while preserving partial responses, rejections and history", async () => {
+        const api = XrmMockGenerator.WebApi;
+        const request = { getMetadata: () => ({ operationName: "Create" }) };
+        const partial = { ok: false, status: 400 };
+        api.execute(request).rejectsOnce(error)
+            .resolvesOnce(new ExecuteResponseMock({ body: JSON.stringify(result) })).resolves(partial);
+        api.executeMultiple([request]).rejectsOnce(error).resolvesOnce([
+            new ExecuteResponseMock({ body: JSON.stringify(result) }),
+            new ExecuteResponseMock({ status: 204 }), partial,
+        ]);
+        await expect(Xrm.WebApi.online.execute(request)).rejects.toEqual(error);
+        const response = await Xrm.WebApi.online.execute(request);
+        expect(await response.json()).toEqual(result);
+        expect(response.bodyUsed).toBe(true);
+        expect(await Xrm.WebApi.online.execute(request)).toBe(partial);
+        await expect(Xrm.WebApi.online.executeMultiple([request])).rejects.toEqual(error);
+        const batch = await Xrm.WebApi.online.executeMultiple([request]);
+        expect(await batch[0].json()).toEqual(result);
+        expect(await batch[1].text()).toBe("");
+        expect(batch[1].bodyUsed).toBe(false);
+        expect(batch[2]).toBe(partial);
+        expect(api.calls).toEqual([
+            ...Array(3).fill({ method: "execute", args: [request] }),
+            ...Array(2).fill({ method: "executeMultiple", args: [[request]] }),
+        ]);
+    });
+
+    it("returns record references and legacy strings unchanged through every delete client", async () => {
+        const api = XrmMockGenerator.WebApi;
+        const record: Xrm.LookupValue = { ...result, name: "Contoso" };
+        api.deleteRecord("account", id).resolvesOnce(record).rejectsOnce(error).resolves("legacy");
+        expect(await Xrm.WebApi.deleteRecord("account", id)).toBe(record);
+        await expect(Xrm.WebApi.online.deleteRecord("account", id)).rejects.toEqual(error);
+        expect(await Xrm.WebApi.offline.deleteRecord("account", id)).toBe("legacy");
+        expect(api.calls).toEqual(Array(3).fill({ method: "deleteRecord", args: ["account", id] }));
     });
 
     it("keeps instances isolated and can clear both history and stubs", async () => {

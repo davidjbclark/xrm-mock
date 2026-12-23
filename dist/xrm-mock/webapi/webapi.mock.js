@@ -48,7 +48,7 @@ var WebApiMock = /** @class */ (function () {
         }
     };
     WebApiMock.prototype.isAvailableOffline = function (entityLogicalName) {
-        throw new Error("xrm-mock doesn't yet implement metadata features.");
+        return this.offline.isAvailableOffline(entityLogicalName);
     };
     Object.defineProperty(WebApiMock.prototype, "isOffline", {
         get: function () {

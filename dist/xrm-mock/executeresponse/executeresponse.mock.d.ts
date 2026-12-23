@@ -3,8 +3,6 @@ type ResponseBytes = Response extends {
     bytes(): infer T;
 } ? T : Promise<Uint8Array>;
 export declare class ExecuteResponseMock implements Xrm.ExecuteResponse {
-    body: NonNullable<Xrm.ExecuteResponse["body"]>;
-    headers: Headers;
     ok: boolean;
     redirected: boolean;
     status: number;
@@ -12,19 +10,26 @@ export declare class ExecuteResponseMock implements Xrm.ExecuteResponse {
     type: ResponseType;
     url: string;
     trailer: Promise<Headers>;
-    bodyUsed: boolean;
-    private notImplementedError;
+    private response;
+    private used;
     constructor(components: IExecuteResponseComponents);
+    get headers(): Headers;
+    set headers(headers: Headers);
+    get body(): NonNullable<Xrm.ExecuteResponse["body"]>;
+    set body(body: NonNullable<Xrm.ExecuteResponse["body"]>);
+    get bodyUsed(): boolean;
+    set bodyUsed(used: boolean);
     arrayBuffer(): Promise<ArrayBuffer>;
     blob(): Promise<Blob>;
     bytes(): ResponseBytes;
     formData(): Promise<FormData>;
     json(): Promise<any>;
     text(): Promise<string>;
-    clone(): Response;
+    clone(): ExecuteResponseMock;
+    private read;
 }
 export interface IExecuteResponseComponents {
-    body?: ReadableStream<Uint8Array>;
+    body?: BodyInit | null;
     headers?: Headers;
     ok?: boolean;
     redirected?: boolean;

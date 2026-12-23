@@ -82,6 +82,17 @@ describe("Web API", () => {
     expect(webApi.online.isAvailableOffline("contact")).toBe(false);
   });
 
+  it("uses the same offline profile through the root alias in either client state", () => {
+    offlineApi.offlineEntities.push("account");
+    for (const state of ["Online", "Offline"] as Xrm.ClientState[]) {
+      clientContext.clientState = state;
+      expect(webApi.isAvailableOffline("account")).toBe(true);
+      expect(webApi.isAvailableOffline("contact")).toBe(false);
+    }
+    offlineApi.offlineEntities.length = 0;
+    expect(webApi.isAvailableOffline("account")).toBe(false);
+  });
+
   describe.each(operations)("$method routing", ({ method, args, invoke, configure }) => {
     it.each<Xrm.ClientState>(["Online", "Offline"])("follows current state starting %s and preserves explicit clients", async initialState => {
       const onlineResponses = new WebApiResponses();
