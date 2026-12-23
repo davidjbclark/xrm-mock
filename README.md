@@ -299,10 +299,13 @@ Follow the [test-first workflow](AGENTS.md) for features and fixes. In [OpenCode
 | `npm test` | Run Jest with coverage |
 | `npm run lint` | Check sources, tests and build scripts with ESLint |
 | `npm run tsc` | Regenerate the tracked CommonJS files and declarations in `dist` |
+| `npm run check:dist` | Compare CommonJS and AMD output with an independent empty-directory build, including the complete tracked file list |
 | `npm run test:check` | Type-check every source and Jest test file with `noImplicitAny` |
 | `npm run test:types` | Type-check a strict TypeScript consumer against the built package |
 
 Include regenerated `dist` files when changing the library. CI also installs the npm tarball in separate projects with older and current Xrm typings. Please include a minimal reproduction and your TypeScript and `@types/xrm` versions when [reporting issues](https://github.com/davidjbclark/xrm-mock/issues).
+
+Run `npm run build` before `npm run check:dist`. The check detects extra, missing and outdated files, including outputs left behind by deleted sources and new outputs omitted from Git. Source maps embed their TypeScript sources, so installed CommonJS and AMD packages can be debugged without the repository. See the [distribution decision](.constitution/distribution.md) for size measurements and why generated files remain tracked.
 
 Source and Jest tests share `noImplicitAny`. See the [strict-checking migration plan](.constitution/type-checking.md) for the remaining work and public declaration guidance.
 
