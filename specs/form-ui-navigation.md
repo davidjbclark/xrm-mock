@@ -24,7 +24,7 @@ No open questions. This is a small additive fix with documented default correcti
 - [x] Selector/form type and visibility regressions
 - [x] Generated and directly constructed UI commands, seeds and isolation
 - [x] Navigation defaults, configured replies, failures and asynchronous history
-- [ ] Strict consumer, full build, distribution and packed/public package verification
+- [x] Strict consumer, full build, distribution and packed package verification
 
 Test-first evidence: the focused `form-commands.test.ts` and
 `navigation-results.test.ts` run failed all 17 initial regressions before source
@@ -43,6 +43,12 @@ promise helpers without changing history timing or rejection behavior. The full
 build passes all 624 tests in 85 suites, lint, source/test checking, strict consumer,
 CommonJS and AMD. Existing builder assertions now read the sole form through items
 while explicitly checking the documented null selector result.
+
+The complete distribution check and clean packed consumer pass, including strict
+TypeScript compilation/execution, issue-specific runtime assertions, all 153
+embedded source maps, CommonJS, deep imports and executable AMD. Release 3.26.0 is
+a minor bump: the changes are bounded mock behavior and additive fixture/history
+fields, with the corrected selector and placeholder defaults documented above.
 
 References: [selector](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui-formselector),
 [UI](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui),
