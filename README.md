@@ -317,9 +317,10 @@ const context = XrmMockGenerator.context;
 context.orgUniqueName = "Contoso";
 context.prependOrgName("/test"); // "/Contoso/test"
 context.isOnPremises(); // false; the existing isOnPremise() alias also works
-context.client = new ClientContextMock("Mobile", "Offline", {
-  formFactor: 3, networkAvailable: true,
-});
+const client = context.client as ClientContextMock;
+client.clientState = "Offline";
+client.formFactor = 3;
+client.networkAvailable = true;
 await context.saveSettingValue("feature", false, { overrideScope: 2 });
 context.getCurrentAppSetting("feature"); // false
 context.responses.saveSettingValue.rejectsOnce({ errorCode: 403, message: "Denied" });

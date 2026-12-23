@@ -122,14 +122,23 @@ describe("Global context settings", () => {
     });
 
     it("uses local web resource facades without changing an unrelated host global", () => {
-        const host = { GetGlobalContext: () => "host" };
-        const first = XrmMockGenerator.initialise();
-        const resource = new WindowMock(first);
-        const GetGlobalContext = () => resource.GetGlobalContext();
-        const second = XrmMockGenerator.initialise();
-        expect(GetGlobalContext()).toBe(first.Utility.getGlobalContext());
-        expect(new WindowMock(second).GetGlobalContext()).toBe(second.Utility.getGlobalContext());
-        expect(GetGlobalContext()).not.toBe(second.Utility.getGlobalContext());
-        expect(host.GetGlobalContext()).toBe("host");
+        const host = globalThis as typeof globalThis & { GetGlobalContext?: () => unknown };
+        const previous = Object.getOwnPropertyDescriptor(host, "GetGlobalContext");
+        const unrelated = () => "host";
+        Object.defineProperty(host, "GetGlobalContext", { value: unrelated, configurable: true });
+        try {
+            const first = XrmMockGenerator.initialise();
+            const resource = new WindowMock(first);
+            const GetGlobalContext = () => resource.GetGlobalContext();
+            const second = XrmMockGenerator.initialise();
+            expect(GetGlobalContext()).toBe(first.Utility.getGlobalContext());
+            expect(new WindowMock(second).GetGlobalContext()).toBe(second.Utility.getGlobalContext());
+            expect(GetGlobalContext()).not.toBe(second.Utility.getGlobalContext());
+            expect(host.GetGlobalContext).toBe(unrelated);
+            expect(host.GetGlobalContext()).toBe("host");
+        } finally {
+            if (previous) Object.defineProperty(host, "GetGlobalContext", previous);
+            else delete host.GetGlobalContext;
+        }
     });
 });

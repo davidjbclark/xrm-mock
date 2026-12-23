@@ -1,7 +1,7 @@
 {
   "name": "xrm-mock",
   "description": "Test client-side scripts for Dynamics 365 and Power Apps model-driven apps with a mock Xrm Client API.",
-  "version": "3.23.0",
+  "version": "3.24.0",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "directories": {
@@ -60,9 +60,16 @@
   },
   "jest": {
     "testEnvironment": "node",
-    "modulePathIgnorePatterns": ["<rootDir>/package/"],
+    "modulePathIgnorePatterns": [
+      "<rootDir>/package/"
+    ],
     "transform": {
-      "^.+\\.ts$": ["ts-jest", { "tsconfig": "tsconfig.test.json" }]
+      "^.+\\.ts$": [
+        "ts-jest",
+        {
+          "tsconfig": "tsconfig.test.json"
+        }
+      ]
     },
     "coverageProvider": "v8",
     "testMatch": [
