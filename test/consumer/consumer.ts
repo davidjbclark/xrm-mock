@@ -1,6 +1,6 @@
 // Compiled against dist locally and the packed npm module in CI.
 import {
-    ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock,
+    ExecuteResponseMock, ItemCollectionMock, OpenWebresourceOptionsMock, ProcessDictionaryMock, ProcessManagerMock, ProcessMock, StageMock, StepMock,
     StringAttributeMock, StringControlMock, UtilityMock,
     XrmMockGenerator,
 } from "xrm-mock";
@@ -180,6 +180,20 @@ async function checkAsyncHandlers() {
     if (!loaded) throw new Error("Expected form OnLoad to finish");
 
     const api = XrmMockGenerator.WebApi;
+    const response = new ExecuteResponseMock({ body: '{"name":"Contoso"}' });
+    api.execute().resolvesOnce(response);
+    const executed: Xrm.ExecuteResponse = await xrm.WebApi.online.execute({});
+    if ((await executed.json()).name !== "Contoso") throw new Error("Expected a readable execute response");
+    const record: Xrm.LookupValue = { entityType: "account", id: "deleted", name: "Contoso" };
+    api.deleteRecord("account", "deleted").resolvesOnce(record).resolvesOnce("legacy");
+    // Supported @types/xrm versions still declare string; widen only at this compatibility boundary.
+    const deleted = await xrm.WebApi.deleteRecord("account", "deleted") as string | Xrm.LookupValue;
+    if (typeof deleted === "string" || deleted.entityType !== "account" || deleted.id !== "deleted" || deleted.name !== "Contoso") {
+        throw new Error("Expected the documented delete record reference");
+    }
+    const legacyDelete: string = await xrm.WebApi.deleteRecord("account", "deleted");
+    if (legacyDelete !== "legacy") throw new Error("Expected a legacy string delete fixture");
+    api.reset();
     api.retrieveRecord("contact", "1").resolves({ firstname: "Alex" });
     mock.Navigation.responses.openConfirmDialog.resolvesOnce({ confirmed: false });
     const confirmation = await xrm.Navigation.openConfirmDialog({ text: "Continue?" });
