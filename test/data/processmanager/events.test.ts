@@ -80,4 +80,61 @@ describe("Process events", () => {
         expect(parent.getSharedVariable("checked")).toBeUndefined();
         expect(removed).not.toHaveBeenCalled();
     });
+
+    it("reports the destination before and after moveNext, removing only the given handlers", () => {
+        const calls: string[] = [];
+        const record = (name: string) => (event: Xrm.Events.StageChangeEventContext) => {
+            expect(event.getFormContext()).toBe(owner);
+            expect(event.getEventSource()).toBe(manager);
+            expect(event.getEventArgs().getStage()).toBe(last);
+            expect(event.getEventArgs().getDirection()).toBe("Next");
+            calls.push(name + " " + manager.getActiveStage().getName());
+            if (event.getDepth() === 0) {
+                expect(event.getSharedVariable("phase")).toBeUndefined();
+                event.setSharedVariable("phase", name);
+            } else {
+                expect(event.getSharedVariable("phase")).toBe(name === "pre1" ? "pre2" : "post1");
+            }
+        };
+        const removed = record("removed");
+        manager.addOnPreStageChange(record("pre1"));
+        manager.addOnPreStageChange(removed);
+        manager.addOnPreStageChange(record("pre2"));
+        manager.removeOnPreStageChange(removed);
+        manager.removeOnPreStageChange(removed);
+        manager.addOnStageChange(record("post1"));
+        manager.addOnStageChange(removed);
+        manager.addOnStageChange(record("post2"));
+        manager.removeOnStageChange(removed);
+        manager.removeOnStageChange(removed);
+
+        manager.selectStage("1");
+        XrmMockGenerator.initialise();
+        owner.data.process.moveNext(result => calls.push(result));
+        owner.data.process.moveNext(result => calls.push(result));
+
+        expect(calls).toEqual(["pre2 Qualify", "pre1 Qualify", "post1 Close", "post2 Close", "success", "end"]);
+        expect(manager.getSelectedStage()).toBe(last);
+    });
+
+    it("vetoes moveNext for one attempt without changing the stage or calling OnStageChange", () => {
+        const veto: Xrm.Events.StageChangeEventHandler = event => event.getEventArgs().preventDefault();
+        const changed = jest.fn();
+        const callback = jest.fn();
+        manager.addOnStageChange(changed);
+        manager.addOnPreStageChange(veto);
+        manager.moveNext(callback);
+
+        expect(callback).toHaveBeenCalledWith("preventDefault");
+        expect(manager.getActiveStage()).toBe(first);
+        expect(manager.getSelectedStage()).toBe(first);
+        expect(last.getStatus()).toBe("inactive");
+        expect(changed).not.toHaveBeenCalled();
+
+        manager.removeOnPreStageChange(veto);
+        manager.moveNext(callback);
+        expect(callback).toHaveBeenLastCalledWith("success");
+        expect(changed).toHaveBeenCalledTimes(1);
+        expect(manager.getActiveStage()).toBe(last);
+    });
 });
