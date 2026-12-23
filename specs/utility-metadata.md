@@ -19,7 +19,7 @@ Examples and checks:
   one-off outcomes before later fixture changes; reset and fallback are observable.
 - [x] T5 Reinitialisation isolates rules and history, including pending requests;
   existing lookup fixtures and caller-supplied utilities remain usable.
-- [ ] T6 Strict package consumer, README example, full build, distribution check
+- [x] T6 Strict package consumer, README example, full build, distribution check
   and installed package cover the new public surface.
 
 Compatibility: supported Xrm typings omit getEntityMainFormDescriptor, so expose
@@ -38,3 +38,15 @@ inference diagnostics. After adding the typed surface, it passed. Before the
 runtime implementation, the expanded suite failed 17 cases on the throwing
 operation/rule stubs, with the entry-point existence test passing. The identical
 focused command now passes all 18 tests. No assertions were weakened.
+
+Final review checked #134, the Microsoft API references and the architecture,
+TypeScript style and verification guidance. No deviations found. Full build passed
+748 tests in 90 suites, lint and source/test/strict consumer checking, CommonJS
+and AMD. Complete generated-distribution check passed. An installed tarball passed
+the strict consumer using TypeScript 4.9.5 / Xrm 9.0.85, all 156 embedded maps,
+deep imports, comprehensive Utility smoke in both formats and the README example.
+The nested local consumer uses `--types xrm` to exclude unrelated ancestor Jest
+and Node types; CI uses its existing separate temporary consumer directory.
+
+Release: 3.30.0 to 3.31.0, a small additive fixture change. Existing interactive
+Utility fixtures keep their contracts. No runtime dependencies were added.
