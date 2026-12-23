@@ -3,11 +3,19 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UtilityMock = void 0;
 var mockresponse_1 = require("../async/mockresponse");
 var xrmpromise_mock_1 = require("../async/xrmpromise/xrmpromise.mock");
+var utilityresponse_1 = require("./utilityresponse");
 var contexts = new WeakMap();
 var UtilityMock = /** @class */ (function () {
     function UtilityMock(context, entity) {
         var _a, _b;
-        this.responses = { lookupObjects: new mockresponse_1.MockResponse() };
+        this.responses = {
+            lookupObjects: new mockresponse_1.MockResponse(),
+            getEntityMetadata: new utilityresponse_1.UtilityResponse(),
+            getEntityMainFormDescriptor: new utilityresponse_1.UtilityResponse(),
+            getAllowedStatusTransitions: new utilityresponse_1.UtilityResponse(),
+            invokeProcessAction: new utilityresponse_1.UtilityResponse(),
+        };
+        this.calls = [];
         this.lookupObjectsCalls = [];
         this.refreshParentGridCalls = [];
         this.progressIndicatorMessage = null;
@@ -52,11 +60,29 @@ var UtilityMock = /** @class */ (function () {
     UtilityMock.prototype.closeProgressIndicator = function () {
         this.progressIndicatorMessage = null;
     };
-    UtilityMock.prototype.getAllowedStatusTransitions = function (entityName, stateCode) {
-        throw new Error("Method not implemented.");
+    UtilityMock.prototype.getAllowedStatusTransitions = function () {
+        var _a;
+        var args = [];
+        for (var _i = 0; _i < arguments.length; _i++) {
+            args[_i] = arguments[_i];
+        }
+        return this.respond((_a = this.responses.getAllowedStatusTransitions).takeFor.apply(_a, args), { method: "getAllowedStatusTransitions", args: args });
     };
-    UtilityMock.prototype.getEntityMetadata = function (entityName, attributes) {
-        throw new Error("Method not implemented.");
+    UtilityMock.prototype.getEntityMetadata = function () {
+        var _a;
+        var args = [];
+        for (var _i = 0; _i < arguments.length; _i++) {
+            args[_i] = arguments[_i];
+        }
+        return this.respond((_a = this.responses.getEntityMetadata).takeFor.apply(_a, args), { method: "getEntityMetadata", args: args });
+    };
+    UtilityMock.prototype.getEntityMainFormDescriptor = function () {
+        var _a;
+        var args = [];
+        for (var _i = 0; _i < arguments.length; _i++) {
+            args[_i] = arguments[_i];
+        }
+        return this.respond((_a = this.responses.getEntityMainFormDescriptor).takeFor.apply(_a, args), { method: "getEntityMainFormDescriptor", args: args });
     };
     UtilityMock.prototype.getGlobalContext = function () {
         return contexts.get(this);
@@ -68,8 +94,14 @@ var UtilityMock = /** @class */ (function () {
         var strings = this.resourceStrings[webResourceName];
         return Object.prototype.hasOwnProperty.call(strings, key) ? strings[key] : null;
     };
-    UtilityMock.prototype.invokeProcessAction = function (name, parameters) {
-        throw new Error("Method not implemented.");
+    UtilityMock.prototype.invokeProcessAction = function () {
+        var _a;
+        var args = [];
+        for (var _i = 0; _i < arguments.length; _i++) {
+            args[_i] = arguments[_i];
+        }
+        // The caller chooses the action's output shape, as in the upstream generic API.
+        return this.respond((_a = this.responses.invokeProcessAction).takeFor.apply(_a, args), { method: "invokeProcessAction", args: args });
     };
     UtilityMock.prototype.lookupObjects = function (lookupOptions) {
         var _this = this;
@@ -90,6 +122,16 @@ var UtilityMock = /** @class */ (function () {
     };
     UtilityMock.prototype.getPageContext = function () {
         return this.pageContext;
+    };
+    UtilityMock.prototype.respond = function (outcome, call) {
+        var _this = this;
+        return xrmpromise_mock_1.XrmPromiseMock.delay(function () {
+            _this.calls.push(call);
+            if (!outcome) {
+                throw new Error("No response configured for Xrm.Utility.".concat(call.method, "."));
+            }
+            return outcome();
+        });
     };
     return UtilityMock;
 }());

@@ -9,15 +9,15 @@ No open questions; the automation authorizes implementation through release.
 
 Examples and checks:
 
-- [ ] T1 Unconfigured metadata, transitions and actions reject asynchronously;
+- [x] T1 Unconfigured metadata, transitions and actions reject asynchronously;
   the main form descriptor entry point exists.
-- [ ] T2 Two tables and different attribute requests return distinct metadata;
+- [x] T2 Two tables and different attribute requests return distinct metadata;
   default and explicit form IDs return distinct typed descriptors.
-- [ ] T3 Table/status rules return allowed or empty transitions; all four APIs
+- [x] T3 Table/status rules return allowed or empty transitions; all four APIs
   deliver supplied errors through promise callbacks and record exact arguments.
-- [ ] T4 Action name and parameters select outputs. Concurrent calls reserve
+- [x] T4 Action name and parameters select outputs. Concurrent calls reserve
   one-off outcomes before later fixture changes; reset and fallback are observable.
-- [ ] T5 Reinitialisation isolates rules and history, including pending requests;
+- [x] T5 Reinitialisation isolates rules and history, including pending requests;
   existing lookup fixtures and caller-supplied utilities remain usable.
 - [ ] T6 Strict package consumer, README example, full build, distribution check
   and installed package cover the new public surface.
@@ -30,3 +30,11 @@ which numeric status transitions to supply. There is no metadata inference or I/
 
 Review traps: returning one shared response misses T2/T3; using the latest global
 utility corrupts T5; consuming queues at completion rather than invocation fails T4.
+
+Evidence: the focused metadata suite first failed all four original regressions
+(three synchronous throwing stubs and the missing method). The strict consumer
+then failed TS2305/TS2339 for missing exports and fixtures, plus related callback
+inference diagnostics. After adding the typed surface, it passed. Before the
+runtime implementation, the expanded suite failed 17 cases on the throwing
+operation/rule stubs, with the entry-point existence test passing. The identical
+focused command now passes all 18 tests. No assertions were weakened.

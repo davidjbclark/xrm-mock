@@ -1,10 +1,41 @@
 import { MockResponse } from "../async/mockresponse";
 import { XrmPromiseMock } from "../async/xrmpromise/xrmpromise.mock";
+import { UtilityResponse } from "./utilityresponse";
+
+/** Documented result of getEntityMainFormDescriptor, absent from supported Xrm typings. */
+export interface MainFormDescriptor {
+    Attributes: string[];
+    EntityLogicalName: string;
+    Id: string;
+    Label: string;
+    Name: string;
+    Sections: string;
+    ShowLabel: boolean;
+    Visible: boolean;
+}
+
+interface UtilityRequests {
+    getEntityMetadata: Parameters<Xrm.Utility["getEntityMetadata"]>;
+    getEntityMainFormDescriptor: [entityName: string, formId?: string];
+    getAllowedStatusTransitions: Parameters<Xrm.Utility["getAllowedStatusTransitions"]>;
+    invokeProcessAction: [name: string, parameters?: Parameters<Xrm.Utility["invokeProcessAction"]>[1]];
+}
+
+export type UtilityCall = {
+    [Method in keyof UtilityRequests]: { method: Method; args: UtilityRequests[Method] };
+}[keyof UtilityRequests];
 
 const contexts = new WeakMap<UtilityMock, Xrm.GlobalContext>();
 
 export class UtilityMock implements Xrm.Utility {
-    public readonly responses = { lookupObjects: new MockResponse<Xrm.LookupValue[]>() };
+    public readonly responses = {
+        lookupObjects: new MockResponse<Xrm.LookupValue[]>(),
+        getEntityMetadata: new UtilityResponse<UtilityRequests["getEntityMetadata"], Xrm.Metadata.EntityMetadata>(),
+        getEntityMainFormDescriptor: new UtilityResponse<UtilityRequests["getEntityMainFormDescriptor"], MainFormDescriptor>(),
+        getAllowedStatusTransitions: new UtilityResponse<UtilityRequests["getAllowedStatusTransitions"], number[]>(),
+        invokeProcessAction: new UtilityResponse<UtilityRequests["invokeProcessAction"], Record<string, unknown>>(),
+    };
+    public readonly calls: UtilityCall[] = [];
     public readonly lookupObjectsCalls: Xrm.LookupOptions[] = [];
     public readonly refreshParentGridCalls: Xrm.LookupValue[] = [];
     public progressIndicatorMessage: string | null = null;
@@ -61,12 +92,16 @@ export class UtilityMock implements Xrm.Utility {
         this.progressIndicatorMessage = null;
     }
 
-    public getAllowedStatusTransitions(entityName: string, stateCode: number): Xrm.Async.PromiseLike<any> {
-        throw new Error("Method not implemented.");
+    public getAllowedStatusTransitions(...args: UtilityRequests["getAllowedStatusTransitions"]): Xrm.Async.PromiseLike<number[]> {
+        return this.respond(this.responses.getAllowedStatusTransitions.takeFor(...args), { method: "getAllowedStatusTransitions", args });
     }
 
-    public getEntityMetadata(entityName: string, attributes?: string[]): Xrm.Async.PromiseLike<Xrm.Metadata.EntityMetadata> {
-        throw new Error("Method not implemented.");
+    public getEntityMetadata(...args: UtilityRequests["getEntityMetadata"]): Xrm.Async.PromiseLike<Xrm.Metadata.EntityMetadata> {
+        return this.respond(this.responses.getEntityMetadata.takeFor(...args), { method: "getEntityMetadata", args });
+    }
+
+    public getEntityMainFormDescriptor(...args: UtilityRequests["getEntityMainFormDescriptor"]): Xrm.Async.PromiseLike<MainFormDescriptor> {
+        return this.respond(this.responses.getEntityMainFormDescriptor.takeFor(...args), { method: "getEntityMainFormDescriptor", args });
     }
 
     public getGlobalContext(): Xrm.GlobalContext {
@@ -81,8 +116,9 @@ export class UtilityMock implements Xrm.Utility {
         return Object.prototype.hasOwnProperty.call(strings, key) ? strings[key] : null;
     }
 
-    public invokeProcessAction(name: string, parameters: Xrm.Collection.Dictionary<any>): Xrm.Async.PromiseLike<any> {
-        throw new Error("Method not implemented.");
+    public invokeProcessAction<T = any>(...args: UtilityRequests["invokeProcessAction"]): Xrm.Async.PromiseLike<T> {
+        // The caller chooses the action's output shape, as in the upstream generic API.
+        return this.respond(this.responses.invokeProcessAction.takeFor(...args), { method: "invokeProcessAction", args }) as Xrm.Async.PromiseLike<T>;
     }
 
     public lookupObjects(lookupOptions: Xrm.LookupOptions): Xrm.Async.PromiseLike<Xrm.LookupValue[]> {
@@ -107,5 +143,15 @@ export class UtilityMock implements Xrm.Utility {
 
     public getPageContext(): ReturnType<Xrm.Utility["getPageContext"]> {
         return this.pageContext;
+    }
+
+    private respond<T>(outcome: (() => T) | undefined, call: UtilityCall): Xrm.Async.PromiseLike<T> {
+        return XrmPromiseMock.delay(() => {
+            this.calls.push(call);
+            if (!outcome) {
+                throw new Error(`No response configured for Xrm.Utility.${call.method}.`);
+            }
+            return outcome();
+        });
     }
 }

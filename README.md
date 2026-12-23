@@ -251,6 +251,29 @@ it("refreshes the selected contact's grid and closes progress", async () => {
 
 Set `Utility.pageContext` to override the form's record page and `Utility.learningPathAttributeName` to supply the guided help attribute. Store translations by resource name and key in `Utility.resourceStrings`. A missing key returns `null`. An unknown resource throws.
 
+Use `Utility.responses.getEntityMetadata`, `getEntityMainFormDescriptor`, `getAllowedStatusTransitions` and `invokeProcessAction` for metadata and process action fixtures. Each supports `resolves`, `rejects`, `resolvesOnce` and `rejectsOnce`. Use `when` predicates to distinguish tables, requested columns, form IDs, status codes or action parameters:
+
+```typescript
+import { EntityMetadataMock, XrmMockGenerator } from "xrm-mock";
+
+it("offers configured status transitions for a known table", async () => {
+  const { Utility } = XrmMockGenerator.initialise();
+  const account = new EntityMetadataMock({ LogicalName: "account" });
+  Utility.responses.getEntityMetadata.when((table, columns) => table === "account" && columns?.[0] === "name")
+    .resolves(account);
+  Utility.responses.getAllowedStatusTransitions.when((table, code) => table === "account" && code === 0)
+    .resolves([1, 2]);
+
+  expect(await Xrm.Utility.getEntityMetadata("account", ["name"])).toBe(account);
+  expect(await Xrm.Utility.getAllowedStatusTransitions("account", 0)).toEqual([1, 2]);
+  expect(Utility.calls[0]).toEqual({ method: "getEntityMetadata", args: ["account", ["name"]] });
+});
+```
+
+Predicates receive the original arguments and run at invocation. Rules are tried in registration order; the first matching rule with an outcome wins. Exhausted rules fall through to later rules, then the operation's fallback queue. Outcomes are reserved at invocation, so concurrent requests keep their order. Results and supplied errors settle asynchronously through Xrm promises. `Utility.calls` records these four operations on completion, including failures, preserving argument references and omitted optional arguments. `lookupObjectsCalls` remains the lookup dialog history.
+
+Unconfigured metadata, descriptors, transitions and actions reject with a configuration error. Supply `[]` explicitly for an empty transition set. `response.reset()` clears that operation's rules, queued outcomes and fallback, retaining completed history; reinitialisation creates fresh responses and histories. Fixtures supply results directly, without deriving metadata or executing actions. Action parameters may be omitted on `UtilityMock`, and `invokeProcessAction<T>` retains the upstream generic output contract. Supported `@types/xrm` versions omit the descriptor method: call `Utility.getEntityMainFormDescriptor(table, formId?)` on the concrete mock. Its exported `MainFormDescriptor` follows the documented fields, including `Attributes` and `Sections`.
+
 ## Stub Web API requests
 
 Configure `XrmMockGenerator.WebApi` after initialisation. Use the recorded arguments to check the query your handler sent.
