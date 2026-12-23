@@ -97,4 +97,17 @@ describe("ExecuteResponse Mock", () => {
         await expect(response.text()).rejects.toMatchObject({ name: "TypeError" });
         expect(() => response.clone()).toThrow(expect.objectContaining({ name: "TypeError" }));
     });
+
+    it("uses reassigned fixture headers and bodies without resetting native consumption", async () => {
+        const response = new ExecuteResponseMock({ body: "name=Alex" });
+        response.headers = new Headers({ "content-type": "application/x-www-form-urlencoded" });
+        expect((await response.formData()).get("name")).toBe("Alex");
+        response.bodyUsed = false;
+        expect(response.bodyUsed).toBe(true);
+        await expect(response.text()).rejects.toMatchObject({ name: "TypeError" });
+        response.body = new Response("name=Sam").body!;
+        response.headers.set("content-type", "application/x-www-form-urlencoded");
+        expect(response.bodyUsed).toBe(false);
+        expect((await response.formData()).get("name")).toBe("Sam");
+    });
 });
