@@ -48,15 +48,15 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/jest": "^30.0.0",
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.12",
     "@types/sinon": "^22.0.2",
     "@types/xrm": "^9.0.99",
     "eslint": "^10.17.0",
     "jest": "^30.5.2",
-    "js-yaml": "3.15.3",
+    "js-yaml": "5.6.1",
     "sinon": "^22.1.0",
     "ts-jest": "^29.4.15",
-    "typescript": "~5.9.3",
+    "typescript": "~7.1.2",
     "typescript-eslint": "^8.76.0"
   },
   "jest": {
